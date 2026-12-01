@@ -1,0 +1,53 @@
+[
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Group",
+    "map": {
+      "items": "Group",
+      "label": "name",
+      "state": "state",
+      "columns": ["kind", "members"]
+    },
+    "fields": {
+      "name": "text",
+      "kind": "text",
+      "members": "number",
+      "state": "text"
+    }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Membership",
+    "map": {
+      "items": "Membership",
+      "label": "person",
+      "columns": ["role", "since", "until", "who"]
+    },
+    "fields": {
+      "person": "text",
+      "role": "text",
+      "since": "date-time",
+      "until": "date-time",
+      "who": "reference"
+    }
+  },
+  {
+    "name": "single-record",
+    "version": "1.2.0",
+    "type": "Group",
+    "map": {
+      "item": "Group",
+      "label": "name",
+      "fields": ["kind", "description", "created", "members"]
+    },
+    "fields": {
+      "name": "text",
+      "kind": "text",
+      "description": "text",
+      "created": "text",
+      "members": "text"
+    }
+  }
+]

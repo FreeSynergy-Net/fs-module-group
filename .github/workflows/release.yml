@@ -14,9 +14,8 @@ jobs:
       kind: module
       # `name` is the HOST module name (RPM = fs-module-group), not the repo name; `binaries` is exactly the one service.
       name: group
-      # Placeholder until G4 (crate fs-group-service): binaries and cargo-package are added with the service; a tag before that has nothing to build.
-      binaries: ""
-      cargo-package: ""
+      binaries: fs-group-service
+      cargo-package: fs-group-service
       # One binary only (the sample data is the flag `--sample` of the one service). Linux only for now (see README).
       macos: false
       windows-targets: ""

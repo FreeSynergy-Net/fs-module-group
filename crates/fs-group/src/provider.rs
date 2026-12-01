@@ -4,7 +4,9 @@
 //! Pattern: Repository (one provider over a small typed store; the trait impls are in `provider_*.rs`, one line per
 //! method, the work is in `ops_*` and `query*`). `actor` is the asking person ("me" of the module person); the port
 //! `PersonDirectory` (module person) tells whether a person exists, it is the only thing asked of people, and a name
-//! is never stored: the display name is read from the port when a list is shown.
+//! is never stored: the display name is read from the port when a list is shown. A service asks every request through
+//! [`LocalGroups::as_actor`] (a handle of its own: same store, own actor), never through a shared actor (`act_as` is the seat of the
+//! conformance rules).
 
 use std::sync::{Arc, PoisonError, RwLock};
 
@@ -16,7 +18,7 @@ use crate::store::Store;
 
 /// The local provider: the typed v5 tables of one store file; `actor` is the asking person.
 pub struct LocalGroups {
-    pub(crate) store: Store,
+    pub(crate) store: Arc<Store>,
     pub(crate) actor: RwLock<PersonRef>,
     pub(crate) clock: Clock,
     pub(crate) people: Option<Arc<dyn PersonDirectory>>,
@@ -29,7 +31,7 @@ impl LocalGroups {
     /// # Errors
     /// `Storage` when the engine cannot open the file or a step fails.
     pub async fn open(path: &str, actor: PersonRef, clock: Clock) -> Result<Self> {
-        let store = Store::open(path, clock.now()).await?;
+        let store = Arc::new(Store::open(path, clock.now()).await?);
         Ok(Self {
             store,
             actor: RwLock::new(actor),
@@ -54,11 +56,24 @@ impl LocalGroups {
             .clone()
     }
 
-    /// Say who asks from now on. The service is one process per person and sets this once after its own login check;
-    /// the conformance rules use it to ask as another person. Not a way around a right: every call checks the rights of
+    /// Say who asks from now on, for EVERY user of this value. This is the seat of the conformance rules (they ask as another
+    /// person through one shared provider); a service never calls it: it takes [`LocalGroups::as_actor`] per request. Not a way around a right: every call checks the rights of
     /// whoever is set.
     pub fn act_as(&self, who: PersonRef) {
         *self.actor.write().unwrap_or_else(PoisonError::into_inner) = who;
+    }
+
+    /// The same store and clock and people port, asked by `who`: a handle of its OWN (the service makes one per request).
+    /// Nobody else sees the actor of this handle, so two requests of different persons can never meet in one `actor`
+    /// (the race of a shared `act_as`). Cheap: one `Arc` clone and the person.
+    #[must_use]
+    pub fn as_actor(&self, who: PersonRef) -> Self {
+        Self {
+            store: Arc::clone(&self.store),
+            actor: RwLock::new(who),
+            clock: self.clock.clone(),
+            people: self.people.clone(),
+        }
     }
 
     /// The store (the tests look at the rows).

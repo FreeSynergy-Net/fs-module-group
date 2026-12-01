@@ -1,0 +1,34 @@
+# Words of the group module (Unicode MessageFormat 2). One entry per label of the type catalog (catalog/types.bin) and per word of catalog/commands.json.
+# Source of truth; `fs-release pack-texts` packs it. Meaning after ActivityStreams 2 (Group) and W3C ORG (Membership), short: a label.
+group = Group
+group.name = Name
+group.kind = Kind
+group.description = Description
+group.created = Created
+group.members = Members
+group.state = State
+membership = Membership
+membership.person = Person
+membership.who = Reference of the person
+membership.role = Role
+membership.since = Member since
+membership.until = Member until
+# Words of the commands (catalog/commands.json): titles, parameters and hints of the dialog
+group.cmd.get = Look up a group
+group.cmd.list = List groups
+group.cmd.search = Search groups
+group.cmd.member-list = List members
+group.param.id = Group
+group.param.group = Group
+group.param.trash = Trash
+group.param.cursor = Next page
+group.param.limit = Page size
+group.param.text = Text
+group.param.filter = Which members
+group.hint.get-id = Id of the group (urn:uuid:...)
+group.hint.group = Id of the group (urn:uuid:...)
+group.hint.trash = exclude (default), include or only
+group.hint.cursor = The cursor the answer before gave (empty = the start)
+group.hint.limit = How many at most (1 to 500)
+group.hint.text = Part of the name or kind
+group.hint.filter = current (default), former or all

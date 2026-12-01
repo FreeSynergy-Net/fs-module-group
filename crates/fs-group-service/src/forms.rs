@@ -1,0 +1,70 @@
+//! What the module says about itself, and the refusals it speaks.
+//!
+//! Pattern: Adapter – the names of `catalog/forms.json` and `catalog/commands.json` as constants, and a failure of a call as the
+//! `Refusal` of the module contract (`fs_interfaces::module`); the wrapper adds the prefix `form-source-`.
+
+#![allow(clippy::field_reassign_with_default)] // `Refusal` is `#[non_exhaustive]`: built by Default plus assignment
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
+
+use fs_interfaces::forms::parse_key;
+use fs_interfaces::module::Refusal;
+
+/// Who the service says it is in `hello`; the module name, the contract and the socket name (`group.sock`).
+pub const PROVIDER: &str = "group";
+/// The level of `FormSource` this core says: 1 = page and invoke (the wrapper answers the levels above; nothing is logged for
+/// taking back yet, so `revert` is `not-revertible` and `changes` is empty).
+pub const LEVEL: u32 = 1;
+/// The groups and the members as rows; `catalog/forms.json` declares it (twice, once per type) as `1.0.0`.
+pub const FORM_ROWS: &str = "rows@1.0.0";
+/// One group as a whole (scope = its id): the values a dialog starts with; declared as `1.2.0`.
+pub const FORM_RECORD: &str = "single-record@1.2.0";
+/// The scope of the groups in the form `rows@1.0.0`: `groups?text=..&trash=include|only` filters them (`reads.rs`).
+pub const SCOPE_GROUPS: &str = "groups";
+/// The scope of the members of one group: `members?group=urn:uuid:..&filter=current|former|all`.
+pub const SCOPE_MEMBERS: &str = "members";
+/// `group.get`: one group by id (read).
+pub const COMMAND_GET: &str = "group.get";
+/// `group.list`: groups by trash filter, paged (read).
+pub const COMMAND_LIST: &str = "group.list";
+/// `group.search`: groups by text and trash filter, paged (read).
+pub const COMMAND_SEARCH: &str = "group.search";
+/// `group.member.list`: the members of a group by filter, paged (read).
+pub const COMMAND_MEMBER_LIST: &str = "group.member.list";
+/// The most rows of one page (and the page when the caller names no limit).
+pub const PAGE_MAX: u32 = 500;
+
+/// Which of its forms a key names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Served {
+    /// `rows@1.0`: the groups (scope `groups`) or the members of one group (scope `members`).
+    Rows,
+    /// `single-record@1.2`: one group.
+    Record,
+}
+
+/// The form a key `name@x.y` or `name@x.y.z` names (the patch does not count), if this module draws it.
+pub(crate) fn served(form: &str) -> Option<Served> {
+    let (name, v) = parse_key(form)?;
+    match (name, v.major, v.minor) {
+        ("rows", 1, 0) => Some(Served::Rows),
+        ("single-record", 1, 2) => Some(Served::Record),
+        _ => None,
+    }
+}
+
+/// A refusal of `kind` (without the prefix of the wire), with its status and a reason for people.
+pub(crate) fn refuse(kind: &str, status: u16, detail: impl Into<String>) -> Refusal {
+    let mut r = Refusal::default();
+    kind.clone_into(&mut r.kind);
+    r.status = status;
+    r.detail = detail.into();
+    r
+}
+
+/// What the module offers on the SET of groups (a new group): the write commands it serves. Work package G5 fills it; until then
+/// the module offers nothing, so a frontend never shows a button for a command that is not there.
+pub const MAY_SET: [&str; 0] = [];
+/// What the module offers on every GROUP row (rename, trash, restore): the write commands it serves (G5).
+pub const MAY_GROUP: [&str; 0] = [];
+/// What the module offers on every MEMBER row (role, leave): the write commands it serves (G5).
+pub const MAY_MEMBER: [&str; 0] = [];

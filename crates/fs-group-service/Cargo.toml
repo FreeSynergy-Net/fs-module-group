@@ -1,0 +1,40 @@
+[package]
+name = "fs-group-service"
+description = "The group module as a service of FreeSynergy: one process per person, serving the form source of the module group (groups and their members)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_group_service"
+
+[[bin]]
+name = "fs-group-service"
+path = "src/main.rs"
+
+[dependencies]
+fs-group = { path = "../fs-group", version = "0.0.1", registry = "freesynergy" }
+# The contract: the traits `GroupRecords` and `GroupMemberships`, the port `PersonDirectory`, the sample data (FakeGroups).
+fs-group-directory = { version = "0.4.2", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
+fs-rpc = { version = "0.2", registry = "freesynergy" }
+fs-types = { version = "0.1", registry = "freesynergy" }
+# The owner is the person "me" of the module person, asked from its service and never made up (as the module event does).
+fs-person-service = { version = "0.1", registry = "freesynergy", features = ["client"] }
+form_urlencoded = "1"
+capnp = "0.27"
+capnp-rpc = "0.27"
+async-trait = "0.1"
+tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
+
+[dev-dependencies]
+# The reader of `catalog/commands.json` the host uses and the suite of the contract.
+fs-module = { version = "0.4", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy", features = ["fake"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

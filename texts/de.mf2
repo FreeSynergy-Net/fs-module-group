@@ -1,0 +1,34 @@
+# Wörter des Gruppen-Moduls (Unicode MessageFormat 2). Je ein Eintrag pro Beschriftung des Typkatalogs (catalog/types.bin) und pro Wort von catalog/commands.json.
+# Quelle der Wahrheit; `fs-release pack-texts` packt sie. Bedeutung nach ActivityStreams 2 (Group) und W3C ORG (Membership), kurz: eine Beschriftung.
+group = Gruppe
+group.name = Name
+group.kind = Art
+group.description = Beschreibung
+group.created = Angelegt
+group.members = Mitglieder
+group.state = Zustand
+membership = Mitgliedschaft
+membership.person = Person
+membership.who = Verweis auf die Person
+membership.role = Rolle
+membership.since = Mitglied seit
+membership.until = Mitglied bis
+# Wörter der Befehle (catalog/commands.json): Titel, Parameter und Hinweise des Dialogs
+group.cmd.get = Gruppe nachschlagen
+group.cmd.list = Gruppen auflisten
+group.cmd.search = Gruppen suchen
+group.cmd.member-list = Mitglieder auflisten
+group.param.id = Gruppe
+group.param.group = Gruppe
+group.param.trash = Papierkorb
+group.param.cursor = Nächste Seite
+group.param.limit = Seitengröße
+group.param.text = Text
+group.param.filter = Welche Mitglieder
+group.hint.get-id = Id der Gruppe (urn:uuid:...)
+group.hint.group = Id der Gruppe (urn:uuid:...)
+group.hint.trash = exclude (Standard), include oder only
+group.hint.cursor = Der Zeiger aus der Antwort davor (leer = der Anfang)
+group.hint.limit = Wie viele höchstens (1 bis 500)
+group.hint.text = Teil des Namens oder der Art
+group.hint.filter = current (Standard), former oder all

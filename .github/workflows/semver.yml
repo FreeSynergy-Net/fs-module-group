@@ -28,3 +28,8 @@ jobs:
         with:
           package: fs-group
           version: "0.0.1"
+      - name: semver fs-group-service
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@72cc44fa5451802cdd57940423f81cc6991c71ce
+        with:
+          package: fs-group-service
+          version: "0.0.1"

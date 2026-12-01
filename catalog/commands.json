@@ -1,0 +1,47 @@
+{
+  "module": "group",
+  "version": "0.0.1",
+  "contract": "group",
+  "scope": "own-contract",
+  "form_source_level": 2,
+  "provides": ["groups"],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.1.0" } ],
+  "commands": [
+    {
+      "capability": "group.get", "call": "FormSource.invoke", "label": "group.cmd.get", "access": "read", "one_of": [["id", "record"]],
+      "params": [
+        { "path": "id", "type": "text", "label": "group.param.id", "hint": "group.hint.get-id", "order": 1 }
+      ],
+      "help": { "topic": "group-get", "text": { "en": "Look up one group by its id. The answer is its record (urn:uuid:...) and the word group-found; the whole group is the form single-record with the id as scope. An unknown id (or a group in the trash) is refused with unknown-record.", "de": "Sucht eine Gruppe über ihre Id. Die Antwort ist ihr Datensatz (urn:uuid:...) und das Wort group-found; die ganze Gruppe ist die Form single-record mit der Id als Bereich. Eine unbekannte Id (oder eine Gruppe im Papierkorb) wird mit unknown-record abgelehnt." } }
+    },
+    {
+      "capability": "group.list", "call": "FormSource.invoke", "label": "group.cmd.list", "access": "read",
+      "params": [
+        { "path": "trash", "type": "text", "label": "group.param.trash", "hint": "group.hint.trash", "order": 1 },
+        { "path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 2 },
+        { "path": "limit", "type": "number", "label": "group.param.limit", "min": 1, "max": 500, "hint": "group.hint.limit", "order": 3 }
+      ],
+      "help": { "topic": "group-list", "text": { "en": "List your groups, one page at a time, sorted by name. Optional: trash = exclude (the default), include or only, cursor (the next page) and limit (1 to 500). The answer is the scope to open in the form rows (groups?trash=...) and group-list:<n> for the groups on the page, with :more when another page follows.", "de": "Listet deine Gruppen seitenweise auf, nach Name sortiert. Wahlweise: trash = exclude (Standard), include oder only, cursor (nächste Seite) und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form rows öffnet (groups?trash=...), und group-list:<n> für die Gruppen der Seite, mit :more, wenn eine weitere Seite folgt." } }
+    },
+    {
+      "capability": "group.search", "call": "FormSource.invoke", "label": "group.cmd.search", "access": "read",
+      "params": [
+        { "path": "text", "type": "text", "label": "group.param.text", "required": true, "hint": "group.hint.text", "order": 1 },
+        { "path": "trash", "type": "text", "label": "group.param.trash", "hint": "group.hint.trash", "order": 2 },
+        { "path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 3 },
+        { "path": "limit", "type": "number", "label": "group.param.limit", "min": 1, "max": 500, "hint": "group.hint.limit", "order": 4 }
+      ],
+      "help": { "topic": "group-search", "text": { "en": "Search groups by text (name or kind; capital letters do not matter), with the trash filter, paged like group.list. The answer is the scope to open in the form rows (groups?text=...) and group-search:<n>.", "de": "Sucht Gruppen nach Text (Name oder Art; Groß- und Kleinschreibung egal), mit dem Papierkorb-Filter, seitenweise wie group.list. Die Antwort ist der Bereich, den man in der Form rows öffnet (groups?text=...), und group-search:<n>." } }
+    },
+    {
+      "capability": "group.member.list", "call": "FormSource.invoke", "label": "group.cmd.member-list", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1 },
+        { "path": "filter", "type": "text", "label": "group.param.filter", "hint": "group.hint.filter", "order": 2 },
+        { "path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 3 },
+        { "path": "limit", "type": "number", "label": "group.param.limit", "min": 1, "max": 500, "hint": "group.hint.limit", "order": 4 }
+      ],
+      "help": { "topic": "group-member-list", "text": { "en": "List the members of a group, one page at a time. Optional: filter = current (the default), former (left) or all, cursor and limit (1 to 500). The answer is the scope to open in the form rows (members?group=...) and member-list:<n> for the members on the page, with :more when another page follows. Who may see the members is the setting of the group; otherwise the call is refused with forbidden.", "de": "Listet die Mitglieder einer Gruppe seitenweise auf. Wahlweise: filter = current (Standard), former (ausgetreten) oder all, cursor und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form rows öffnet (members?group=...), und member-list:<n> für die Mitglieder der Seite, mit :more, wenn eine weitere Seite folgt. Wer die Mitglieder sehen darf, bestimmt die Gruppe; sonst wird der Aufruf mit forbidden abgelehnt." } }
+    }
+  ]
+}

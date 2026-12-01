@@ -1,0 +1,127 @@
+//! Shared by the tests: a core over a real `LocalGroups` in memory (the people book is a `FakePeople`), a context per person,
+//! one `page`, one `apply`.
+#![allow(dead_code)]
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
+
+use std::sync::Arc;
+
+use fs_group::{Clock, LocalGroups};
+use fs_group_directory::FakePeople;
+use fs_group_directory::groups::shared::PersonRef;
+use fs_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
+use fs_group_service::GroupCore;
+use fs_interfaces::module::{
+    Actor, Applied, Ask, Caller, Context, HiddenReason, Invocation, ModuleCore, Page, PageQuery,
+    Refusal, RightsRules, Value, Verdict,
+};
+
+/// Rights that allow everybody: the provider's own rights then decide (what the per-request actor is for).
+pub struct AllowAll;
+
+impl RightsRules for AllowAll {
+    fn may(&self, _ask: &Ask<'_>) -> Verdict {
+        Verdict::Allow
+    }
+    fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
+        None
+    }
+}
+
+pub struct Fx {
+    pub people: Arc<FakePeople>,
+    pub groups: Arc<LocalGroups>,
+    pub core: GroupCore<LocalGroups>,
+    pub me: PersonRef,
+}
+
+impl Fx {
+    pub async fn new() -> Self {
+        let people = Arc::new(FakePeople::new());
+        let me = people.human("Mia Owner");
+        let groups = Arc::new(
+            LocalGroups::open(":memory:", me.clone(), Clock::system())
+                .await
+                .unwrap()
+                .with_people(people.clone()),
+        );
+        let core = GroupCore::local(groups.clone(), people.clone(), Box::new(AllowAll));
+        Self {
+            people,
+            groups,
+            core,
+            me,
+        }
+    }
+
+    /// A group made by `me` (she becomes its owner).
+    pub async fn make(
+        &self,
+        name: &str,
+        visibility: Visibility,
+    ) -> fs_group_directory::groups::Group {
+        let draft = GroupDraft {
+            name: name.to_owned(),
+            kind: Some("Team".to_owned()),
+            description: None,
+            default_mode: NestingMode::BottomUp,
+            visibility,
+            sensitive: false,
+            mirror: false,
+        };
+        self.groups.create(draft).await.unwrap()
+    }
+}
+
+pub fn ctx(who: &PersonRef) -> Context {
+    Context::from_connection(
+        Caller::Connection {
+            system_id: "1000".into(),
+            system_name: None,
+        },
+        Actor::Person,
+        who.clone(),
+    )
+}
+
+pub async fn page<G>(
+    core: &GroupCore<G>,
+    who: &PersonRef,
+    form: &str,
+    scope: &str,
+) -> Result<Page, Refusal>
+where
+    G: fs_group_directory::groups::GroupRecords
+        + fs_group_directory::groups::GroupMemberships
+        + 'static,
+{
+    let mut q = PageQuery::default();
+    q.form = form.into();
+    q.scope = scope.into();
+    core.page(&ctx(who), q).await
+}
+
+pub async fn invoke<G>(
+    core: &GroupCore<G>,
+    who: &PersonRef,
+    command: &str,
+    record: &str,
+    args: &[(&str, &str)],
+) -> Result<Applied, Refusal>
+where
+    G: fs_group_directory::groups::GroupRecords
+        + fs_group_directory::groups::GroupMemberships
+        + 'static,
+{
+    let mut c = Invocation::default();
+    c.command = command.into();
+    c.record = (!record.is_empty()).then(|| record.to_owned());
+    c.args = args.iter().map(|(k, v)| Value::new(k, v)).collect();
+    core.apply(&ctx(who), c).await
+}
+
+pub fn text<'a>(r: &'a fs_interfaces::module::RecordView, path: &str) -> Option<&'a str> {
+    r.values
+        .iter()
+        .find(|v| v.path == path)
+        .map(|v| v.text.as_str())
+}
