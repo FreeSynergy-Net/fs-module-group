@@ -7,9 +7,8 @@ a `Relationship` in the form of W3C `org:Membership`.
 
 **Status: work in progress, nothing to use yet.** This is the frame (work package G1): the workspace, the CI callers, the domain with
 its two tables, the store adapter and the AS2 constants. There is no provider and no service yet (next: `GroupRecords`, then
-`GroupMemberships`, then the service `fs-group-service`). The contract `fs-group-directory` 0.4.2 is not in the registry
-`freesynergy` yet, so this branch does not build without the dev file `.cargo/dev-patch.toml` (local path, never for `main`) and
-the CI is red until the contract is published. Nothing is worked around.
+`GroupMemberships`, then the service `fs-group-service`). The contract `fs-group-directory` 0.4.2 is in the registry
+`freesynergy`; this branch builds from the registry alone (no tag yet).
 
 **What does NOT belong here:** persons and contact data (module person), the postal address of an organisation (a person profile of
 kind `org`), contracts and pay (a later module), accounts and login (Kanidm, fs-access), the fields of a member's role (their
@@ -35,9 +34,8 @@ Mitgliedschaft eine `Relationship` in der Form von W3C `org:Membership`.
 
 **Stand: in Arbeit, noch nicht benutzbar.** Das ist das Gerüst (Arbeitspaket G1): Workspace, CI-Aufrufer, Domain mit zwei Tabellen,
 Store-Adapter und AS2-Konstanten. Es gibt noch keinen Anbieter und keinen Dienst (als Nächstes: `GroupRecords`, dann `GroupMemberships`,
-dann der Dienst `fs-group-service`). Der Vertrag `fs-group-directory` 0.4.2 steht noch nicht im Registry `freesynergy`; dieser Zweig baut
-daher nur mit der Entwicklungsdatei `.cargo/dev-patch.toml` (lokaler Pfad, nie für `main`), und die CI ist rot, bis der Vertrag
-veröffentlicht ist. Es wird nichts umgangen.
+dann der Dienst `fs-group-service`). Der Vertrag `fs-group-directory` 0.4.2 steht im Registry
+`freesynergy`; dieser Zweig baut allein aus dem Registry (noch kein Tag).
 
 **Was NICHT hierher gehört:** Personen und Kontaktdaten (Modul person), die Anschrift einer Organisation (Personenprofil der Art `org`),
 Verträge und Gehalt (späteres Modul), Konten und Anmeldung (Kanidm, fs-access), die Felder der Rolle eines Mitglieds (deren Besitzer),
