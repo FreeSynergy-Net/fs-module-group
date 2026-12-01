@@ -1,0 +1,49 @@
+//! Shared helpers of the tests: a `LocalGroups` in memory with a clock the test moves.
+//!
+//! Pattern: Test fixture (one place makes the provider, the asking person and the clock).
+
+#![allow(dead_code)]
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
+
+use fs_group::{Clock, LocalGroups};
+use fs_group_directory::groups::shared::PersonRef;
+use fs_group_directory::groups::{GroupDraft, NestingMode, Visibility};
+
+/// 2023-11-14 22:13:20 UTC, a fixed start.
+pub const START: i64 = 1_700_000_000_000;
+
+pub struct Fx {
+    pub groups: LocalGroups,
+    pub now: Arc<AtomicI64>,
+    pub me: PersonRef,
+}
+
+impl Fx {
+    pub async fn new() -> Self {
+        let now = Arc::new(AtomicI64::new(START));
+        let me = fs_group_directory::person(1);
+        let groups = LocalGroups::open(":memory:", me.clone(), Clock::from_counter(now.clone()))
+            .await
+            .expect("open the store");
+        Self { groups, now, me }
+    }
+
+    pub fn advance(&self, ms: i64) {
+        self.now.fetch_add(ms, Ordering::SeqCst);
+    }
+}
+
+/// A plain draft with this name.
+pub fn draft(name: &str) -> GroupDraft {
+    GroupDraft {
+        name: name.to_owned(),
+        kind: None,
+        description: None,
+        default_mode: NestingMode::BottomUp,
+        visibility: Visibility::Everyone,
+        sensitive: false,
+        mirror: false,
+    }
+}

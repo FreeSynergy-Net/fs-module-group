@@ -1,0 +1,139 @@
+//! Creating and changing a group: one transaction each over the envelope, the group row and (for `create`) the first owner.
+//!
+//! Pattern: Transaction script (check the input, then write; compare-and-set on the revision of the envelope).
+//! Not here in stage 1: rights (every asker is the local owner), the KI rules (no people port yet), `ModeConflict` of
+//! `sensitive` (no nesting edges yet); they come with their traits.
+
+use fs_group_directory::groups::shared::Utc;
+use fs_group_directory::groups::shared::{ObjectId, Revision};
+use fs_group_directory::groups::{Error, Group, GroupDraft, GroupPatch, Result};
+use fs_group_directory::reference_of;
+use fs_objects::v5::envelope;
+
+use crate::as2::GROUP_TYPE;
+use crate::check;
+use crate::codec::adapt;
+use crate::owner::first_owner;
+use crate::registry::GROUP;
+use crate::rows::{load, values};
+use crate::tx::Tx;
+use fs_group_directory::groups::shared::PersonRef;
+
+/// Create a group; the asking person becomes its first owner.
+///
+/// # Errors
+/// `Invalid` (a field), `Storage`.
+pub async fn create(c: Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Result<Group> {
+    let r = create_in(&c, actor, now, d).await;
+    c.finish(r).await
+}
+
+async fn create_in(c: &Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Result<Group> {
+    let mut problems = Vec::new();
+    check::name(&d.name, &mut problems);
+    check::kind(d.kind.as_deref(), &mut problems);
+    check::description(d.description.as_deref(), &mut problems);
+    check::mirrored(d.mirror, d.sensitive, &mut problems);
+    check::done(problems)?;
+    let id = fs_objects::v5::new_id(now).map_err(adapt)?;
+    envelope::insert(c.inner(), id, GROUP_TYPE, &d.name, actor, now)
+        .await
+        .map_err(adapt)?;
+    let group = Group {
+        id,
+        reference: reference_of(id),
+        revision: Revision(1),
+        name: d.name,
+        kind: d.kind,
+        description: d.description,
+        default_mode: d.default_mode,
+        visibility: d.visibility,
+        sensitive: d.sensitive,
+        mirror: d.mirror,
+        created: Utc::from_millis(now),
+        created_by: actor.clone(),
+        updated: Utc::from_millis(now),
+    };
+    c.insert(&GROUP, values(&group)).await?;
+    first_owner(c, id, &group.name, actor, now).await?;
+    Ok(group)
+}
+
+/// Change a group (`None` = field stays, `Some(None)` clears an optional field); nothing changed is no write.
+///
+/// # Errors
+/// `NotFound` (unknown or in the trash), `Changed`, `Invalid`.
+pub async fn update(
+    c: Tx<'_>,
+    now: i64,
+    id: ObjectId,
+    expected: Revision,
+    p: GroupPatch,
+) -> Result<Group> {
+    let r = update_in(&c, now, id, expected, p).await;
+    c.finish(r).await
+}
+
+async fn update_in(
+    c: &Tx<'_>,
+    now: i64,
+    id: ObjectId,
+    expected: Revision,
+    p: GroupPatch,
+) -> Result<Group> {
+    let old = match load(c, id).await? {
+        Some(row) if row.deleted.is_none() => row.group,
+        _ => return Err(crate::codec::no_group(id)),
+    };
+    if old.revision != expected {
+        return Err(Error::Changed {
+            current: old.revision,
+        });
+    }
+    let mut new = old.clone();
+    let mut problems = Vec::new();
+    let mut changed = false;
+    if let Some(v) = p.name.filter(|v| *v != old.name) {
+        check::name(&v, &mut problems);
+        new.name = v;
+        changed = true;
+    }
+    if let Some(v) = p.kind.filter(|v| *v != old.kind) {
+        check::kind(v.as_deref(), &mut problems);
+        new.kind = v;
+        changed = true;
+    }
+    if let Some(v) = p.description.filter(|v| *v != old.description) {
+        check::description(v.as_deref(), &mut problems);
+        new.description = v;
+        changed = true;
+    }
+    if let Some(v) = p.default_mode.filter(|v| *v != old.default_mode) {
+        new.default_mode = v;
+        changed = true;
+    }
+    if let Some(v) = p.visibility.filter(|v| *v != old.visibility) {
+        new.visibility = v;
+        changed = true;
+    }
+    if let Some(v) = p.sensitive.filter(|v| *v != old.sensitive) {
+        new.sensitive = v;
+        changed = true;
+    }
+    if let Some(v) = p.mirror.filter(|v| *v != old.mirror) {
+        new.mirror = v;
+        changed = true;
+    }
+    check::mirrored(new.mirror, new.sensitive, &mut problems);
+    check::done(problems)?;
+    if !changed {
+        return Ok(old);
+    }
+    let name = (new.name != old.name).then_some(new.name.as_str());
+    new.revision = envelope::bump(c.inner(), id, expected, name, now)
+        .await
+        .map_err(adapt)?;
+    new.updated = Utc::from_millis(now);
+    c.upsert(&GROUP, &["id"], values(&new)).await?;
+    Ok(new)
+}

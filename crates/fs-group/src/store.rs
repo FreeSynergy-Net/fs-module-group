@@ -8,6 +8,7 @@ use fs_objects::v5;
 
 use crate::codec::adapt;
 use crate::registry::DOMAIN;
+use crate::tx::Tx;
 
 type Result<T> = std::result::Result<T, Error>;
 
@@ -29,12 +30,12 @@ impl Store {
     ///
     /// # Errors
     /// `Storage` when the engine refuses.
-    pub async fn begin(&self) -> Result<v5::Conn<'_>> {
-        self.0.begin().await.map_err(adapt)
+    pub async fn begin(&self) -> Result<Tx<'_>> {
+        self.0.begin().await.map(Tx).map_err(adapt)
     }
 
     /// Lock the connection for reading (no transaction).
-    pub async fn read(&self) -> v5::Conn<'_> {
-        self.0.read().await
+    pub async fn read(&self) -> Tx<'_> {
+        Tx(self.0.read().await)
     }
 }

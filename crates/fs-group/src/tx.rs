@@ -1,0 +1,71 @@
+//! One unit of work on the store, with the contract's error: `Tx` wraps the guard of the layer (`v5::Conn`).
+//!
+//! Pattern: Adapter + Unit of Work (every call maps the error of the layer; `finish` commits on `Ok`, rolls back on `Err`
+//! and keeps the contract's own error through the rollback).
+
+use fs_group_directory::groups::Result;
+use fs_objects::v5;
+use fs_objects::v5::spec::Table;
+use turso::Value;
+
+use crate::codec::{Row, adapt};
+
+/// The connection for one unit of work (a transaction for `Store::begin`, plain reading for `Store::read`).
+pub struct Tx<'a>(pub(crate) v5::Conn<'a>);
+
+impl Tx<'_> {
+    /// The layer's connection (for the layer's own functions: envelope, hold).
+    #[must_use]
+    pub fn inner(&self) -> &v5::Conn<'_> {
+        &self.0
+    }
+
+    /// Rows of a query.
+    ///
+    /// # Errors
+    /// `Storage` when the engine refuses.
+    pub async fn query(&self, sql: &str, params: Vec<Value>) -> Result<Vec<Row>> {
+        self.0.query(sql, params).await.map_err(adapt)
+    }
+
+    /// Execute a statement; the number of rows it changed.
+    ///
+    /// # Errors
+    /// `Storage` when the engine refuses.
+    pub async fn exec(&self, sql: &str, params: Vec<Value>) -> Result<u64> {
+        self.0.exec(sql, params).await.map_err(adapt)
+    }
+
+    /// Insert one row after the checks of the layer (`values` in column order).
+    ///
+    /// # Errors
+    /// `Storage(Corrupt)` when a value does not fit its column.
+    pub async fn insert(&self, t: &Table, values: Vec<Value>) -> Result<()> {
+        self.0.insert(t, values).await.map_err(adapt)
+    }
+
+    /// Insert or update on the primary key `key` (never `REPLACE`).
+    ///
+    /// # Errors
+    /// As [`Tx::insert`].
+    pub async fn upsert(&self, t: &Table, key: &[&str], values: Vec<Value>) -> Result<()> {
+        self.0.upsert(t, key, values).await.map_err(adapt)
+    }
+
+    /// End the unit of work: commit on `Ok`, roll back on `Err`. The contract's own error survives the rollback.
+    ///
+    /// # Errors
+    /// The error of `r`, or of the commit.
+    pub async fn finish<T>(self, r: Result<T>) -> Result<T> {
+        match r {
+            Ok(v) => self.0.finish(Ok(v)).await.map_err(adapt),
+            Err(e) => {
+                let _ = self
+                    .0
+                    .finish::<()>(Err(v5::Error::Unavailable(format!("{e:?}"))))
+                    .await;
+                Err(e)
+            }
+        }
+    }
+}

@@ -7,6 +7,7 @@
 //! membership: group, person by reference and art, role, `since`, `until`; status is derived, never stored).
 
 use fs_objects::v5::Step;
+use fs_objects::v5::envelope::Child;
 use fs_objects::v5::registry::Domain;
 use fs_objects::v5::spec::{
     Col,
@@ -21,6 +22,10 @@ pub const PREFIX: &str = "group";
 /// The visibility words of the contract (`Visibility`).
 pub const VISIBILITY: &[&str] = &["everyone", "members", "managers"];
 
+/// The nesting-mode words of the contract (`NestingMode`): the default for new edges below a group. Kept in step 1 so a group
+/// reads back as it was written; the edges themselves come with the nesting traits.
+pub const MODES: &[&str] = &["bottom_up", "top_down", "single"];
+
 /// The group. Id and name/owner of the envelope are in `objects`; here the typed fields of the contract's `Group`.
 pub const GROUP: Table = Table {
     name: "group_group",
@@ -29,6 +34,7 @@ pub const GROUP: Table = Table {
         Col::req("name", Text),
         Col::opt("kind", Text),
         Col::opt("description", Text),
+        Col::req("default_mode", Enum(MODES)),
         Col::req("visibility", Enum(VISIBILITY)),
         Col::req("sensitive", Bool),
         Col::req("mirror", Bool),
@@ -73,10 +79,19 @@ pub const MEMBERSHIP: Table = Table {
 /// All tables of step 1.
 pub const STEP1: [Table; 2] = [GROUP, MEMBERSHIP];
 
+/// Dependent objects whose envelopes go with the group at the final delete: its memberships (`group_membership.grp` is a
+/// foreign key without `ON DELETE CASCADE`, so a group at the end of its trash period would otherwise block the period run).
+const CHILDREN: &[Child] = &[Child {
+    table: "group_membership",
+    parent: "grp",
+    object: "id",
+}];
+
 /// The domain of the module `group`.
 pub const DOMAIN: Domain = Domain::new(
     PREFIX,
     "group: groups of people and their memberships",
     &STEP1,
     &[Step::Create(&STEP1)],
-);
+)
+.with_children(CHILDREN);
