@@ -5,7 +5,7 @@ Crate `fs-group` holds `LocalGroups`, the provider of the `groups` contract (cra
 typed fs-objects v5 tables `group_group` and `group_membership`. Inside, a group is an ActivityStreams 2 `Group` and a membership
 a `Relationship` in the form of W3C `org:Membership`.
 
-**Status: 0.1.0, stage 1 (not tagged yet).** What works: groups (create, rename, change, trash, restore; a group has a kind, a
+**Status: 0.1.0, stage 1.** What works: groups (create, rename, change, trash, restore; a group has a kind, a
 description, a visibility and a mode) and their members (add a person or a profile as `member` or `manager`, change the role, leave;
 a former member stays listed as such), read and written over the service `fs-group-service` with 11 commands and the forms `rows` and
 `single-record`; the display name of a member is read from the module person and never stored. The provider `LocalGroups` passes the
@@ -37,7 +37,7 @@ Das Crate `fs-group` enthält `LocalGroups`, den Anbieter des Vertrags `groups` 
 typisierte fs-objects-v5-Tabellen `group_group` und `group_membership`. Innen ist eine Gruppe ein ActivityStreams-2-`Group`, eine
 Mitgliedschaft eine `Relationship` in der Form von W3C `org:Membership`.
 
-**Stand: 0.1.0, Stufe 1 (noch nicht getaggt).** Was geht: Gruppen (anlegen, umbenennen, ändern, in den Papierkorb, wiederherstellen; eine
+**Stand: 0.1.0, Stufe 1.** Was geht: Gruppen (anlegen, umbenennen, ändern, in den Papierkorb, wiederherstellen; eine
 Gruppe hat Art, Beschreibung, Sichtbarkeit und Modus) und ihre Mitglieder (eine Person oder ein Profil als `member` oder `manager`
 aufnehmen, Rolle ändern, austreten; ein ehemaliges Mitglied bleibt als solches aufgelistet), lesend und schreibend über den Dienst
 `fs-group-service` mit 11 Befehlen und den Formen `rows` und `single-record`; der Anzeigename eines Mitglieds wird aus dem Modul person
