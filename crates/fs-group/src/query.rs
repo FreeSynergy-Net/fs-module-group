@@ -5,17 +5,16 @@
 //! and kind in Rust (Unicode lower-casing, never SQL `lower()`): the list of groups of one person is small.
 
 use fs_group_directory::groups::shared::{ObjectId, Page, Place};
-use fs_group_directory::groups::{
-    GroupQuery, GroupSummary, ParentFilter, Result, Visibility, role_manager, role_owner,
-};
+use fs_group_directory::groups::{GroupQuery, GroupSummary, ParentFilter, Result};
 use turso::Value;
 
-use crate::codec::{get_int, get_opt_text, id_value, no_group, text};
+use crate::codec::{get_int, id_value, no_group, text};
 use crate::rows::{Row, SELECT, load, read, summary};
+use crate::standing;
 use crate::tx::Tx;
 use fs_group_directory::groups::shared::{BasicValue, PersonRef};
 
-/// The cursor key of a row: lower-cased name, a NUL, the id text.
+/// The cursor key of a row: lower-cased name (exactly what the envelope stores in `name_sort`: `to_lowercase`, NOT `fs_objects::sort_key`), a NUL, the id text.
 fn key_of(row: &Row) -> String {
     format!(
         "{}\0{}",
@@ -37,24 +36,7 @@ fn matches(row: &Row, needle: &str) -> bool {
 /// What the asker may see of the members: the number is shown where the group's `visibility` lets her see them.
 async fn members_seen(c: &Tx<'_>, row: &Row, actor: &PersonRef) -> Result<Option<u32>> {
     let id = row.group.id;
-    let mine: Vec<Option<String>> = c
-        .query(
-            "SELECT role FROM group_membership WHERE grp = ? AND person_id = ? AND until IS NULL",
-            vec![id_value(id), text(&actor.id.canonical())],
-        )
-        .await?
-        .iter()
-        .map(|r| get_opt_text(r, 0))
-        .collect::<Result<_>>()?;
-    let may = match row.group.visibility {
-        Visibility::Everyone => true,
-        Visibility::Members => !mine.is_empty(),
-        Visibility::Managers => mine
-            .iter()
-            .flatten()
-            .any(|r| *r == role_owner().0.canonical() || *r == role_manager().0.canonical()),
-    };
-    if !may {
+    if !standing::may_see(c, id, row.group.visibility, actor).await? {
         return Ok(None);
     }
     let n = c

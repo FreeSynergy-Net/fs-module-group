@@ -9,7 +9,7 @@ use fs_group_directory::groups::{
     role_owner,
 };
 
-use crate::codec::{get_int, get_opt_text, id_value, no_group, person_values};
+use crate::codec::{get_opt_int, get_opt_text, id_value, no_group, person_values};
 use crate::rows::load;
 use crate::rows_member::{LIVING, Row, SELECT, read};
 use crate::standing;
@@ -142,9 +142,9 @@ pub async fn next_sequence(c: &Tx<'_>, group: ObjectId) -> Result<i64> {
             vec![id_value(group)],
         )
         .await?;
-    // `max` over no rows is NULL: the first row of a group is 1.
-    match rows.first().map(|r| get_int(r, 0)) {
-        Some(Ok(n)) => Ok(n + 1),
-        _ => Ok(1),
+    // `max` over no rows is NULL (the first row of a group is 1); a read error is passed on, never turned into 1.
+    match rows.first() {
+        Some(r) => Ok(get_opt_int(r, 0)?.unwrap_or(0) + 1),
+        None => Ok(1),
     }
 }

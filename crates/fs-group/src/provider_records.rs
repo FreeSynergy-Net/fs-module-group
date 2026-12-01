@@ -1,7 +1,6 @@
 //! `GroupRecords` for `LocalGroups`: one line per method, the work is in `ops_group`, `ops_trash` and `query`.
 //!
-//! Pattern: Adapter (trait to the typed store). Stage 1 limits, said once: every asker is the local owner (no rights
-//! check), an asking AI is not known (no people port, so `AgentNotAdmin` is not enforced; the conformance rules for it
+//! Pattern: Adapter (trait to the typed store). Stage 1 limits, said once: an asking AI is not known (no people port, so `AgentNotAdmin` is not enforced; the conformance rules for it
 //! are skipped), nesting does not exist yet (`ChildrenOf` is empty).
 
 use async_trait::async_trait;
@@ -49,6 +48,7 @@ impl GroupRecords for LocalGroups {
     async fn update(&self, id: ObjectId, expected: Revision, patch: GroupPatch) -> Result<Group> {
         ops_group::update(
             self.store.begin().await?,
+            &self.actor(),
             self.clock.now(),
             id,
             expected,
@@ -58,10 +58,23 @@ impl GroupRecords for LocalGroups {
     }
 
     async fn delete(&self, id: ObjectId, expected: Revision) -> Result<Deleted> {
-        ops_trash::delete(self.store.begin().await?, self.clock.now(), id, expected).await
+        ops_trash::delete(
+            self.store.begin().await?,
+            &self.actor(),
+            self.clock.now(),
+            id,
+            expected,
+        )
+        .await
     }
 
     async fn restore(&self, id: ObjectId) -> Result<Group> {
-        ops_trash::restore(self.store.begin().await?, self.clock.now(), id).await
+        ops_trash::restore(
+            self.store.begin().await?,
+            &self.actor(),
+            self.clock.now(),
+            id,
+        )
+        .await
     }
 }

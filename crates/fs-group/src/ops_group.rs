@@ -1,12 +1,12 @@
 //! Creating and changing a group: one transaction each over the envelope, the group row and (for `create`) the first owner.
 //!
 //! Pattern: Transaction script (check the input, then write; compare-and-set on the revision of the envelope).
-//! Not here in stage 1: rights (every asker is the local owner), the KI rules (no people port yet), `ModeConflict` of
+//! Not here in stage 1: the KI rules (no people port yet), `ModeConflict` of
 //! `sensitive` (no nesting edges yet); they come with their traits.
 
 use fs_group_directory::groups::shared::Utc;
 use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{Error, Group, GroupDraft, GroupPatch, Result};
+use fs_group_directory::groups::{Error, Group, GroupDraft, GroupPatch, Result, Right};
 use fs_group_directory::reference_of;
 use fs_objects::v5::envelope;
 
@@ -16,6 +16,7 @@ use crate::codec::adapt;
 use crate::owner::first_owner;
 use crate::registry::GROUP;
 use crate::rows::{load, values};
+use crate::standing::need;
 use crate::tx::Tx;
 use fs_group_directory::groups::shared::PersonRef;
 
@@ -62,20 +63,22 @@ async fn create_in(c: &Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Re
 /// Change a group (`None` = field stays, `Some(None)` clears an optional field); nothing changed is no write.
 ///
 /// # Errors
-/// `NotFound` (unknown or in the trash), `Changed`, `Invalid`.
+/// `NotFound` (unknown or in the trash), `Forbidden(Manage)`, `Changed`, `Invalid`.
 pub async fn update(
     c: Tx<'_>,
+    actor: &PersonRef,
     now: i64,
     id: ObjectId,
     expected: Revision,
     p: GroupPatch,
 ) -> Result<Group> {
-    let r = update_in(&c, now, id, expected, p).await;
+    let r = update_in(&c, actor, now, id, expected, p).await;
     c.finish(r).await
 }
 
 async fn update_in(
     c: &Tx<'_>,
+    actor: &PersonRef,
     now: i64,
     id: ObjectId,
     expected: Revision,
@@ -85,6 +88,7 @@ async fn update_in(
         Some(row) if row.deleted.is_none() => row.group,
         _ => return Err(crate::codec::no_group(id)),
     };
+    need(c, id, actor, Right::Manage).await?;
     if old.revision != expected {
         return Err(Error::Changed {
             current: old.revision,

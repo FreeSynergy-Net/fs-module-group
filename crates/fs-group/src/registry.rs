@@ -73,6 +73,7 @@ pub const MEMBERSHIP: Table = Table {
     indexes: &[
         "CREATE INDEX IF NOT EXISTS group_membership_group ON group_membership (grp, since)",
         "CREATE INDEX IF NOT EXISTS group_membership_person ON group_membership (person_id)",
+        "CREATE UNIQUE INDEX IF NOT EXISTS group_membership_sequence ON group_membership (grp, sequence)",
     ],
 };
 
