@@ -1,0 +1,15 @@
+//! The ActivityStreams 2 shapes of the objects of this module (one place).
+//!
+//! Pattern: Registry (constants). Copied from `repo/consts.rs` of fs-groups-core (tag v0.0.2): only the two shapes of stage 1
+//! (group, membership); invitations, delegations and the rest come with their work packages.
+
+/// AS2 type of a group envelope (ADR 0020).
+pub const GROUP_TYPE: &str = "Group";
+/// AS2 type of a membership: a `Relationship` in the form of W3C `org:Membership` (agent + organisation + role + `memberDuring`).
+pub const MEMBERSHIP_TYPE: &str = "Relationship";
+/// The W3C ORG class a membership relationship is shaped after.
+pub const ORG_MEMBERSHIP: &str = "org:Membership";
+/// `context` of all objects of this module (the table prefix, singular: module `group`).
+pub const CONTEXT: &str = "group";
+/// Media type of the AS2 form of an object.
+pub const AS2_TYPE: &str = "application/activity+json";

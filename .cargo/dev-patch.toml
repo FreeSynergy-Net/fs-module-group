@@ -1,0 +1,7 @@
+# DEV ONLY - MUST NOT LAND ON main (CLAUDE.md 4b). Points the not-yet-published fs-group-directory 0.4.2 (and its
+# fs-person-directory) at the local head of fs-interfaces (branch unreviewed/interfaces-0-4-1-group, work package G0).
+# Use: cargo check -p fs-group --config .cargo/dev-patch.toml (path is relative to the repo root, worktree layout of .scratch/sonnet/c4/w1).
+# On landing: delete this file, run `cargo update`, the dependency then comes from the registry `freesynergy` (after the tag of fs-interfaces 0.4.x).
+[patch.freesynergy]
+fs-group-directory = { path = "../g0-wt/crates/fs-group-directory" }
+fs-person-directory = { path = "../g0-wt/crates/fs-person-directory" }

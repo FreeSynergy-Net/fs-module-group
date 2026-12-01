@@ -1,0 +1,25 @@
+# Release of the module `group` on a version tag (fs-release caller, pinned): ONE arch RPM `fs-module-group` (kind module).
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  packages: write
+jobs:
+  release:
+    uses: FreeSynergy-Net/fs-release/.github/workflows/release.yml@72cc44fa5451802cdd57940423f81cc6991c71ce
+    with:
+      kind: module
+      # `name` is the HOST module name (RPM = fs-module-group), not the repo name; `binaries` is exactly the one service.
+      name: group
+      # Placeholder until G4 (crate fs-group-service): binaries and cargo-package are added with the service; a tag before that has nothing to build.
+      binaries: ""
+      cargo-package: ""
+      # One binary only (the sample data is the flag `--sample` of the one service). Linux only for now (see README).
+      macos: false
+      windows-targets: ""
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

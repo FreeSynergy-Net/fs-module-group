@@ -1,0 +1,19 @@
+[package]
+name = "fs-group"
+description = "FreeSynergy module group: LocalGroups, the provider of the groups contract (fs-group-directory of fs-interfaces) over typed fs-objects v5 tables"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+# The contract (traits, draft types, validation, sample data, conformance rules): fs-interfaces 0.4.
+# NOT in the registry yet (work package G0): for development see `.cargo/dev-patch.toml` (never on main).
+fs-group-directory = { version = "0.4.2", registry = "freesynergy" }
+# The raised v5 layer (store, ids, envelope, log, purge), the same tagged fs-objects as the module event.
+fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
+fs-types = { version = "0.1", registry = "freesynergy" }
+

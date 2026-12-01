@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["crates/fs-group"]
+
+[workspace.package]
+version = "0.0.1"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-module-group"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.89"

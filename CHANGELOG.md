@@ -1,0 +1,8 @@
+# Changelog
+
+Version = tag.
+
+## 0.0.1 (work in progress, no tag yet)
+
+- Frame of the module (workflow modul-neu, work package G1; written with AI help, Claude Sonnet 5.5): workspace with the crate `fs-group` (`publish = ["freesynergy"]`), CI callers of fs-release (`check`, `windows`, `semver`, `release`; pin `72cc44fa`, the same as the module event), `metainfo.xml` (`fs:provides` `group@0.0.1`, `fs:needs` `person@~0.1.0`). In the crate: `registry` (domain `group_`, tables `group_group` and `group_membership` on fs-objects v5), `store` (adapter of the layer), `codec` (error of the layer as the contract's), `as2` (constants copied from fs-groups-core v0.0.2: `Group`, `Relationship`, `org:Membership`). No provider code yet (G2, G3). The contract `fs-group-directory` 0.4.2 is not in the registry yet: development uses `.cargo/dev-patch.toml` (never on `main`), CI is red until it is published.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Gerüst des Moduls (Workflow modul-neu, Arbeitspaket G1): Workspace mit dem Crate `fs-group` (`publish = ["freesynergy"]`), CI-Aufrufer von fs-release (`check`, `windows`, `semver`, `release`; Pin `72cc44fa`, wie beim Modul event), `metainfo.xml` (`fs:provides` `group@0.0.1`, `fs:needs` `person@~0.1.0`). Im Crate: `registry` (Domain `group_`, Tabellen `group_group` und `group_membership` auf fs-objects v5), `store` (Adapter der Schicht), `codec` (Fehler der Schicht als der des Vertrags), `as2` (aus fs-groups-core v0.0.2 kopierte Konstanten: `Group`, `Relationship`, `org:Membership`). Noch kein Anbieter-Code (G2, G3). Der Vertrag `fs-group-directory` 0.4.2 steht noch nicht im Registry: die Entwicklung nutzt `.cargo/dev-patch.toml` (nie auf `main`), die CI ist rot, bis er veröffentlicht ist.
