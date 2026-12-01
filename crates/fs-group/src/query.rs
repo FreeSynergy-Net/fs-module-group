@@ -14,7 +14,8 @@ use crate::standing;
 use crate::tx::Tx;
 use fs_group_directory::groups::shared::{BasicValue, PersonRef};
 
-/// The cursor key of a row: lower-cased name (exactly what the envelope stores in `name_sort`: `to_lowercase`, NOT `fs_objects::sort_key`), a NUL, the id text.
+/// The cursor key of a row: lower-cased name, a NUL, the id text. The name is lower-cased with
+/// `to_lowercase`, exactly what the envelope stores in `name_sort` (NOT `fs_objects::sort_key`).
 fn key_of(row: &Row) -> String {
     format!(
         "{}\0{}",

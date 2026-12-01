@@ -59,6 +59,8 @@ async fn only_a_manager_or_owner_may_update_delete_and_restore() {
         .update(g.id, g.revision, rename("Chor 2"))
         .await
         .unwrap();
+    // A manager may not delete a group that has an owner.
+    assert!(forbidden(&by_boss.delete(g.id, renamed.revision).await));
     fx.groups.delete(g.id, renamed.revision).await.unwrap();
     for who in [person(2), plain] {
         assert!(forbidden(&fx.groups.as_actor(who).restore(g.id).await));

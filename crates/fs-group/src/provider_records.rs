@@ -1,7 +1,7 @@
 //! `GroupRecords` for `LocalGroups`: one line per method, the work is in `ops_group`, `ops_trash` and `query`.
 //!
-//! Pattern: Adapter (trait to the typed store). Stage 1 limits, said once: an asking AI is not known (no people port, so `AgentNotAdmin` is not enforced; the conformance rules for it
-//! are skipped), nesting does not exist yet (`ChildrenOf` is empty).
+//! Pattern: Adapter (trait to the typed store). Stage 1 limits, said once: an asking AI is not known (no people port,
+//! so `AgentNotAdmin` is not enforced; the conformance rules for it are skipped), nesting does not exist yet (`ChildrenOf` is empty).
 
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::{ObjectId, Page, Place, Reference, Revision};

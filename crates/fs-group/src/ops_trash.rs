@@ -6,13 +6,13 @@
 //! length as `TRASH_MS` of the contract.
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{Deleted, Error, Group, Result, Right};
+use fs_group_directory::groups::{Deleted, Error, Group, Level, Result, Right};
 use fs_objects::v5::envelope;
 use fs_objects::v5::error::Error as LayerError;
 
 use crate::codec::{adapt, no_group};
 use crate::rows::load;
-use crate::standing::need;
+use crate::standing::{self, need};
 use crate::tx::Tx;
 
 /// Delete a group: it goes to the trash with its memberships, restorable until the end of the period.
@@ -42,6 +42,13 @@ async fn delete_in(
         _ => return Err(no_group(id)),
     }
     need(c, id, actor, Right::Manage).await?;
+    // Every local group has an owner, and a manager may not delete a group that has one (rules_owner of the contract).
+    if standing::level(c, id, actor).await? != Level::Owner {
+        return Err(Error::Forbidden {
+            group: id,
+            right: Right::Manage,
+        });
+    }
     let (_, until) = envelope::trash(c.inner(), id, expected, now)
         .await
         .map_err(adapt)?;
