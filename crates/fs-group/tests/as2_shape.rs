@@ -2,6 +2,8 @@
 //! organisation = `grp`, role = `role`, `memberDuring` = `since` .. `until`). The contract's conformance rules do not look
 //! at storage, so these cases look at the rows (they replace the shape cases of the old `fs-groups-core` tests, written
 //! anew against the contract's types).
+//!
+//! Pattern: Table-driven test (given a stored membership, when the row is read back, then its AS2 and org:Membership shape holds).
 
 // Short names for the group, person, membership and connection of a case read better than long ones.
 #![allow(clippy::many_single_char_names)]

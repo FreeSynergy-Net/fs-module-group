@@ -1,14 +1,18 @@
 # FreeSynergy module group
 
 FreeSynergy module `group`: the one source of truth for groups of people and who belongs to them (since when, with which role).
-Crate `fs-group` will hold `LocalGroups`, the provider of the `groups` contract (crate `fs-group-directory` of fs-interfaces) over
+Crate `fs-group` holds `LocalGroups`, the provider of the `groups` contract (crate `fs-group-directory` of fs-interfaces) over
 typed fs-objects v5 tables `group_group` and `group_membership`. Inside, a group is an ActivityStreams 2 `Group` and a membership
 a `Relationship` in the form of W3C `org:Membership`.
 
-**Status: work in progress, nothing to use yet.** This is the frame (work package G1): the workspace, the CI callers, the domain with
-its two tables, the store adapter and the AS2 constants. There is no provider and no service yet (next: `GroupRecords`, then
-`GroupMemberships`, then the service `fs-group-service`). The contract `fs-group-directory` 0.4.2 is in the registry
-`freesynergy`; this branch builds from the registry alone (no tag yet).
+**Status: 0.1.0, stage 1 (not tagged yet).** What works: groups (create, rename, change, trash, restore; a group has a kind, a
+description, a visibility and a mode) and their members (add a person or a profile as `member` or `manager`, change the role, leave;
+a former member stays listed as such), read and written over the service `fs-group-service` with 11 commands and the forms `rows` and
+`single-record`; the display name of a member is read from the module person and never stored. The provider `LocalGroups` passes the
+conformance rules of `GroupRecords` and `GroupMemberships`. What does NOT work yet: nesting of groups (a group in a group), invitations,
+rights beyond the levels of the own memberships (no grants), the rules for AI helpers (they need facts of the module person), the
+Kanidm link, a dialog that picks a person (the parameter is plain text for now). The end-to-end run over the socket against the real
+person service is `tests/end_to_end.rs`; a release has not been built from this repository yet.
 
 **What does NOT belong here:** persons and contact data (module person), the postal address of an organisation (a person profile of
 kind `org`), contracts and pay (a later module), accounts and login (Kanidm, fs-access), the fields of a member's role (their
@@ -16,7 +20,8 @@ owner), resources.
 
 ## Crates
 
-- `fs-group`: the frame of `LocalGroups` (domain `group_`, store adapter, error mapping, AS2 constants).
+- `fs-group`: `LocalGroups` (domain `group_`, store adapter, error mapping, AS2 constants, the records and the memberships).
+- `fs-group-service`: the program `fs-group-service` (socket `group.sock`; `--sample` serves fixed sample data, read only).
 
 ## About the AI help
 
@@ -28,14 +33,19 @@ Licence: MIT OR Apache-2.0.
 ## Auf Deutsch
 
 FreeSynergy-Modul `group`: die eine Quelle der Wahrheit für Gruppen von Menschen und wer ihnen angehört (seit wann, mit welcher Rolle).
-Das Crate `fs-group` enthält künftig `LocalGroups`, den Anbieter des Vertrags `groups` (Crate `fs-group-directory` aus fs-interfaces) über
+Das Crate `fs-group` enthält `LocalGroups`, den Anbieter des Vertrags `groups` (Crate `fs-group-directory` aus fs-interfaces) über
 typisierte fs-objects-v5-Tabellen `group_group` und `group_membership`. Innen ist eine Gruppe ein ActivityStreams-2-`Group`, eine
 Mitgliedschaft eine `Relationship` in der Form von W3C `org:Membership`.
 
-**Stand: in Arbeit, noch nicht benutzbar.** Das ist das Gerüst (Arbeitspaket G1): Workspace, CI-Aufrufer, Domain mit zwei Tabellen,
-Store-Adapter und AS2-Konstanten. Es gibt noch keinen Anbieter und keinen Dienst (als Nächstes: `GroupRecords`, dann `GroupMemberships`,
-dann der Dienst `fs-group-service`). Der Vertrag `fs-group-directory` 0.4.2 steht im Registry
-`freesynergy`; dieser Zweig baut allein aus dem Registry (noch kein Tag).
+**Stand: 0.1.0, Stufe 1 (noch nicht getaggt).** Was geht: Gruppen (anlegen, umbenennen, ändern, in den Papierkorb, wiederherstellen; eine
+Gruppe hat Art, Beschreibung, Sichtbarkeit und Modus) und ihre Mitglieder (eine Person oder ein Profil als `member` oder `manager`
+aufnehmen, Rolle ändern, austreten; ein ehemaliges Mitglied bleibt als solches aufgelistet), lesend und schreibend über den Dienst
+`fs-group-service` mit 11 Befehlen und den Formen `rows` und `single-record`; der Anzeigename eines Mitglieds wird aus dem Modul person
+gelesen und nie gespeichert. Der Anbieter `LocalGroups` besteht die Konformitätsregeln von `GroupRecords` und `GroupMemberships`. Was
+NOCH NICHT geht: Verschachtelung von Gruppen (Gruppe in Gruppe), Einladungen, Rechte über die Stufen der eigenen Mitgliedschaften hinaus
+(keine Rechtevergabe über Grants), die Regeln für KI-Helfer (sie brauchen Fakten des Moduls person), die Anbindung an Kanidm, ein Dialog,
+der eine Person auswählt (der Parameter ist vorerst einfacher Text). Der Ende-zu-Ende-Lauf über den Socket gegen den echten Person-Dienst
+ist `tests/end_to_end.rs`; aus diesem Repository wurde noch kein Release gebaut.
 
 **Was NICHT hierher gehört:** Personen und Kontaktdaten (Modul person), die Anschrift einer Organisation (Personenprofil der Art `org`),
 Verträge und Gehalt (späteres Modul), Konten und Anmeldung (Kanidm, fs-access), die Felder der Rolle eines Mitglieds (deren Besitzer),

@@ -1,6 +1,8 @@
 //! Cases of `GroupMemberships` that the contract's conformance does not check (some come from the old fs-groups-core
 //! tests, written anew): profiles as members (decision U1), the wrong arts, the owner role, the people port, the
 //! `LastManager` protection, former members in no rule, the numbers and pages, the hidden members of a trashed group.
+//!
+//! Pattern: Scenario tests (given a store, when members are added, changed and removed, then the rules the conformance does not look at hold).
 
 // Short names for the group, person, membership and connection of a case read better than long ones.
 #![allow(clippy::many_single_char_names)]

@@ -1,5 +1,7 @@
 //! Cases of `GroupRecords` that the contract's conformance does not check (they come from the old fs-groups-core tests):
 //! empty and reserved names, name order and pages, text in the kind, trash and restore edges, the owner, the AS2 shape.
+//!
+//! Pattern: Scenario tests (given a store of groups, when names, pages, trash and restore are used, then the edge cases of the contract hold).
 
 mod common;
 

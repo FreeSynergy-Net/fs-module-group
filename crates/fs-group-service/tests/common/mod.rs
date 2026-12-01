@@ -1,5 +1,7 @@
 //! Shared by the tests: a core over a real `LocalGroups` in memory (the people book is a `FakePeople`), a context per person,
 //! one `page`, one `apply`.
+//!
+//! Pattern: Test fixture – one core over a real in-memory store with a fake people book, and the helpers to ask it as a person.
 #![allow(dead_code)]
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 

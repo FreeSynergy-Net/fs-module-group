@@ -1,5 +1,7 @@
 //! The conformance rules of `GroupRecords` (`run_group_records` of the contract) against `LocalGroups`: green and
 //! with nothing skipped for this part. `LocalGroups` also carries `GroupMemberships` (tested in `conformance_members`); the entries of the other traits are skipped.
+//!
+//! Pattern: Conformance suite (the rules of the contract for `GroupRecords` run against the one provider `LocalGroups`).
 
 mod common;
 

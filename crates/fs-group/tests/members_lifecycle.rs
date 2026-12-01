@@ -1,5 +1,7 @@
 //! Cases of `GroupMemberships` over time: former members count in no rule, the numbers that order the pages, the members of
 //! a trashed group that are hidden and come back (the part of the contract's rules that only a storage can get wrong).
+//!
+//! Pattern: Scenario tests (given memberships over time, when members leave, groups go to the trash and come back, then the numbers and the lists are right).
 
 // Short names for the group, person, membership and connection of a case read better than long ones.
 #![allow(clippy::many_single_char_names)]

@@ -1,6 +1,8 @@
 //! The conformance rules of `GroupMemberships` (`run_group_memberships` of the contract) against `LocalGroups`: green,
 //! and with nothing skipped for this part. Rules that need nesting, invitations, rights or the log belong to the entries
 //! of those traits and are skipped there (never passed).
+//!
+//! Pattern: Conformance suite (the rules of the contract for `GroupMemberships` run against the one provider `LocalGroups`).
 
 mod common;
 
