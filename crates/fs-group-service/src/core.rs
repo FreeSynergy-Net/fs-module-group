@@ -1,6 +1,6 @@
 //! The group module as a `ModuleCore` for `fs_rpc::Guarded`: the forms `rows` (groups, members) and `single-record` (one group)
-//! and the reads `group.get`, `group.list`, `group.search`, `group.member.list`, and nothing else (the write commands are work
-//! package G5).
+//! and the reads `group.get`, `group.list`, `group.search`, `group.member.list` and the writes `group.create`, `group.update`,
+//! `group.delete`, `group.restore`, `group.member.add`, `group.member.role`, `group.member.remove`, and nothing else.
 //!
 //! Pattern: Adapter + Factory – binds `FormSource` (`page`, `invoke`) to the traits `GroupRecords` and `GroupMemberships`
 //! (generic, so the sample data of `FakeGroups` runs the very same core). The provider is asked FOR EACH REQUEST as the person of
@@ -22,8 +22,9 @@ use fs_interfaces::module::{
 };
 
 use crate::forms::{
-    COMMAND_GET, COMMAND_LIST, COMMAND_MEMBER_LIST, COMMAND_SEARCH, LEVEL, PROVIDER, Served,
-    refuse, served,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_MEMBER_ADD,
+    COMMAND_MEMBER_LIST, COMMAND_MEMBER_REMOVE, COMMAND_MEMBER_ROLE, COMMAND_RESTORE,
+    COMMAND_SEARCH, COMMAND_UPDATE, LEVEL, PROVIDER, Served, refuse, served,
 };
 
 /// How the provider is asked for one request: a handle of the person who asks (never shared with another request).
@@ -75,6 +76,18 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
 
     pub(crate) fn is_sample(&self) -> bool {
         self.sample
+    }
+
+    /// A write is refused on the sample data (read only).
+    pub(crate) fn writable(&self) -> Result<(), Refusal> {
+        if self.sample {
+            return Err(refuse(
+                "forbidden",
+                403,
+                "the sample data is read only, nothing is written",
+            ));
+        }
+        Ok(())
     }
 
     /// The provider as asked by the person of this request.
@@ -137,6 +150,13 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
             COMMAND_LIST => self.list(&provider, &c).await,
             COMMAND_SEARCH => self.search(&provider, &c).await,
             COMMAND_MEMBER_LIST => self.member_list(&provider, &c).await,
+            COMMAND_CREATE => self.create(&provider, &c).await,
+            COMMAND_UPDATE => self.update(&provider, &c).await,
+            COMMAND_DELETE => self.delete(&provider, &c).await,
+            COMMAND_RESTORE => self.restore(&provider, &c).await,
+            COMMAND_MEMBER_ADD => self.member_add(&provider, cx, &c).await,
+            COMMAND_MEMBER_ROLE => self.member_role(&provider, &c).await,
+            COMMAND_MEMBER_REMOVE => self.member_remove(&provider, &c).await,
             other => Err(refuse(
                 "unknown-command",
                 404,

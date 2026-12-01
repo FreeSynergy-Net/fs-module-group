@@ -30,6 +30,20 @@ pub const COMMAND_LIST: &str = "group.list";
 pub const COMMAND_SEARCH: &str = "group.search";
 /// `group.member.list`: the members of a group by filter, paged (read).
 pub const COMMAND_MEMBER_LIST: &str = "group.member.list";
+/// `group.create`: a new group, the asker its owner (write).
+pub const COMMAND_CREATE: &str = "group.create";
+/// `group.update`: rename a group and change its fields (write).
+pub const COMMAND_UPDATE: &str = "group.update";
+/// `group.delete`: a group to the trash (delete).
+pub const COMMAND_DELETE: &str = "group.delete";
+/// `group.restore`: a group back from the trash (write).
+pub const COMMAND_RESTORE: &str = "group.restore";
+/// `group.member.add`: a person joins a group (write).
+pub const COMMAND_MEMBER_ADD: &str = "group.member.add";
+/// `group.member.role`: the role of a member (write).
+pub const COMMAND_MEMBER_ROLE: &str = "group.member.role";
+/// `group.member.remove`: a member leaves (delete).
+pub const COMMAND_MEMBER_REMOVE: &str = "group.member.remove";
 /// The most rows of one page (and the page when the caller names no limit).
 pub const PAGE_MAX: u32 = 500;
 
@@ -61,10 +75,11 @@ pub(crate) fn refuse(kind: &str, status: u16, detail: impl Into<String>) -> Refu
     r
 }
 
-/// What the module offers on the SET of groups (a new group): the write commands it serves. Work package G5 fills it; until then
-/// the module offers nothing, so a frontend never shows a button for a command that is not there.
-pub const MAY_SET: [&str; 0] = [];
-/// What the module offers on every GROUP row (rename, trash, restore): the write commands it serves (G5).
-pub const MAY_GROUP: [&str; 0] = [];
-/// What the module offers on every MEMBER row (role, leave): the write commands it serves (G5).
-pub const MAY_MEMBER: [&str; 0] = [];
+/// What the module offers on the SET of groups (a new group): the write commands it serves.
+pub const MAY_SET: [&str; 1] = [COMMAND_CREATE];
+/// What the module offers on every living GROUP row: rename, trash, and a new member.
+pub const MAY_GROUP: [&str; 3] = [COMMAND_UPDATE, COMMAND_DELETE, COMMAND_MEMBER_ADD];
+/// What the module offers on a GROUP row in the trash: the way back.
+pub const MAY_TRASHED: [&str; 1] = [COMMAND_RESTORE];
+/// What the module offers on every current MEMBER row (role, leave); a former member offers nothing.
+pub const MAY_MEMBER: [&str; 2] = [COMMAND_MEMBER_ROLE, COMMAND_MEMBER_REMOVE];

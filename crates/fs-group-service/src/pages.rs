@@ -9,24 +9,47 @@
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef};
 use fs_group_directory::groups::{GroupMemberships, GroupRecords, MemberFilter};
-use fs_interfaces::module::{Page, PageQuery, Refusal};
+use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal};
 
 use crate::args::{id_of, limit_of};
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
-use crate::forms::{MAY_GROUP, MAY_MEMBER, MAY_SET, PAGE_MAX, SCOPE_GROUPS, refuse};
+use crate::forms::{MAY_GROUP, MAY_MEMBER, MAY_SET, MAY_TRASHED, PAGE_MAX, SCOPE_GROUPS, refuse};
 use crate::reads::{GroupReading, MemberReading};
-use crate::rows::{group_row, group_whole, member_row};
+use crate::rows::{STATE_TRASH, group_row, group_whole, member_row};
+
+/// What a row of a group offers: a group in the trash only the way back, a living one the rest.
+fn group_may(row: &RecordView) -> &'static [&'static str] {
+    let trashed = row
+        .values
+        .iter()
+        .any(|v| v.path == "state" && v.text == STATE_TRASH);
+    if trashed { &MAY_TRASHED } else { &MAY_GROUP }
+}
+
+/// What a row of a member offers: a former member (a row with `until`) nothing.
+fn member_may(row: &RecordView) -> &'static [&'static str] {
+    if row.values.iter().any(|v| v.path == "until") {
+        &[]
+    } else {
+        &MAY_MEMBER
+    }
+}
 
 impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
     /// What the module offers: only what it serves, and nothing for the sample data (read only).
-    fn offer(&self, page: &mut Page, set: &[&str], row: &[&str]) {
+    fn offer(
+        &self,
+        page: &mut Page,
+        set: &[&str],
+        row: fn(&RecordView) -> &'static [&'static str],
+    ) {
         if self.is_sample() {
             return;
         }
         page.may = set.iter().map(|s| (*s).to_owned()).collect();
         for r in &mut page.records {
-            r.may = row.iter().map(|s| (*s).to_owned()).collect();
+            r.may = row(r).iter().map(|s| (*s).to_owned()).collect();
         }
     }
 
@@ -49,7 +72,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
         let mut page = Page::default();
         page.records = items.iter().map(group_row).collect();
         page.next = next.map(|n| n.0).unwrap_or_default();
-        self.offer(&mut page, &MAY_SET, &MAY_GROUP);
+        self.offer(&mut page, &MAY_SET, group_may);
         Ok(page)
     }
 
@@ -64,7 +87,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
             page.records.push(member_row(m, shown.as_deref()));
         }
         page.next = next.map(|n| n.0).unwrap_or_default();
-        self.offer(&mut page, &[], &MAY_MEMBER);
+        self.offer(&mut page, &[], member_may);
         Ok(page)
     }
 
@@ -85,7 +108,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
         let mut page = Page::default();
         page.records = found.iter().map(|g| group_whole(g, members)).collect();
         page.total = Some(u64::from(!page.records.is_empty()));
-        self.offer(&mut page, &[], &MAY_GROUP);
+        self.offer(&mut page, &[], group_may);
         Ok(page)
     }
 

@@ -19,10 +19,12 @@
 mod args;
 mod beat;
 mod catalog_file;
+mod commands;
 mod core;
 mod describe;
 mod errors;
 mod forms;
+mod member_cmds;
 mod pages;
 mod person_names;
 mod person_owner;
@@ -32,6 +34,7 @@ mod rules;
 mod serve;
 mod service;
 mod wait_me;
+mod write_args;
 
 pub use args::{GET_ARGS, LIST_ARGS, MEMBER_LIST_ARGS, SEARCH_ARGS, record_id};
 pub use beat::{Beating, start_beat};
@@ -40,8 +43,10 @@ pub use core::GroupCore;
 pub use describe::{GROUP, GroupType, MEMBERSHIP, MembershipType, PROGRAM as TYPE_PROGRAM};
 pub use errors::refusal_of;
 pub use forms::{
-    COMMAND_GET, COMMAND_LIST, COMMAND_MEMBER_LIST, COMMAND_SEARCH, FORM_RECORD, FORM_ROWS, LEVEL,
-    MAY_GROUP, MAY_MEMBER, MAY_SET, PAGE_MAX, PROVIDER, SCOPE_GROUPS, SCOPE_MEMBERS,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_MEMBER_ADD,
+    COMMAND_MEMBER_LIST, COMMAND_MEMBER_REMOVE, COMMAND_MEMBER_ROLE, COMMAND_RESTORE,
+    COMMAND_SEARCH, COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, LEVEL, MAY_GROUP, MAY_MEMBER, MAY_SET,
+    MAY_TRASHED, PAGE_MAX, PROVIDER, SCOPE_GROUPS, SCOPE_MEMBERS,
 };
 pub use person_names::{PersonNames, person_names};
 pub use person_owner::person_owner;
@@ -52,3 +57,7 @@ pub use serve::{
 };
 pub use service::GroupService;
 pub use wait_me::{OWNER_RETRY_EVERY, OWNER_RETRY_FOR, no_me_message, wait_for_owner};
+pub use write_args::{
+    CREATE_ARGS, DELETE_ARGS, MEMBER_ADD_ARGS, MEMBER_REMOVE_ARGS, MEMBER_ROLE_ARGS, RESTORE_ARGS,
+    UPDATE_ARGS,
+};

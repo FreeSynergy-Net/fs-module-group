@@ -11,8 +11,9 @@ use std::path::PathBuf;
 
 use common::{Fx, invoke};
 use fs_group_service::{
-    GET_ARGS, GroupType, LIST_ARGS, MEMBER_LIST_ARGS, MembershipType, SEARCH_ARGS,
-    read_type_catalog, type_catalog_bytes,
+    CREATE_ARGS, DELETE_ARGS, GET_ARGS, GroupType, LIST_ARGS, MAY_GROUP, MAY_MEMBER, MAY_SET,
+    MAY_TRASHED, MEMBER_ADD_ARGS, MEMBER_LIST_ARGS, MEMBER_REMOVE_ARGS, MEMBER_ROLE_ARGS,
+    MembershipType, RESTORE_ARGS, SEARCH_ARGS, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
 };
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
@@ -92,6 +93,13 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert_eq!(
         unknown,
         [
+            "group.create",
+            "group.update",
+            "group.delete",
+            "group.restore",
+            "group.member.add",
+            "group.member.role",
+            "group.member.remove",
             "group.get",
             "group.list",
             "group.search",
@@ -124,6 +132,13 @@ fn the_argument_lists_are_the_parameters_of_the_file() {
     assert_eq!(names("group.list"), LIST_ARGS);
     assert_eq!(names("group.search"), SEARCH_ARGS);
     assert_eq!(names("group.member.list"), MEMBER_LIST_ARGS);
+    assert_eq!(names("group.create"), CREATE_ARGS);
+    assert_eq!(names("group.update"), UPDATE_ARGS);
+    assert_eq!(names("group.delete"), DELETE_ARGS);
+    assert_eq!(names("group.restore"), RESTORE_ARGS);
+    assert_eq!(names("group.member.add"), MEMBER_ADD_ARGS);
+    assert_eq!(names("group.member.role"), MEMBER_ROLE_ARGS);
+    assert_eq!(names("group.member.remove"), MEMBER_REMOVE_ARGS);
 }
 
 #[tokio::test]
@@ -139,12 +154,19 @@ async fn every_capability_of_the_file_is_served_and_nothing_else_is() {
             "{key} is declared but not served"
         );
     }
-    let none = invoke(&fx.core, &fx.me, "group.create", "", &[]).await;
-    assert_eq!(
-        none.unwrap_err().kind,
-        "unknown-command",
-        "writing commands come with the next work package"
-    );
+    let none = invoke(&fx.core, &fx.me, "group.nothing", "", &[]).await;
+    assert_eq!(none.unwrap_err().kind, "unknown-command");
+    for offered in MAY_SET
+        .iter()
+        .chain(&MAY_GROUP)
+        .chain(&MAY_TRASHED)
+        .chain(&MAY_MEMBER)
+    {
+        assert!(
+            keys().iter().any(|k| k == offered),
+            "{offered} is offered on rows but is no command"
+        );
+    }
 }
 
 fn file() -> PathBuf {
@@ -198,6 +220,9 @@ fn the_words_pair_up_and_cover_exactly_the_labels() {
         for p in c["params"].as_array().unwrap() {
             for key in ["group", "hint", "label"] {
                 labels.extend(p[key].as_str().map(str::to_owned));
+            }
+            for ch in p["choices"].as_array().into_iter().flatten() {
+                labels.insert(ch["label"].as_str().unwrap().to_owned());
             }
         }
     }
