@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use fs_group::{Clock, LocalGroups};
+use fs_group_directory::FakePeople;
 use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{GroupDraft, NestingMode, Visibility};
 
@@ -16,6 +17,7 @@ pub const START: i64 = 1_700_000_000_000;
 
 pub struct Fx {
     pub groups: LocalGroups,
+    pub people: Arc<FakePeople>,
     pub now: Arc<AtomicI64>,
     pub me: PersonRef,
 }
@@ -24,10 +26,17 @@ impl Fx {
     pub async fn new() -> Self {
         let now = Arc::new(AtomicI64::new(START));
         let me = fs_group_directory::person(1);
+        let people = Arc::new(FakePeople::new());
         let groups = LocalGroups::open(":memory:", me.clone(), Clock::from_counter(now.clone()))
             .await
-            .expect("open the store");
-        Self { groups, now, me }
+            .expect("open the store")
+            .with_people(people.clone());
+        Self {
+            groups,
+            people,
+            now,
+            me,
+        }
     }
 
     pub fn advance(&self, ms: i64) {
@@ -47,3 +56,5 @@ pub fn draft(name: &str) -> GroupDraft {
         mirror: false,
     }
 }
+
+pub mod fixture;

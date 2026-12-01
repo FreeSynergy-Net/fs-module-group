@@ -22,7 +22,7 @@ impl GroupRecords for LocalGroups {
         after: Option<&Place>,
         size: usize,
     ) -> Result<Page<GroupSummary>> {
-        query::list(&self.store.read().await, &self.actor, q, after, size).await
+        query::list(&self.store.read().await, &self.actor(), q, after, size).await
     }
 
     async fn get(&self, id: ObjectId) -> Result<Option<Group>> {
@@ -39,7 +39,7 @@ impl GroupRecords for LocalGroups {
     async fn create(&self, draft: GroupDraft) -> Result<Group> {
         ops_group::create(
             self.store.begin().await?,
-            &self.actor,
+            &self.actor(),
             self.clock.now(),
             draft,
         )
