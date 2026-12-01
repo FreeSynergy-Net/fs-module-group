@@ -1,0 +1,32 @@
+# THROWAWAY probe (branch unreviewed/probe-group-release only, never main): the packaging path of release.yml (kind module) without publishing.
+# plan (same action as fs-release release.yml) -> _release-linux.yml (the same reusable workflow, same inner pin) ; no signing, no finalize, no publish, no tag.
+name: probe-release
+on:
+  push: { branches: ["unreviewed/probe-group-release"] }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: plan
+        uses: FreeSynergy-Net/fs-release/actions/plan@ffcdf7cc983a19eb2d5880ebc3c81e0d3893a457
+        with:
+          tag: v0.1.0
+          name: group
+          binaries: fs-group-service
+          cargo-package: fs-group-service
+          kind: module
+          macos: "false"
+          windows-targets: ""
+  linux:
+    needs: plan
+    uses: FreeSynergy-Net/fs-release/.github/workflows/_release-linux.yml@ffcdf7cc983a19eb2d5880ebc3c81e0d3893a457
+    with:
+      plan: ${{ needs.plan.outputs.plan }}
