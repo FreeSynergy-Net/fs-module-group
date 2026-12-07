@@ -8,11 +8,11 @@ use fs_group_directory::groups::shared::{ObjectId, Page, Place};
 use fs_group_directory::groups::{GroupQuery, GroupSummary, ParentFilter, Result};
 use turso::Value;
 
-use crate::codec::{get_int, id_value, no_group, text};
+use crate::codec::{get_int, id_value, no_group, person_values, text};
 use crate::rows::{Row, SELECT, load, read, summary};
 use crate::standing;
 use crate::tx::Tx;
-use fs_group_directory::groups::shared::{BasicValue, PersonRef};
+use fs_group_directory::groups::shared::PersonRef;
 
 /// The cursor key of a row: lower-cased name, a NUL, the id text. The name is lower-cased with
 /// `to_lowercase`, exactly what the envelope stores in `name_sort` (NOT `fs_objects::sort_key`).
@@ -77,8 +77,9 @@ pub async fn list(
         sql.push_str(" AND o.deleted IS NULL");
     }
     if let Some(p) = &q.member {
-        sql.push_str(" AND EXISTS (SELECT 1 FROM group_membership m WHERE m.grp = g.id AND m.person_id = ? AND m.until IS NULL)");
-        params.push(text(&p.id.canonical()));
+        sql.push_str(" AND EXISTS (SELECT 1 FROM group_membership m WHERE m.grp = g.id AND m.person_id = ? AND m.person_art = ? AND m.until IS NULL)");
+        let [pid, part, _] = person_values(p);
+        params.extend([pid, part]);
     }
     if let Some(Place(cursor)) = after {
         let (name, id) = cursor.split_once('\0').unwrap_or((cursor, ""));
@@ -91,9 +92,25 @@ pub async fn list(
     let mut rows = Vec::new();
     for r in c.query(&sql, params).await? {
         let row = read(&r)?;
-        if matches(&row, &needle) {
-            rows.push(row);
+        if !matches(&row, &needle) {
+            continue;
         }
+        // A member filter tells "she is in this group": only herself and who may see the members learn that. Left
+        // out here, before the page is cut, so that the page stays full and `next` stays true.
+        if let Some(p) = &q.member
+            && p != actor
+            && !standing::may_see(
+                c,
+                row.group.id,
+                row.group.visibility,
+                row.group.sensitive,
+                actor,
+            )
+            .await?
+        {
+            continue;
+        }
+        rows.push(row);
     }
     let more = rows.len() > size;
     rows.truncate(size);
