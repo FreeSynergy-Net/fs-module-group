@@ -70,7 +70,7 @@ async fn a_stranger_does_not_learn_from_groups_of_that_a_person_is_in_a_sensitiv
     let fx = Fx::new().await;
     let (_, plain) = group(&fx, true).await;
     let stranger = fx.groups.as_actor(person(2));
-    assert!(stranger.groups_of(&plain).await.unwrap().is_empty());
+    assert_eq!(stranger.groups_of(&plain).await.unwrap().len(), 0);
 }
 
 #[tokio::test]
