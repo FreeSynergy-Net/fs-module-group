@@ -28,7 +28,9 @@ fn after_of(after: Option<&Place>) -> i64 {
 /// The visible group (living, member list readable by `actor`), as a check.
 async fn open(c: &Tx<'_>, group: ObjectId, actor: &PersonRef) -> Result<()> {
     match load(c, group).await? {
-        Some(r) if r.deleted.is_none() => see_members(c, group, r.group.visibility, actor).await,
+        Some(r) if r.deleted.is_none() => {
+            see_members(c, group, r.group.visibility, r.group.sensitive, actor).await
+        }
         _ => Err(no_group(group)),
     }
 }
@@ -151,7 +153,9 @@ pub async fn groups_of(
         let Some(g) = load(c, m.group).await? else {
             continue;
         };
-        if person == actor || may_see(c, m.group, g.group.visibility, actor).await? {
+        if person == actor
+            || may_see(c, m.group, g.group.visibility, g.group.sensitive, actor).await?
+        {
             out.push(EffectiveGroup {
                 group: m.group,
                 direct: Some(m.id),

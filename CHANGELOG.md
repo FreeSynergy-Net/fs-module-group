@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- Security fix (work package GX-F1; written with AI help, Claude Sonnet 5.5): in a group marked `sensitive` with the visibility `everyone`, the member list, the member number and "the groups of a person" are now answered to members only, as the contract `fs-group-directory` says. Up to and including 0.1.0 they were answered to non-members too. `group.create` and `group.update` accept the combination as before; stored data does not change. `standing::may_see` and `standing::see_members` take `sensitive`.
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Sicherheitskorrektur (Arbeitspaket GX-F1): bei einer als `sensitive` markierten Gruppe mit der Sichtbarkeit `everyone` bekommen Mitgliederliste, Mitgliederzahl und „die Gruppen einer Person“ jetzt nur noch Mitglieder, wie es der Vertrag `fs-group-directory` sagt. Bis einschließlich 0.1.0 bekamen sie auch Nicht-Mitglieder. `group.create` und `group.update` nehmen die Kombination wie bisher an; gespeicherte Daten ändern sich nicht. `standing::may_see` und `standing::see_members` nehmen `sensitive`.
+
 ## 0.1.0
 
 - Frame of the module (workflow modul-neu, work package G1; written with AI help, Claude Sonnet 5.5): workspace with the crate `fs-group` (`publish = ["freesynergy"]`), CI callers of fs-release (`check`, `windows`, `semver`, `release`; pin `72cc44fa`, the same as the module event), `metainfo.xml` (`fs:provides` `group@0.1.0`, `fs:needs` `person@~0.1.0`). In the crate: `registry` (domain `group_`, tables `group_group` and `group_membership` on fs-objects v5), `store` (adapter of the layer), `codec` (error of the layer as the contract's), `as2` (constants copied from fs-groups-core v0.0.2: `Group`, `Relationship`, `org:Membership`). No provider code yet (G2, G3). The contract `fs-group-directory` 0.4.2 is now in the registry (see the entry of G6 below).

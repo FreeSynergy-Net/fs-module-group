@@ -37,7 +37,7 @@ fn matches(row: &Row, needle: &str) -> bool {
 /// What the asker may see of the members: the number is shown where the group's `visibility` lets her see them.
 async fn members_seen(c: &Tx<'_>, row: &Row, actor: &PersonRef) -> Result<Option<u32>> {
     let id = row.group.id;
-    if !standing::may_see(c, id, row.group.visibility, actor).await? {
+    if !standing::may_see(c, id, row.group.visibility, row.group.sensitive, actor).await? {
         return Ok(None);
     }
     let n = c

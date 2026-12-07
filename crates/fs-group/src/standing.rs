@@ -54,17 +54,19 @@ pub async fn need(c: &Tx<'_>, group: ObjectId, who: &PersonRef, right: Right) ->
     }
 }
 
-/// Whether `who` may read the member list of a group with this `visibility`.
+/// Whether `who` may read the member list of a group with this `visibility`; a `sensitive` group is never open to
+/// everyone, only to its members (the rule of the contract).
 pub async fn may_see(
     c: &Tx<'_>,
     group: ObjectId,
     visibility: Visibility,
+    sensitive: bool,
     who: &PersonRef,
 ) -> Result<bool> {
-    let at = match visibility {
-        Visibility::Everyone => return Ok(true),
-        Visibility::Members => Level::Member,
-        Visibility::Managers => Level::Manager,
+    let at = match (visibility, sensitive) {
+        (Visibility::Everyone, false) => return Ok(true),
+        (Visibility::Members, _) | (Visibility::Everyone, true) => Level::Member,
+        (Visibility::Managers, _) => Level::Manager,
     };
     Ok(level(c, group, who).await? >= at)
 }
@@ -77,9 +79,10 @@ pub async fn see_members(
     c: &Tx<'_>,
     group: ObjectId,
     visibility: Visibility,
+    sensitive: bool,
     who: &PersonRef,
 ) -> Result<()> {
-    if may_see(c, group, visibility, who).await? {
+    if may_see(c, group, visibility, sensitive, who).await? {
         Ok(())
     } else {
         Err(Error::Forbidden {
