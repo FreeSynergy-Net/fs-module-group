@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- Internal rebuild, no change of behaviour (work package RF-1; written with AI help, Claude Sonnet 5.5): `GroupCore::apply` was a `match` over 11 command keys and is now a lookup of one handler object per command in the registry of `handler.rs` (new leaf dependency `fs-kernel-registry` 0.5.4). Commands, keys, answers, refusals and rights rules are the same. The handlers of `group.get`, `group.list` and `group.search` stay only until the generic read of the kernel exists (OM-4).
+- Auf Deutsch (mit KI-Hilfe geschrieben, Claude Sonnet 5.5): Innerer Umbau ohne Verhaltensänderung (Arbeitspaket RF-1): `GroupCore::apply` war ein `match` über 11 Befehlsschlüssel und schlägt jetzt ein Handler-Objekt je Befehl in der Registry von `handler.rs` nach (neue Blatt-Abhängigkeit `fs-kernel-registry` 0.5.4). Befehle, Schlüssel, Antworten, Absagen und Rechteregeln sind gleich. Die Handler von `group.get`, `group.list` und `group.search` bleiben nur, bis es das allgemeine Lesen im Kernel gibt (OM-4).
+
 ## 0.1.1
 
 - SECURITY, two holes, both there since 0.1.0 (the first release); written with AI help, Claude Sonnet 5.5. (1) In a group marked `sensitive` with the visibility `everyone`, the member list, the member count and the answer to "the groups of a person" were open to non-members. (2) The group list filtered by a person told every asker all groups of that person, including sensitive groups and groups visible to members or managers only. Both were reachable through the library `fs-group` when it was asked on behalf of another person. We found no way to reach either through the shipped service `fs-group-service`; this was checked by reading the code, not by a run. Both are fixed in 0.1.1 (details below).

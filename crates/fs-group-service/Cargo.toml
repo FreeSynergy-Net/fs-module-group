@@ -21,6 +21,8 @@ fs-group = { path = "../fs-group", version = "0.1.1", registry = "freesynergy" }
 # The contract: the traits `GroupRecords` and `GroupMemberships`, the port `PersonDirectory`, the sample data (FakeGroups).
 fs-group-directory = { version = "0.4.2", registry = "freesynergy" }
 fs-interfaces = { version = "0.4", registry = "freesynergy" }
+# The registry of the command handlers (the contract's `Keyed` and `Registry`, a leaf crate without dependencies).
+fs-kernel-registry = { version = "0.5.4", registry = "freesynergy" }
 fs-rpc = { version = "0.2", registry = "freesynergy" }
 fs-types = { version = "0.1", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as the module event does).

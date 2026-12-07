@@ -2,7 +2,7 @@
 //! `group` as `Guarded<GroupCore<G>>` (rights: `GroupRules`): the forms `rows@1.0.0` (the groups and the members of a group) and
 //! `single-record@1.2.0` (one group) and the reads `group.get`, `group.list`, `group.search` and `group.member.list`. The groups are
 //! the traits `GroupRecords` and `GroupMemberships` (here `LocalGroups` of `fs-group`, or the sample data of `FakeGroups` with
-//! `--sample`, read only). Writing commands come with the next work package.
+//! `--sample`, read only). Every command is one handler object (`handler.rs`).
 //!
 //! Nobody names the actor: the connection only decides who may call (fs-rpc admits the same user, read from the system), the owner is
 //! the person "me" of the module person (the service does not start without it), and the provider is asked per request as the person
@@ -24,10 +24,12 @@ mod core;
 mod describe;
 mod errors;
 mod forms;
+mod handler;
 mod member_cmds;
 mod pages;
 mod person_names;
 mod person_owner;
+mod read_cmds;
 mod reads;
 mod rows;
 mod rules;

@@ -5,7 +5,8 @@
 //! Pattern: Adapter + Factory – binds `FormSource` (`page`, `invoke`) to the traits `GroupRecords` and `GroupMemberships`
 //! (generic, so the sample data of `FakeGroups` runs the very same core). The provider is asked FOR EACH REQUEST as the person of
 //! the context (`asking`): the core owns no actor that anybody could change meanwhile, so two requests never share one. Rights
-//! are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `page`.
+//! are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `page`. A command is a handler object
+//! (`handler.rs`, pattern Command in a Registry): `apply` only looks it up.
 //! Deviation: `revert` answers `not-revertible` and `changes` is empty (no log in stage 1).
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
@@ -21,11 +22,8 @@ use fs_interfaces::module::{
     PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
 
-use crate::forms::{
-    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_MEMBER_ADD,
-    COMMAND_MEMBER_LIST, COMMAND_MEMBER_REMOVE, COMMAND_MEMBER_ROLE, COMMAND_RESTORE,
-    COMMAND_SEARCH, COMMAND_UPDATE, LEVEL, PROVIDER, Served, refuse, served,
-};
+use crate::forms::{LEVEL, PROVIDER, Served, refuse, served};
+use crate::handler::{Handlers, Unit, handlers};
 
 /// How the provider is asked for one request: a handle of the person who asks (never shared with another request).
 type Asking<G> = Box<dyn Fn(&PersonRef) -> Arc<G> + Send + Sync>;
@@ -36,6 +34,7 @@ pub struct GroupCore<G> {
     pub(crate) names: Arc<dyn PersonDirectory>,
     rules: Box<dyn RightsRules>,
     sample: bool,
+    commands: Handlers<G>,
 }
 
 impl GroupCore<LocalGroups> {
@@ -53,6 +52,7 @@ impl GroupCore<LocalGroups> {
             names,
             rules,
             sample: false,
+            commands: handlers(),
         }
     }
 }
@@ -71,23 +71,12 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
             names,
             rules,
             sample: true,
+            commands: handlers(),
         }
     }
 
     pub(crate) fn is_sample(&self) -> bool {
         self.sample
-    }
-
-    /// A write is refused on the sample data (read only).
-    pub(crate) fn writable(&self) -> Result<(), Refusal> {
-        if self.sample {
-            return Err(refuse(
-                "forbidden",
-                403,
-                "the sample data is read only, nothing is written",
-            ));
-        }
-        Ok(())
     }
 
     /// The provider as asked by the person of this request.
@@ -144,25 +133,18 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
     }
 
     async fn apply(&self, cx: &Context, c: Invocation) -> Result<Applied, Refusal> {
-        let provider = self.asked(cx);
-        match c.command.as_str() {
-            COMMAND_GET => self.get(&provider, &c).await,
-            COMMAND_LIST => self.list(&provider, &c).await,
-            COMMAND_SEARCH => self.search(&provider, &c).await,
-            COMMAND_MEMBER_LIST => self.member_list(&provider, &c).await,
-            COMMAND_CREATE => self.create(&provider, &c).await,
-            COMMAND_UPDATE => self.update(&provider, &c).await,
-            COMMAND_DELETE => self.delete(&provider, &c).await,
-            COMMAND_RESTORE => self.restore(&provider, &c).await,
-            COMMAND_MEMBER_ADD => self.member_add(&provider, cx, &c).await,
-            COMMAND_MEMBER_ROLE => self.member_role(&provider, &c).await,
-            COMMAND_MEMBER_REMOVE => self.member_remove(&provider, &c).await,
-            other => Err(refuse(
+        let unit = Unit {
+            provider: self.asked(cx),
+            sample: self.sample,
+        };
+        let Some(handler) = self.commands.get(&c.command) else {
+            return Err(refuse(
                 "unknown-command",
                 404,
-                format!("no command {other:?}"),
-            )),
-        }
+                format!("no command {:?}", c.command),
+            ));
+        };
+        handler.run(&unit, cx, &c).await
     }
 
     async fn revert(

@@ -1,4 +1,5 @@
-//! The four read commands of the module: `group.get`, `group.list`, `group.search` and `group.member.list`, and the scopes they name.
+//! What the read commands (`read_cmds.rs`, `group.member.list` in `member_cmds.rs`) and `page` share: the filters, the scopes that
+//! name them, and the one reader of a page of rows.
 //!
 //! Pattern: Query Object – the filter (text, trash; or group and member filter) is ONE value, written as the scope of the form
 //! `rows` (`groups?text=..&trash=only`, `members?group=..&filter=former`) and read back from it. A command checks the filter,
@@ -14,14 +15,11 @@ use fs_group_directory::groups::{
     GroupMemberships, GroupQuery, GroupRecords, GroupSummary, MemberFilter, Membership,
     ParentFilter,
 };
-use fs_interfaces::module::{Applied, Invocation, Refusal};
+use fs_interfaces::module::Refusal;
 
-use crate::args::{
-    GET_ARGS, LIST_ARGS, MEMBER_LIST_ARGS, SEARCH_ARGS, bad, collect, filter_of, id_of, limit_of,
-    record_id, target, trash_of,
-};
+use crate::args::{bad, filter_of, id_of, record_id, trash_of};
 use crate::core::GroupCore;
-use crate::errors::{no_expect, refusal_of};
+use crate::errors::refusal_of;
 use crate::forms::{SCOPE_GROUPS, SCOPE_MEMBERS, refuse};
 
 /// What a read of the groups asks for: the text and the trash filter.
@@ -139,7 +137,7 @@ impl MemberReading {
 }
 
 /// `n` rows and `:more` when another page follows: the short answer of a list command.
-fn counted(word: &str, n: usize, more: bool) -> String {
+pub(crate) fn counted(word: &str, n: usize, more: bool) -> String {
     format!("{word}:{n}{}", if more { ":more" } else { "" })
 }
 
@@ -177,90 +175,5 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
             .await
             .map_err(|e| refusal_of(&e))?;
         Ok((page.items, page.next))
-    }
-
-    /// `group.get`: the group exists and may be read; the answer is its record (the whole record is `page` of `single-record`
-    /// with the id as scope).
-    pub(crate) async fn get(&self, provider: &G, c: &Invocation) -> Result<Applied, Refusal> {
-        let got = collect(&c.args, &GET_ARGS)?;
-        no_expect(c)?;
-        let id = target(c, got.get("id"))?
-            .ok_or_else(|| refuse("bad-arguments", 400, "id: is missing (or the record)"))?;
-        let found = provider.get(id).await.map_err(|e| refusal_of(&e))?;
-        let found = found.ok_or_else(|| refuse("unknown-record", 404, "no such group"))?;
-        let mut done = Applied::default();
-        done.record = record_id(found.id);
-        "group-found".clone_into(&mut done.text);
-        Ok(done)
-    }
-
-    /// `group.list`: a page of the groups by trash filter.
-    pub(crate) async fn list(&self, provider: &G, c: &Invocation) -> Result<Applied, Refusal> {
-        let got = collect(&c.args, &LIST_ARGS)?;
-        let reading = GroupReading {
-            text: None,
-            trash: got.get("trash").cloned(),
-        };
-        self.read_groups(provider, c, &got, reading, "group-list")
-            .await
-    }
-
-    /// `group.search`: a page of the groups whose name or kind holds the text, by trash filter.
-    pub(crate) async fn search(&self, provider: &G, c: &Invocation) -> Result<Applied, Refusal> {
-        let got = collect(&c.args, &SEARCH_ARGS)?;
-        let text = got.get("text").map(|t| t.trim().to_owned());
-        if text.as_deref().is_none_or(str::is_empty) {
-            return Err(bad("text", "is missing or empty"));
-        }
-        let reading = GroupReading {
-            text,
-            trash: got.get("trash").cloned(),
-        };
-        self.read_groups(provider, c, &got, reading, "group-search")
-            .await
-    }
-
-    async fn read_groups(
-        &self,
-        provider: &G,
-        c: &Invocation,
-        got: &std::collections::BTreeMap<String, String>,
-        reading: GroupReading,
-        word: &str,
-    ) -> Result<Applied, Refusal> {
-        no_expect(c)?;
-        let limit = limit_of(got.get("limit"))? as usize;
-        let cursor = got.get("cursor").map_or("", String::as_str);
-        let (items, next) = Self::group_rows(provider, &reading, cursor, limit).await?;
-        let mut done = Applied::default();
-        done.record = reading.scope();
-        done.text = counted(word, items.len(), next.is_some());
-        Ok(done)
-    }
-
-    /// `group.member.list`: a page of the members of a group by filter.
-    pub(crate) async fn member_list(
-        &self,
-        provider: &G,
-        c: &Invocation,
-    ) -> Result<Applied, Refusal> {
-        let got = collect(&c.args, &MEMBER_LIST_ARGS)?;
-        no_expect(c)?;
-        let group = got
-            .get("group")
-            .or(c.record.as_ref())
-            .filter(|g| !g.is_empty())
-            .ok_or_else(|| bad("group", "is missing"))?;
-        let reading = MemberReading {
-            group: id_of(group).ok_or_else(|| bad("group", "is no group id (urn:uuid:...)"))?,
-            filter: filter_of(got.get("filter").map(String::as_str))?,
-        };
-        let limit = limit_of(got.get("limit"))? as usize;
-        let cursor = got.get("cursor").map_or("", String::as_str);
-        let (items, next) = Self::member_rows(provider, &reading, cursor, limit).await?;
-        let mut done = Applied::default();
-        done.record = reading.scope();
-        done.text = counted("member-list", items.len(), next.is_some());
-        Ok(done)
     }
 }
