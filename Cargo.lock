@@ -654,7 +654,7 @@ dependencies = [
 
 [[package]]
 name = "fs-group"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "fs-group-directory",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "fs-group-service"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "capnp",

@@ -17,7 +17,7 @@ name = "fs-group-service"
 path = "src/main.rs"
 
 [dependencies]
-fs-group = { path = "../fs-group", version = "0.1.0", registry = "freesynergy" }
+fs-group = { path = "../fs-group", version = "0.1.1", registry = "freesynergy" }
 # The contract: the traits `GroupRecords` and `GroupMemberships`, the port `PersonDirectory`, the sample data (FakeGroups).
 fs-group-directory = { version = "0.4.2", registry = "freesynergy" }
 fs-interfaces = { version = "0.4", registry = "freesynergy" }

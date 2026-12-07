@@ -1,6 +1,6 @@
 {
   "module": "group",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "contract": "group",
   "scope": "own-contract",
   "form_source_level": 2,
