@@ -17,6 +17,8 @@ use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_rpc::{CommandStarter, Expected, SingleTimes, ensure_single};
 
+use crate::no_people::NoPeople;
+
 const SERVICE_PROGRAM: &str = "fs-person-service";
 /// The form of one profile (`catalog/forms.json` of the module person declares it as `1.2.0`); its scope is the id of the profile.
 const FORM_RECORD: &str = "single-record@1.2.0";
@@ -135,22 +137,6 @@ impl PersonDirectory for PersonNames {
 pub fn person_names(running: &Path) -> std::sync::Arc<dyn PersonDirectory> {
     match PersonNames::standard(running) {
         Some(names) => std::sync::Arc::new(names),
-        None => std::sync::Arc::new(NoPlace),
-    }
-}
-
-/// The program knows neither its own place nor a place for the socket: the module person cannot be asked.
-struct NoPlace;
-
-#[async_trait]
-impl PersonDirectory for NoPlace {
-    async fn find_by_address(&self, _uri: &str) -> Result<Option<PersonRef>> {
-        Err(Error::Unavailable(Unreachable::People))
-    }
-    async fn propose(&self, _display_hint: &str, _uri: &str) -> Result<PersonRef> {
-        Err(Error::Unavailable(Unreachable::People))
-    }
-    async fn display(&self, _person: &PersonRef) -> Result<Option<(String, Option<String>)>> {
-        Err(Error::Unavailable(Unreachable::People))
+        None => std::sync::Arc::new(NoPeople),
     }
 }

@@ -1,14 +1,15 @@
 {
   "module": "group",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "contract": "group",
+  "contract_version": "0.1.1",
   "scope": "own-contract",
   "form_source_level": 2,
   "provides": ["groups"],
-  "requires": [ { "module": "person", "required": true, "at_least": "0.1.0" } ],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.4.0" } ],
   "commands": [
     {
-      "capability": "group.create", "call": "FormSource.invoke", "label": "group.cmd.create", "access": "write",
+      "capability": "group.create", "object": "Group", "activity": "Create", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.create", "access": "write",
       "params": [
         { "path": "name", "type": "text", "label": "group.name", "required": true, "group": "group.group.basic", "hint": "group.hint.name", "order": 1 },
         { "path": "kind", "type": "text", "label": "group.kind", "group": "group.group.basic", "hint": "group.hint.kind", "order": 2 },
@@ -30,7 +31,7 @@
       "help": { "topic": "group-create", "text": { "en": "Create a group: a name (required), optionally a kind (Team, Family ...), a description, whether it is sensitive, who may see it (everyone, members, managers) and how nested groups pass members on (bottom_up, top_down, single). You become its owner. It also works when you have no group yet. The answer is the id of the new group (urn:uuid:...) and the word group-created.", "de": "Legt eine Gruppe an: ein Name (Pflicht), wahlweise eine Art (Team, Familie ...), eine Beschreibung, ob sie sensibel ist, wer sie sehen darf (everyone, members, managers) und wie verschachtelte Gruppen Mitglieder weitergeben (bottom_up, top_down, single). Du wirst ihre Eigentümerin bzw. ihr Eigentümer. Das geht auch, wenn du noch keine Gruppe hast. Die Antwort ist die Id der neuen Gruppe (urn:uuid:...) und das Wort group-created." } }
     },
     {
-      "capability": "group.update", "call": "FormSource.invoke", "label": "group.cmd.update", "access": "write", "one_of": [["id", "record"]],
+      "capability": "group.update", "object": "Group", "activity": "Update", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.update", "access": "write", "one_of": [["id", "record"]],
       "params": [
         { "path": "id", "type": "text", "label": "group.param.id", "hint": "group.hint.named", "order": 1 },
         { "path": "name", "type": "text", "label": "group.name", "group": "group.group.basic", "hint": "group.hint.update-name", "order": 2 },
@@ -53,21 +54,21 @@
       "help": { "topic": "group-update", "text": { "en": "Change a group, named by its id or its exact name: the fields that are given are set, the others stay (send only what changed), so this also renames it. An empty kind or description removes it; a name cannot be empty. At least one field is needed.", "de": "Ändert eine Gruppe, genannt über ihre Id oder ihren genauen Namen: die genannten Felder werden gesetzt, die anderen bleiben (sende nur, was sich geändert hat); so wird sie auch umbenannt. Eine leere Art oder Beschreibung entfernt sie; ein Name darf nicht leer sein. Mindestens ein Feld ist nötig." } }
     },
     {
-      "capability": "group.delete", "call": "FormSource.invoke", "label": "group.cmd.delete", "access": "delete", "question": "group.ask.delete", "one_of": [["id", "record"]],
+      "capability": "group.delete", "object": "Group", "activity": "Delete", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.delete", "access": "delete", "question": "group.ask.delete", "one_of": [["id", "record"]],
       "params": [
         { "path": "id", "type": "text", "label": "group.param.id", "hint": "group.hint.named", "order": 1 }
       ],
       "help": { "topic": "group-delete", "text": { "en": "Delete a group (it goes into the trash for 30 days, its members stay with it). Bring it back with group.restore. You are asked every time.", "de": "Löscht eine Gruppe (sie kommt für 30 Tage in den Papierkorb, ihre Mitglieder bleiben bei ihr). Mit group.restore holst du sie zurück. Du wirst jedes Mal gefragt." } }
     },
     {
-      "capability": "group.restore", "call": "FormSource.invoke", "label": "group.cmd.restore", "access": "write", "one_of": [["id", "record"]],
+      "capability": "group.restore", "object": "Group", "activity": "Update", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.restore", "access": "write", "one_of": [["id", "record"]],
       "params": [
         { "path": "id", "type": "text", "label": "group.param.id", "hint": "group.hint.trashed", "order": 1 }
       ],
       "help": { "topic": "group-restore", "text": { "en": "Bring a group back from the trash, named by its id or its exact name. It is refused when the time in the trash is over.", "de": "Holt eine Gruppe aus dem Papierkorb zurück, genannt über ihre Id oder ihren genauen Namen. Ist die Zeit im Papierkorb vorbei, wird es abgelehnt." } }
     },
     {
-      "capability": "group.member.add", "call": "FormSource.invoke", "label": "group.cmd.member-add", "access": "write", "one_of": [["group", "record"]],
+      "capability": "group.member.add", "object": "Membership", "activity": "Add", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.member-add", "access": "write", "one_of": [["group", "record"]],
       "params": [
         { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.named", "order": 1 },
         { "path": "person", "type": "text", "label": "group.param.person", "required": true, "hint": "group.hint.person", "order": 2 },
@@ -80,7 +81,7 @@
       "help": { "topic": "group-member-add", "text": { "en": "Add a person to a group (named by id or exact name): person is me or the reference of her profile (urn:uuid:...), role is member (the default) or manager; the owner is never given by a call. The person must be known to the person module. The answer is the id of the new membership.", "de": "Nimmt eine Person in eine Gruppe auf (genannt über Id oder genauen Namen): person ist me oder die Referenz ihres Profils (urn:uuid:...), role ist member (Standard) oder manager; die Eigentümerschaft wird nie durch einen Aufruf vergeben. Die Person muss dem Modul person bekannt sein. Die Antwort ist die Id der neuen Mitgliedschaft." } }
     },
     {
-      "capability": "group.member.role", "call": "FormSource.invoke", "label": "group.cmd.member-role", "access": "write", "one_of": [["membership", "record"]],
+      "capability": "group.member.role", "object": "Membership", "activity": "Update", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.member-role", "access": "write", "one_of": [["membership", "record"]],
       "params": [
         { "path": "membership", "type": "text", "label": "group.param.membership", "hint": "group.hint.membership", "order": 1 },
         { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group-optional", "order": 2 },
@@ -93,7 +94,7 @@
       "help": { "topic": "group-member-role", "text": { "en": "Change the role of a current member to member or manager. The membership is the record of a row of the members; naming its group as well makes the search faster. The role of the owner cannot be changed this way, and a group keeps at least one manager.", "de": "Ändert die Rolle eines aktuellen Mitglieds auf member oder manager. Die Mitgliedschaft ist der Datensatz einer Zeile der Mitglieder; nennst du auch ihre Gruppe, geht die Suche schneller. Die Rolle der Eigentümerin bzw. des Eigentümers lässt sich so nicht ändern, und eine Gruppe behält mindestens eine Verwalterin oder einen Verwalter." } }
     },
     {
-      "capability": "group.member.remove", "call": "FormSource.invoke", "label": "group.cmd.member-remove", "access": "delete", "question": "group.ask.member.remove", "one_of": [["membership", "record"]],
+      "capability": "group.member.remove", "object": "Membership", "activity": "Remove", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.member-remove", "access": "delete", "question": "group.ask.member.remove", "one_of": [["membership", "record"]],
       "params": [
         { "path": "membership", "type": "text", "label": "group.param.membership", "hint": "group.hint.membership", "order": 1 },
         { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group-optional", "order": 2 }
@@ -101,14 +102,14 @@
       "help": { "topic": "group-member-remove", "text": { "en": "A member leaves the group: the row stays as a former member with the day she left (group.member.list with filter former shows it). You may remove yourself; removing others needs the right to. The last manager cannot leave.", "de": "Ein Mitglied tritt aus der Gruppe aus: die Zeile bleibt als ehemaliges Mitglied mit dem Tag des Austritts stehen (group.member.list mit filter former zeigt sie). Du darfst dich selbst entfernen; andere zu entfernen braucht das Recht dazu. Die letzte Verwalterin bzw. der letzte Verwalter kann nicht austreten." } }
     },
     {
-      "capability": "group.get", "call": "FormSource.invoke", "label": "group.cmd.get", "access": "read", "one_of": [["id", "record"]],
+      "capability": "group.get", "object": "Group", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.get", "access": "read", "one_of": [["id", "record"]],
       "params": [
         { "path": "id", "type": "text", "label": "group.param.id", "hint": "group.hint.get-id", "order": 1 }
       ],
       "help": { "topic": "group-get", "text": { "en": "Look up one group by its id. The answer is its record (urn:uuid:...) and the word group-found; the whole group is the form single-record with the id as scope. An unknown id (or a group in the trash) is refused with unknown-record.", "de": "Sucht eine Gruppe über ihre Id. Die Antwort ist ihr Datensatz (urn:uuid:...) und das Wort group-found; die ganze Gruppe ist die Form single-record mit der Id als Bereich. Eine unbekannte Id (oder eine Gruppe im Papierkorb) wird mit unknown-record abgelehnt." } }
     },
     {
-      "capability": "group.list", "call": "FormSource.invoke", "label": "group.cmd.list", "access": "read",
+      "capability": "group.list", "object": "Group", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.list", "access": "read",
       "params": [
         { "path": "trash", "type": "text", "label": "group.param.trash", "hint": "group.hint.trash", "order": 1 },
         { "path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 2 },
@@ -117,7 +118,7 @@
       "help": { "topic": "group-list", "text": { "en": "List your groups, one page at a time, sorted by name. Optional: trash = exclude (the default), include or only, cursor (the next page) and limit (1 to 500). The answer is the scope to open in the form rows (groups?trash=...) and group-list:<n> for the groups on the page, with :more when another page follows.", "de": "Listet deine Gruppen seitenweise auf, nach Name sortiert. Wahlweise: trash = exclude (Standard), include oder only, cursor (nächste Seite) und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form rows öffnet (groups?trash=...), und group-list:<n> für die Gruppen der Seite, mit :more, wenn eine weitere Seite folgt." } }
     },
     {
-      "capability": "group.search", "call": "FormSource.invoke", "label": "group.cmd.search", "access": "read",
+      "capability": "group.search", "object": "Group", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.search", "access": "read",
       "params": [
         { "path": "text", "type": "text", "label": "group.param.text", "required": true, "hint": "group.hint.text", "order": 1 },
         { "path": "trash", "type": "text", "label": "group.param.trash", "hint": "group.hint.trash", "order": 2 },
@@ -127,7 +128,7 @@
       "help": { "topic": "group-search", "text": { "en": "Search groups by text (name or kind; capital letters do not matter), with the trash filter, paged like group.list. The answer is the scope to open in the form rows (groups?text=...) and group-search:<n>.", "de": "Sucht Gruppen nach Text (Name oder Art; Groß- und Kleinschreibung egal), mit dem Papierkorb-Filter, seitenweise wie group.list. Die Antwort ist der Bereich, den man in der Form rows öffnet (groups?text=...), und group-search:<n>." } }
     },
     {
-      "capability": "group.member.list", "call": "FormSource.invoke", "label": "group.cmd.member-list", "access": "read", "one_of": [["group", "record"]],
+      "capability": "group.member.list", "object": "Membership", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.member-list", "access": "read", "one_of": [["group", "record"]],
       "params": [
         { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1 },
         { "path": "filter", "type": "text", "label": "group.param.filter", "hint": "group.hint.filter", "order": 2 },

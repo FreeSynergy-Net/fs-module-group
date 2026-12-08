@@ -13,9 +13,11 @@ use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
 use fs_group_service::GroupCore;
 use fs_interfaces::module::{
-    Actor, Applied, Ask, Caller, Context, HiddenReason, Invocation, ModuleCore, Page, PageQuery,
+    Actor, Applied, Ask, Caller, Context, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery,
     Refusal, RightsRules, Value, Verdict,
 };
+use fs_interfaces::object::Command;
+use fs_types::Utc;
 
 /// Rights that allow everybody: the provider's own rights then decide (what the per-request actor is for).
 pub struct AllowAll;
@@ -114,11 +116,12 @@ where
         + fs_group_directory::groups::GroupMemberships
         + 'static,
 {
-    let mut c = Invocation::default();
-    c.command = command.into();
-    c.record = (!record.is_empty()).then(|| record.to_owned());
-    c.args = args.iter().map(|(k, v)| Value::new(k, v)).collect();
-    core.apply(&ctx(who), c).await
+    // What the wrapper would hand the core; the kind and activity play no part below the door.
+    let mut sent = Command::new("Group", "Update", command);
+    sent.what.record = (!record.is_empty()).then(|| record.to_owned());
+    sent.what.args = args.iter().map(|(k, v)| Value::new(k, v)).collect();
+    core.apply(&sent.stamped_by_connection(ctx(who), Utc::from_millis(0)))
+        .await
 }
 
 pub fn text<'a>(r: &'a fs_interfaces::module::RecordView, path: &str) -> Option<&'a str> {

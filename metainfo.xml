@@ -9,9 +9,10 @@
   <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-group</url>
   <custom>
     <value key="fs:provides">group@0.1.1</value>
-    <value key="fs:needs">person@~0.1.0</value>
+    <value key="fs:needs">person@~0.0.3</value>
   </custom>
   <releases>
+    <release version="0.2.0"/>
     <release version="0.1.1"/>
     <release version="0.1.0"/>
   </releases>

@@ -1,0 +1,133 @@
+//! Who may: the rules and the declaration of the module, asked directly (the door asks both before the core sees a command).
+//!
+//! Pattern: Scenario test over the Strategy `GroupRules` and the `Declaration` of `catalog/commands.json`.
+
+mod common;
+
+use std::collections::BTreeSet;
+
+use common::{Fx, ctx, invoke};
+use fs_group_directory::groups::Visibility;
+use fs_group_directory::groups::shared::BasicValue as _;
+use fs_group_directory::groups::shared::PersonRef;
+use fs_group_service::{GroupCore, GroupRules, NOT_A_PERSON, NOT_THE_OWNER};
+use fs_interfaces::module::{
+    Actor, Ask, Caller, Connection, Context, ModuleCore as _, ModuleRead as _, RightsRules as _,
+    Verdict,
+};
+use fs_interfaces::object::ProfileRef;
+
+const WRITES: [&str; 7] = [
+    "group.create",
+    "group.update",
+    "group.delete",
+    "group.restore",
+    "group.member.add",
+    "group.member.role",
+    "group.member.remove",
+];
+
+fn seat(actor: Actor, who: &PersonRef) -> (Context, Connection) {
+    let connection = Connection::new();
+    let caller = Caller::Connection {
+        system_id: "1000".into(),
+        system_name: None,
+    };
+    let cx = Context::from_connection(caller, actor, who.clone()).over(&connection);
+    (cx, connection)
+}
+
+fn reason(rules: &GroupRules, who: &Context, command: &str) -> Option<String> {
+    let ask = Ask::new(who, command, None, fs_types::Utc::from_millis(0));
+    match rules.may(&ask) {
+        Verdict::Allow => None,
+        Verdict::Deny { reason, .. } => Some(reason),
+        other => panic!("{other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn only_the_owner_in_person_may() {
+    let fx = Fx::new().await;
+    let rules = GroupRules::new(fx.me.clone());
+    let (owner, _a) = seat(Actor::Person, &fx.me);
+    let (bot, _b) = seat(Actor::Bot, &fx.me);
+    let (run, _c) = seat(Actor::Person, &fx.me);
+    let run = run.in_run(ProfileRef::named("test").expect("a name"));
+    let other = fx.people.human("Sam Stranger");
+    let (stranger, _d) = seat(Actor::Person, &other);
+    for command in WRITES
+        .into_iter()
+        .chain(["group.list", "group.member.list"])
+    {
+        assert_eq!(reason(&rules, &owner, command), None, "{command}");
+        assert_eq!(reason(&rules, &bot, command).as_deref(), Some(NOT_A_PERSON));
+        assert_eq!(reason(&rules, &run, command).as_deref(), Some(NOT_A_PERSON));
+        assert_eq!(
+            reason(&rules, &stranger, command).as_deref(),
+            Some(NOT_THE_OWNER)
+        );
+    }
+    assert!(rules.hidden(&run, "", "").is_some(), "a run reads nothing");
+}
+
+#[tokio::test]
+async fn every_write_is_declared_for_people_only_and_no_read_is() {
+    let fx = Fx::new().await;
+    let declared = fx.core.declared();
+    let people_only: BTreeSet<&str> = declared
+        .keys()
+        .filter(|k| declared.get(k).is_some_and(|f| f.human_only))
+        .collect();
+    assert_eq!(people_only, BTreeSet::from(WRITES));
+    let (bot, _a) = seat(Actor::Bot, &fx.me);
+    let (run, _b) = seat(Actor::Person, &fx.me);
+    let run = run.in_run(ProfileRef::named("test").expect("a name"));
+    for command in WRITES {
+        for who in [&bot, &run] {
+            let said = declared.admit(command, who).unwrap_err();
+            assert_eq!(said.status, 403, "{command}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn no_change_has_a_command_to_take_back() {
+    let fx = Fx::new().await;
+    let group = fx.make("Kept", Visibility::Members).await;
+    let id = fs_group_service::record_id(group.id);
+    for change in [id.as_str(), "", "no-change"] {
+        assert_eq!(
+            fx.core.command_of(&ctx(&fx.me), change).await.unwrap(),
+            None
+        );
+    }
+}
+
+/// The module as a linked program gets it has nobody to ask for people: nobody is added, nothing is made up.
+#[tokio::test]
+async fn without_the_people_nobody_is_added() {
+    let fx = Fx::new().await;
+
+    let ben = fx.people.human("Ben");
+    let groups = std::sync::Arc::new(
+        fs_group::LocalGroups::open(":memory:", fx.me.clone(), fs_group::Clock::system())
+            .await
+            .unwrap(),
+    );
+    let core = GroupCore::local(groups, fx.people.clone(), Box::new(common::AllowAll));
+    let made = invoke(&core, &fx.me, "group.create", "", &[("name", "Own")])
+        .await
+        .unwrap();
+    let profile = ben.id.canonical();
+    let said = invoke(
+        &core,
+        &fx.me,
+        "group.member.add",
+        &made.record,
+        &[("person", &profile)],
+    )
+    .await
+    .unwrap_err();
+    assert_eq!((said.kind.as_str(), said.status), ("internal", 500));
+}

@@ -10,8 +10,8 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-# The contract (traits, draft types, validation, sample data, conformance rules): fs-interfaces 0.4.
-fs-group-directory = { version = "0.4.2", registry = "freesynergy" }
+# The contract (traits, draft types, validation, sample data, conformance rules): fs-interfaces 0.5.4.
+fs-group-directory = { version = "0.5.4", registry = "freesynergy" }
 # The raised v5 layer (store, ids, envelope, log, purge), the same tagged fs-objects as the module event.
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
 fs-types = { version = "0.1", registry = "freesynergy" }

@@ -9,6 +9,9 @@
 //! of the request (`LocalGroups::as_actor`), never through an actor shared between requests. The data lives in
 //! `$XDG_DATA_HOME/freesynergy/modules/group/`, the socket is `group.sock`.
 //!
+//! A program that links the module in gets it through `maker()` (feature `maker`) and [`build`]; asking the module `person`
+//! for the owner and for names is the work of the service binary (feature `service`).
+//!
 //! Pattern: Facade – this file only declares modules and re-exports.
 
 #![deny(missing_docs)]
@@ -17,7 +20,7 @@
 #![allow(clippy::unused_async_trait_impl)]
 
 mod args;
-mod beat;
+mod build;
 mod catalog_file;
 mod commands;
 mod core;
@@ -25,9 +28,14 @@ mod describe;
 mod errors;
 mod forms;
 mod handler;
+#[cfg(feature = "maker")]
+mod maker;
 mod member_cmds;
+mod no_people;
 mod pages;
+#[cfg(feature = "service")]
 mod person_names;
+#[cfg(feature = "service")]
 mod person_owner;
 mod read_cmds;
 mod reads;
@@ -39,7 +47,7 @@ mod wait_me;
 mod write_args;
 
 pub use args::{GET_ARGS, LIST_ARGS, MEMBER_LIST_ARGS, SEARCH_ARGS, record_id};
-pub use beat::{Beating, start_beat};
+pub use build::{build, build_over};
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::GroupCore;
 pub use describe::{GROUP, GroupType, MEMBERSHIP, MembershipType, PROGRAM as TYPE_PROGRAM};
@@ -50,7 +58,11 @@ pub use forms::{
     COMMAND_SEARCH, COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, LEVEL, MAY_GROUP, MAY_MEMBER, MAY_SET,
     MAY_TRASHED, PAGE_MAX, PROVIDER, SCOPE_GROUPS, SCOPE_MEMBERS,
 };
+#[cfg(feature = "maker")]
+pub use maker::{GroupMaker, maker};
+#[cfg(feature = "service")]
 pub use person_names::{PersonNames, person_names};
+#[cfg(feature = "service")]
 pub use person_owner::person_owner;
 pub use rows::{STATE_TRASH, group_row, group_whole, member_row, role_word};
 pub use rules::{GroupRules, NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER};

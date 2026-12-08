@@ -7,7 +7,8 @@
 //! the context (`asking`): the core owns no actor that anybody could change meanwhile, so two requests never share one. Rights
 //! are asked by `Guarded` (`rules.rs`) and, once more before any read of the store, by `page`. A command is a handler object
 //! (`handler.rs`, pattern Command in a Registry): `apply` only looks it up.
-//! Deviation: `revert` answers `not-revertible` and `changes` is empty (no log in stage 1).
+//! Deviation: nothing can be taken back by a change yet (no log in stage 1): `changes` is empty and `command_of` names nothing, so
+//! the door answers `unknown-change` to every revert.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 #![allow(clippy::unused_async_trait_impl)] // the trait is async, some methods have nothing to await
@@ -18,9 +19,12 @@ use fs_group::LocalGroups;
 use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{GroupMemberships, GroupRecords, PersonDirectory};
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Page,
-    PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
+use fs_interfaces::object::Stamped;
+use fs_module::{CommandKind, declaration, read_commands};
+use fs_types::Utc;
 
 use crate::forms::{LEVEL, PROVIDER, Served, refuse, served};
 use crate::handler::{Handlers, Unit, handlers};
@@ -34,7 +38,16 @@ pub struct GroupCore<G> {
     pub(crate) names: Arc<dyn PersonDirectory>,
     rules: Box<dyn RightsRules>,
     sample: bool,
+    declared: Declaration,
     commands: Handlers<G>,
+}
+
+/// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
+fn declared() -> Declaration {
+    // `declaration` reads the key, kind, activity and the flags; record or set plays no part in it
+    let commands = read_commands(include_str!("../data/commands.json"), |_| CommandKind::Set)
+        .expect("the embedded commands.json reads");
+    declaration(&commands).expect("the embedded commands.json declares every command completely")
 }
 
 impl GroupCore<LocalGroups> {
@@ -53,6 +66,7 @@ impl GroupCore<LocalGroups> {
             rules,
             sample: false,
             commands: handlers(),
+            declared: declared(),
         }
     }
 }
@@ -72,6 +86,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
             rules,
             sample: true,
             commands: handlers(),
+            declared: declared(),
         }
     }
 
@@ -81,11 +96,11 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
 
     /// The provider as asked by the person of this request.
     pub(crate) fn asked(&self, cx: &Context) -> Arc<G> {
-        (self.asking)(&cx.person)
+        (self.asking)(cx.person())
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
+impl<G: GroupRecords + GroupMemberships + 'static> ModuleRead for GroupCore<G> {
     fn level(&self) -> u32 {
         LEVEL
     }
@@ -101,6 +116,10 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
 
     fn rules(&self) -> &dyn RightsRules {
         self.rules.as_ref()
+    }
+
+    fn declared(&self) -> &Declaration {
+        &self.declared
     }
 
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
@@ -132,7 +151,18 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
         ))
     }
 
-    async fn apply(&self, cx: &Context, c: Invocation) -> Result<Applied, Refusal> {
+    async fn changes(&self, _cx: &Context, _q: ChangesQuery) -> Result<ChangePage, Refusal> {
+        Ok(ChangePage::default())
+    }
+
+    fn feed(&self, _sink: ChangeFeed) {
+        // No change feed yet: the answer of a command tells the new record.
+    }
+}
+
+impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
+        let (cx, c) = (sent.who(), &sent.command().what);
         let unit = Unit {
             provider: self.asked(cx),
             sample: self.sample,
@@ -144,14 +174,15 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
                 format!("no command {:?}", c.command),
             ));
         };
-        handler.run(&unit, cx, &c).await
+        handler.run(&unit, cx, c).await
     }
 
+    /// No change of this module is recorded yet. The door gets no further than `command_of`, which names nothing.
     async fn revert(
         &self,
-        _cx: &Context,
-        _change: &str,
+        _cleared: ClearedRevert<'_>,
         _step: StepRef,
+        _at: Utc,
     ) -> Result<Applied, Refusal> {
         Err(refuse(
             "not-revertible",
@@ -160,11 +191,8 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
         ))
     }
 
-    async fn changes(&self, _cx: &Context, _q: ChangesQuery) -> Result<ChangePage, Refusal> {
-        Ok(ChangePage::default())
-    }
-
-    fn feed(&self, _sink: ChangeFeed) {
-        // No change feed yet: the answer of a command tells the new record.
+    /// No change is recorded with its command (`changes` is empty): `None` for every change and every caller.
+    async fn command_of(&self, _cx: &Context, _change: &str) -> Result<Option<String>, Refusal> {
+        Ok(None)
     }
 }

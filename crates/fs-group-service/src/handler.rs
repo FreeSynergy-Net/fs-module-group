@@ -1,9 +1,8 @@
 //! One command of the group module as an object, and the ONE place where the commands are registered.
 //!
 //! Pattern: Command (handler) in a Registry, "Replace Conditional with Polymorphism" - `apply` is a lookup by key, a new command is
-//! a new object and one line of [`handlers`]. Deviation from the contract `fs_interfaces::object::Handler` (0.5.4): that one takes a
-//! `Stamped`, which only the receiving end of a link may make; a module core is handed the context and the invocation. So
-//! [`GroupCommand`] takes those two (the same two values a `Stamped` carries) until the generic core (OM-4) stamps them.
+//! a new object and one line of [`handlers`]. Deviation from the contract `fs_interfaces::object::Handler`: a command here takes the
+//! context and the invocation of the `Stamped` (and the provider asked as that person) until the generic core (OM-4) replaces this.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 

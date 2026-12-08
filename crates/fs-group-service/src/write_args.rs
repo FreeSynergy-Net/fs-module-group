@@ -166,7 +166,7 @@ pub(crate) fn person_of(cx: &Context, text: Option<&str>) -> Result<PersonRef, R
         .filter(|t| !t.is_empty())
         .ok_or_else(|| bad("person", "is missing"))?;
     if text == "me" {
-        return Ok(cx.person.clone());
+        return Ok(cx.person().clone());
     }
     let id = Reference::parse(text).map_err(|_| {
         bad(
@@ -174,8 +174,8 @@ pub(crate) fn person_of(cx: &Context, text: Option<&str>) -> Result<PersonRef, R
             "is `me` or the reference of a person (urn:uuid:...)",
         )
     })?;
-    if id == cx.person.id {
-        return Ok(cx.person.clone());
+    if id == cx.person().id {
+        return Ok(cx.person().clone());
     }
     Ok(PersonRef {
         id,

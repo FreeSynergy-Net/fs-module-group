@@ -8,7 +8,6 @@
 #![cfg(unix)]
 #![allow(dead_code)]
 
-use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::thread::JoinHandle;
@@ -16,6 +15,7 @@ use std::time::{Duration, Instant};
 
 use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_rpc::{OsUserIsPerson, ServerIdentity, Serving, Start, run_until_signal_serving};
 
 const GROUP_BIN: &str = env!("CARGO_BIN_EXE_fs-group-service");
 
@@ -25,6 +25,18 @@ pub struct Services {
     pub group: PathBuf,
     person_thread: Option<JoinHandle<i32>>,
     child: Child,
+}
+
+/// The person module as its binary composes it (the library has no `serve`): the exit code 0 after `Control.stop`.
+fn spawn_person(socket: PathBuf, data: PathBuf) -> JoinHandle<i32> {
+    std::thread::spawn(move || {
+        let serving = Serving::new(ServerIdentity::new("fs-person-service", "0.4.0"));
+        let start = Start::new(data, OsUserIsPerson).with_serving(&serving);
+        let served = run_until_signal_serving(&socket, serving, || async move {
+            fs_person_service::build(&start).await
+        });
+        i32::from(served.is_err())
+    })
 }
 
 /// Block until the service on `socket` answers `hello`.
@@ -56,15 +68,7 @@ impl Services {
             .unwrap();
         let person = sockets.join("person.sock");
         let group = sockets.join("group.sock");
-        let args: Vec<OsString> = vec![
-            "serve".into(),
-            "--socket".into(),
-            person.clone().into(),
-            "--data".into(),
-            dir.join("person-data").into(),
-        ];
-        let person_thread =
-            std::thread::spawn(move || fs_person_service::serve_with(args, &mut std::io::sink()));
+        let person_thread = spawn_person(person.clone(), dir.join("person-data"));
         wait_up(&person).await;
         let child = Command::new(GROUP_BIN)
             .env("XDG_RUNTIME_DIR", &run)

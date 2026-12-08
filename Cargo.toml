@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fs-group", "crates/fs-group-service"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-module-group"
 edition = "2024"
