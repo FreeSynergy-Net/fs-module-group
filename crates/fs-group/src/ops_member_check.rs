@@ -118,7 +118,7 @@ pub async fn already_there(
     person: &PersonRef,
     role: Option<&RoleRef>,
 ) -> Result<()> {
-    let [pid, part, _] = person_values(person);
+    let [pid, part, _] = person_values(person)?;
     let want = crate::roles::text_of(role);
     for r in c
         .query(

@@ -78,7 +78,7 @@ pub async fn list(
     }
     if let Some(p) = &q.member {
         sql.push_str(" AND EXISTS (SELECT 1 FROM group_membership m WHERE m.grp = g.id AND m.person_id = ? AND m.person_art = ? AND m.until IS NULL)");
-        let [pid, part, _] = person_values(p);
+        let [pid, part, _] = person_values(p)?;
         params.extend([pid, part]);
     }
     if let Some(Place(cursor)) = after {

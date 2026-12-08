@@ -139,7 +139,7 @@ pub async fn groups_of(
             got: person.art,
         });
     }
-    let [pid, part, _] = person_values(person);
+    let [pid, part, _] = person_values(person)?;
     let sql = format!(
         "{SELECT} WHERE m.person_id = ? AND m.person_art = ? AND m.until IS NULL AND {LIVING} \
          ORDER BY og.name_sort, g.id, m.sequence"

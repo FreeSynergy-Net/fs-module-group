@@ -34,7 +34,7 @@ pub async fn first_owner(
             id_value(id),
             id_value(group),
             text(&who.id.canonical()),
-            text(art_word(who.art)),
+            text(art_word(who.art)?),
             opt_text(Some(&role_owner().0.canonical())),
             int(now),
             fs_objects::v5::codec::opt_int(None),

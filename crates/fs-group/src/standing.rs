@@ -17,7 +17,7 @@ pub async fn roles_of(
     group: ObjectId,
     who: &PersonRef,
 ) -> Result<Vec<Option<RoleRef>>> {
-    let [pid, part, _] = person_values(who);
+    let [pid, part, _] = person_values(who)?;
     c.query(
         "SELECT role FROM group_membership WHERE grp = ? AND person_id = ? AND person_art = ? AND until IS NULL",
         vec![id_value(group), pid, part],

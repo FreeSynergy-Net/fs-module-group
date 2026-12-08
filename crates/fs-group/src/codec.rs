@@ -51,19 +51,17 @@ pub fn get_id(row: &Row, i: usize) -> Result<ObjectId> {
 pub fn get_utc(row: &Row, i: usize) -> Result<Utc> {
     get_int(row, i).map(Utc::from_millis)
 }
-/// The three columns of a person (id, art, abzug).
-#[must_use]
-pub fn person_values(p: &PersonRef) -> [Value; 3] {
-    v5::codec::person_values(p)
+/// The three columns of a person (id, art, abzug). A kind of person without a stored word is refused, never written as another.
+pub fn person_values(p: &PersonRef) -> Result<[Value; 3]> {
+    v5::codec::person_values(p).map_err(adapt)
 }
 /// The person stored from column `at` on.
 pub fn person_of(row: &Row, at: usize) -> Result<PersonRef> {
     v5::codec::person_of(row, at).map_err(adapt)
 }
-/// The stored word of a person kind.
-#[must_use]
-pub fn art_word(a: PersonArt) -> &'static str {
-    v5::codec::art_word(a)
+/// The stored word of a person kind; a kind without one is refused.
+pub fn art_word(a: PersonArt) -> Result<&'static str> {
+    v5::codec::art_word(a).map_err(adapt)
 }
 
 /// The stored words of `Visibility` (the same list as the column).

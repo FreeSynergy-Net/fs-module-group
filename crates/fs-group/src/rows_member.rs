@@ -62,7 +62,6 @@ pub fn read(r: &crate::codec::Row) -> Result<Row> {
 }
 
 /// The values of a new membership in the column order of `group_membership`.
-#[must_use]
 pub fn values(
     id: ObjectId,
     group: ObjectId,
@@ -71,9 +70,9 @@ pub fn values(
     since: i64,
     by: &PersonRef,
     sequence: i64,
-) -> Vec<Value> {
-    let [pid, part, _] = person_values(person);
-    vec![
+) -> Result<Vec<Value>> {
+    let [pid, part, _] = person_values(person)?;
+    Ok(vec![
         id_value(id),
         id_value(group),
         pid,
@@ -84,7 +83,7 @@ pub fn values(
         crate::codec::text(&by.id.canonical()),
         opt_int(None),
         int(sequence),
-    ]
+    ])
 }
 
 use fs_group_directory::groups::shared::BasicValue as _;

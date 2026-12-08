@@ -72,7 +72,7 @@ async fn add_in(
         .map_err(adapt)?;
     c.insert(
         &MEMBERSHIP,
-        values(id, group, person, role, now, actor, sequence),
+        values(id, group, person, role, now, actor, sequence)?,
     )
     .await?;
     let mut m = Membership::new(
