@@ -3,7 +3,7 @@
 //! Pattern: Template Method (steps, the part this module owns) – one function per form, each reads through the contract and
 //! projects (`rows.rs`); the check of rights stays in `Guarded` and the provider. The display name of a member is asked from the
 //! port `PersonDirectory` when the row is made (one question per person, not stored); a person the port does not know shows her
-//! reference.
+//! reference, and a module with no way to the people shows no name.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
@@ -14,7 +14,9 @@ use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal};
 use crate::args::{id_of, limit_of};
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
-use crate::forms::{MAY_GROUP, MAY_MEMBER, MAY_SET, MAY_TRASHED, PAGE_MAX, SCOPE_GROUPS, refuse};
+use crate::forms::{
+    COMMAND_MEMBER_ADD, MAY_GROUP, MAY_MEMBER, MAY_SET, MAY_TRASHED, PAGE_MAX, SCOPE_GROUPS, refuse,
+};
 use crate::reads::{GroupReading, MemberReading};
 use crate::rows::{STATE_TRASH, group_row, group_whole, member_row};
 
@@ -47,9 +49,15 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
         if self.is_sample() {
             return;
         }
-        page.may = set.iter().map(|s| (*s).to_owned()).collect();
+        let served = |keys: &[&str]| {
+            keys.iter()
+                .filter(|k| self.has_people() || **k != COMMAND_MEMBER_ADD)
+                .map(|k| (*k).to_owned())
+                .collect()
+        };
+        page.may = served(set);
         for r in &mut page.records {
-            r.may = row(r).iter().map(|s| (*s).to_owned()).collect();
+            r.may = served(row(r));
         }
     }
 
@@ -112,8 +120,12 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
         Ok(page)
     }
 
-    /// The display name the person module says for `person`, or `None` (unknown, or the module does not answer).
+    /// The display name the person module says for `person`, or `None` (unknown, or the module does not answer: the row shows
+    /// the reference). With no way to the people the name is empty: not shown, never the reference as a name.
     async fn shown(&self, person: &PersonRef) -> Option<String> {
+        if !self.has_people() {
+            return Some(String::new());
+        }
         self.names
             .display(person)
             .await

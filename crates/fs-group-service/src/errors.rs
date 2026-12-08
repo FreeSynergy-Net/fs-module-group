@@ -5,7 +5,7 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_group_directory::groups::{Error, Missing};
+use fs_group_directory::groups::{Error, Missing, Unreachable};
 use fs_interfaces::module::{Invocation, Refusal};
 
 use crate::forms::refuse;
@@ -51,6 +51,12 @@ pub fn refusal_of(e: &Error) -> Refusal {
             refuse("forbidden", 403, format!("not allowed: {right:?}"))
         }
         Error::Withheld { .. } => refuse("forbidden", 403, "the group is withheld from you"),
+        // a known limit (no way to the module person, or it does not answer), not a fault of this module
+        Error::Unavailable(Unreachable::People) => refuse(
+            "people-unavailable",
+            503,
+            "the module person cannot be asked, so nobody can be added",
+        ),
         Error::Unavailable(why) => refuse(
             "internal",
             500,

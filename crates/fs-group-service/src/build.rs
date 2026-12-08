@@ -15,6 +15,8 @@ use fs_rpc::{Ports, Start, prepare_data_dir};
 
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
+#[cfg(feature = "maker")]
+use crate::no_people::NoPeople;
 use crate::service::GroupService;
 
 /// The name in front of every line of the module.
@@ -30,6 +32,25 @@ pub async fn build(
     start: &Start,
     names: Arc<dyn PersonDirectory>,
 ) -> io::Result<GroupService<LocalGroups>> {
+    let (core, ports) = parts(start, names).await?;
+    Ok(build_over(core, ports))
+}
+
+/// [`build`] for a root that has no way to ask about people: no member name is shown, `group.member.add` is not offered and
+/// is refused as `people-unavailable`.
+///
+/// # Errors
+/// As [`build`].
+#[cfg(feature = "maker")]
+pub(crate) async fn build_without_people(start: &Start) -> io::Result<GroupService<LocalGroups>> {
+    let (core, ports) = parts(start, Arc::new(NoPeople)).await?;
+    Ok(build_over(core.without_people(), ports))
+}
+
+async fn parts(
+    start: &Start,
+    names: Arc<dyn PersonDirectory>,
+) -> io::Result<(GroupCore<LocalGroups>, Ports)> {
     let me = start
         .owner()
         .cloned()
@@ -45,10 +66,7 @@ pub async fn build(
         .map_err(|e| io::Error::other(refusal_of(&e).detail))?
         .with_people(Arc::clone(&names));
     let rules = Box::new(crate::rules::GroupRules::new(me));
-    Ok(build_over(
-        GroupCore::local(Arc::new(store), names, rules),
-        ports,
-    ))
+    Ok((GroupCore::local(Arc::new(store), names, rules), ports))
 }
 
 /// A core (over the store, or over the sample data) behind the door.

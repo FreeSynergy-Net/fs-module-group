@@ -2,21 +2,19 @@
 //!
 //! Pattern: Abstract Factory (`fs_rpc::Maker`, key = provider id) over the one [`build`]. It needs the module `person` made
 //! first (the root learns the owner there); it holds no link to it, so in a linked program no name is shown and nobody can be
-//! added as a member ([`NoPeople`], fail closed). It reads no environment, no user id and no time zone. The catalog is compiled
+//! added as a member or offered to be ([`NoPeople`](crate::no_people::NoPeople), fail closed). It reads no environment, no user id and no time zone. The catalog is compiled
 //! in from copies inside the crate (`data/`), each held byte for byte equal to the installed file by a test; the words
 //! (`data/texts/`) are packed from `texts/` as the packaging step packs them, held by `tests/packed_texts.rs`.
 
 use std::io;
 use std::pin::Pin;
-use std::sync::Arc;
 
 use fs_group::LocalGroups;
 use fs_kernel_registry::Keyed;
 use fs_rpc::{CatalogFile, Made, Maker, Start};
 
-use crate::build::build;
+use crate::build::build_without_people;
 use crate::forms::PROVIDER;
-use crate::no_people::NoPeople;
 use crate::service::GroupService;
 
 /// The files an installed module has in its folder, with its packed words (installed below `texts/`). The list is generated.
@@ -49,7 +47,7 @@ impl Maker for GroupMaker {
 
     fn make(&self, start: Start) -> Pin<Box<dyn Future<Output = io::Result<Box<dyn Made>>> + '_>> {
         Box::pin(async move {
-            let made: Box<dyn Made> = Box::new(build(&start, Arc::new(NoPeople)).await?);
+            let made: Box<dyn Made> = Box::new(build_without_people(&start).await?);
             Ok(made)
         })
     }

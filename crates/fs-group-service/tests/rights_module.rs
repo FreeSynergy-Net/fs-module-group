@@ -129,5 +129,8 @@ async fn without_the_people_nobody_is_added() {
     )
     .await
     .unwrap_err();
-    assert_eq!((said.kind.as_str(), said.status), ("internal", 500));
+    assert_eq!(
+        (said.kind.as_str(), said.status),
+        ("people-unavailable", 503)
+    );
 }

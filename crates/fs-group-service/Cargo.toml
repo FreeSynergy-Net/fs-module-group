@@ -29,6 +29,10 @@ name = "maker"
 required-features = ["maker"]
 
 [[test]]
+name = "linked_people"
+required-features = ["maker"]
+
+[[test]]
 name = "packed_texts"
 required-features = ["maker"]
 

@@ -38,6 +38,8 @@ pub struct GroupCore<G> {
     pub(crate) names: Arc<dyn PersonDirectory>,
     rules: Box<dyn RightsRules>,
     sample: bool,
+    /// Whether there is a way to ask about people at all; without it no name is shown and nobody is offered to be added.
+    people: bool,
     declared: Declaration,
     commands: Handlers<G>,
 }
@@ -65,6 +67,7 @@ impl GroupCore<LocalGroups> {
             names,
             rules,
             sample: false,
+            people: true,
             commands: handlers(),
             declared: declared(),
         }
@@ -85,9 +88,23 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
             names,
             rules,
             sample: true,
+            people: true,
             commands: handlers(),
             declared: declared(),
         }
+    }
+
+    /// The module with no way to the people ([`NoPeople`](crate::no_people::NoPeople) is behind its port): it offers no
+    /// `group.member.add` and shows no member name.
+    #[cfg(feature = "maker")]
+    #[must_use]
+    pub(crate) fn without_people(mut self) -> Self {
+        self.people = false;
+        self
+    }
+
+    pub(crate) fn has_people(&self) -> bool {
+        self.people
     }
 
     pub(crate) fn is_sample(&self) -> bool {
