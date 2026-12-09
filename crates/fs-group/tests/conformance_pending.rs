@@ -32,27 +32,69 @@ struct Pending {
     reason: &'static str,
 }
 
-const NEST: &str = "GroupNestings is not carried: edge + request tables, N-2 of CUT-group-nesting-invitations.md";
+const NEST: &str =
+    "GroupNestings is not carried: edge + request tables, N-2 of CUT-group-nesting-invitations.md";
 const INV: &str = "GroupInvitations is not carried: invitation table + pending-request base, N-4 of CUT-group-nesting-invitations.md";
-const RIGHTS: &str = "GroupRights and GroupLog are not carried: not part of N-2/N-4, own later step of the module";
+const RIGHTS: &str =
+    "GroupRights and GroupLog are not carried: not part of N-2/N-4, own later step of the module";
 
 /// In the order `run_conformance` lists the rules. Only ever delete a line here, when its rule runs.
 const PENDING: [Pending; 11] = [
-    Pending { entry: Entry::Log, skip: "groups: needs GroupNestings + GroupRights + GroupLog", reason: RIGHTS },
-    Pending { entry: Entry::Rights, skip: "nesting: needs GroupNestings + GroupRights", reason: NEST },
-    Pending { entry: Entry::Nestings, skip: "deep: needs GroupNestings", reason: NEST },
-    Pending { entry: Entry::Rights, skip: "directions: needs GroupNestings + GroupRights", reason: NEST },
-    Pending { entry: Entry::Nestings, skip: "requests: needs GroupNestings", reason: NEST },
-    Pending { entry: Entry::Invitations, skip: "invitations: needs GroupInvitations", reason: INV },
-    Pending { entry: Entry::Rights, skip: "leaving: needs GroupNestings + GroupRights", reason: NEST },
-    Pending { entry: Entry::Log, skip: "rights: needs GroupRights + GroupLog", reason: RIGHTS },
+    Pending {
+        entry: Entry::Log,
+        skip: "groups: needs GroupNestings + GroupRights + GroupLog",
+        reason: RIGHTS,
+    },
+    Pending {
+        entry: Entry::Rights,
+        skip: "nesting: needs GroupNestings + GroupRights",
+        reason: NEST,
+    },
+    Pending {
+        entry: Entry::Nestings,
+        skip: "deep: needs GroupNestings",
+        reason: NEST,
+    },
+    Pending {
+        entry: Entry::Rights,
+        skip: "directions: needs GroupNestings + GroupRights",
+        reason: NEST,
+    },
+    Pending {
+        entry: Entry::Nestings,
+        skip: "requests: needs GroupNestings",
+        reason: NEST,
+    },
+    Pending {
+        entry: Entry::Invitations,
+        skip: "invitations: needs GroupInvitations",
+        reason: INV,
+    },
+    Pending {
+        entry: Entry::Rights,
+        skip: "leaving: needs GroupNestings + GroupRights",
+        reason: NEST,
+    },
+    Pending {
+        entry: Entry::Log,
+        skip: "rights: needs GroupRights + GroupLog",
+        reason: RIGHTS,
+    },
     Pending {
         entry: Entry::Log,
         skip: "hidden: needs GroupNestings + GroupInvitations + GroupRights + GroupLog",
         reason: "needs N-2, N-4 and the rights/log step together",
     },
-    Pending { entry: Entry::Nestings, skip: "mirror: needs GroupNestings", reason: NEST },
-    Pending { entry: Entry::Nestings, skip: "single cycle: needs GroupNestings", reason: NEST },
+    Pending {
+        entry: Entry::Nestings,
+        skip: "mirror: needs GroupNestings",
+        reason: NEST,
+    },
+    Pending {
+        entry: Entry::Nestings,
+        skip: "single cycle: needs GroupNestings",
+        reason: NEST,
+    },
 ];
 
 fn expected(entry: Option<Entry>) -> Vec<String> {
@@ -65,7 +107,10 @@ fn expected(entry: Option<Entry>) -> Vec<String> {
 
 #[test]
 fn every_pending_rule_names_its_reason() {
-    assert!(PENDING.iter().all(|p| !p.reason.is_empty()), "a pending rule without a reason");
+    assert!(
+        PENDING.iter().all(|p| !p.reason.is_empty()),
+        "a pending rule without a reason"
+    );
 }
 
 #[tokio::test]
@@ -73,7 +118,11 @@ async fn the_whole_run_skips_exactly_the_pending_list() {
     let report = run_conformance(&Local(Fx::new().await)).await;
     assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
     assert!(report.unverifiable.is_empty(), "{:#?}", report.unverifiable);
-    assert_eq!(report.skipped, expected(None), "the pending list and the skipped rules differ");
+    assert_eq!(
+        report.skipped,
+        expected(None),
+        "the pending list and the skipped rules differ"
+    );
     assert!(!report.is_complete());
 }
 
