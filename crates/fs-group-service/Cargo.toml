@@ -45,7 +45,7 @@ name = "sample_start"
 required-features = ["service"]
 
 [dependencies]
-fs-group = { path = "../fs-group", version = "0.2.0", registry = "freesynergy" }
+fs-group = { path = "../fs-group", version = "0.2.1", registry = "freesynergy" }
 # The contract: the traits `GroupRecords` and `GroupMemberships`, the port `PersonDirectory`, the sample data (FakeGroups).
 fs-group-directory = { version = "0.6.1", registry = "freesynergy" }
 fs-interfaces = { version = "0.6.1", registry = "freesynergy" }

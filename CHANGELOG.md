@@ -2,10 +2,10 @@
 
 Version = tag.
 
-## Unreleased
+## 0.2.1
 
-Reference names (CUT-reference-names, written with AI help, Claude Sonnet 5.5, worker): `Membership.who` declares the target `Person`, and `group.member.add` takes its `person` as a `reference` that sets the field `who`; `role` and `state` are choices with words in English and German; `commands.json` declares the kinds `group` (names = `name`) and `membership`, written by hand because `fs-blueprint` cannot generate `[[kinds]]` yet (as in the module person). `kind` of a group stays free text: it is an open set.
-- Auf Deutsch: `Membership.who` nennt das Ziel `Person`, `person` von `group.member.add` ist ein Verweis auf das Feld `who`; `role` und `state` sind Auswahlfelder mit Wörtern in Englisch und Deutsch; `commands.json` nennt die Arten `group` (Name = `name`) und `membership`, von Hand geschrieben, weil `fs-blueprint` noch keine `[[kinds]]` erzeugt. `kind` einer Gruppe bleibt freier Text (offene Menge).
+Reference names (CUT-reference-names, written with AI help, Claude Sonnet 5.5, worker): `Membership.who` declares the target `Person`, and `group.member.add` takes its `person` as a `reference` that sets the field `who`; `role` and `state` are choices with words in English and German; `commands.json` declares the kinds `group` (names = `name`) and `membership`, written by hand because `fs-blueprint` cannot generate `[[kinds]]` yet (as in the module person). `kind` of a group stays free text: it is an open set. Known limits: role words exist twice (in `commands.json` and in the describe of the module); the name of a person in the member rows stays text made when the row is built until the host reads reference names.
+- Auf Deutsch: `Membership.who` nennt das Ziel `Person`, `person` von `group.member.add` ist ein Verweis auf das Feld `who`; `role` und `state` sind Auswahlfelder mit Wörtern in Englisch und Deutsch; `commands.json` nennt die Arten `group` (Name = `name`) und `membership`, von Hand geschrieben, weil `fs-blueprint` noch keine `[[kinds]]` erzeugt. `kind` einer Gruppe bleibt freier Text (offene Menge). Bekannte Grenzen: die Wörter der Rollen gibt es zweimal (in `commands.json` und im describe des Moduls); der Name der Person in den Mitgliederzeilen bleibt ein Text, der beim Bauen der Zeile entsteht, bis der Host Namen von Verweisen liest.
 
 ## 0.2.0
 
