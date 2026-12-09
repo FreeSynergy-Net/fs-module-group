@@ -159,7 +159,7 @@ pub(crate) fn role_of(word: Option<&str>) -> Result<Option<RoleRef>, Refusal> {
 
 /// The person a text names: `me` (the person of this request) or her reference (`urn:uuid:..`, a profile of the person module).
 ///
-/// Card: a `reference` parameter with the source `person:rows` (fs-module/C3 and K1) would let a dialog pick; until then it is text.
+/// The parameter `person` IS declared as a `reference` to a Person (field `who`), so a host can offer a picker; only the wire value is still text.
 pub(crate) fn person_of(cx: &Context, text: Option<&str>) -> Result<PersonRef, Refusal> {
     let text = text
         .map(str::trim)

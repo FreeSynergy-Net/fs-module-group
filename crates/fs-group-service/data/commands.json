@@ -78,8 +78,8 @@
         { "path": "person", "type": "reference", "field": "who", "label": "group.param.person", "required": true, "hint": "group.hint.person", "order": 2 },
         { "path": "role", "type": "text", "label": "group.param.role", "hint": "group.hint.role", "default": "member", "order": 3,
           "choices": [
-            { "value": "member", "label": "group.choice.role.member" },
-            { "value": "manager", "label": "group.choice.role.manager" }
+            { "value": "member", "label": "membership.role.member" },
+            { "value": "manager", "label": "membership.role.manager" }
           ] }
       ],
       "help": { "topic": "group-member-add", "text": { "en": "Add a person to a group (named by id or exact name): person is me or the reference of her profile (urn:uuid:...), role is member (the default) or manager; the owner is never given by a call. The person must be known to the person module. The answer is the id of the new membership.", "de": "Nimmt eine Person in eine Gruppe auf (genannt über Id oder genauen Namen): person ist me oder die Referenz ihres Profils (urn:uuid:...), role ist member (Standard) oder manager; die Eigentümerschaft wird nie durch einen Aufruf vergeben. Die Person muss dem Modul person bekannt sein. Die Antwort ist die Id der neuen Mitgliedschaft." } }
@@ -91,8 +91,8 @@
         { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group-optional", "order": 2 },
         { "path": "role", "type": "text", "label": "group.param.role", "required": true, "hint": "group.hint.role", "order": 3,
           "choices": [
-            { "value": "member", "label": "group.choice.role.member" },
-            { "value": "manager", "label": "group.choice.role.manager" }
+            { "value": "member", "label": "membership.role.member" },
+            { "value": "manager", "label": "membership.role.manager" }
           ] }
       ],
       "help": { "topic": "group-member-role", "text": { "en": "Change the role of a current member to member or manager. The membership is the record of a row of the members; naming its group as well makes the search faster. The role of the owner cannot be changed this way, and a group keeps at least one manager.", "de": "Ändert die Rolle eines aktuellen Mitglieds auf member oder manager. Die Mitgliedschaft ist der Datensatz einer Zeile der Mitglieder; nennst du auch ihre Gruppe, geht die Suche schneller. Die Rolle der Eigentümerin bzw. des Eigentümers lässt sich so nicht ändern, und eine Gruppe behält mindestens eine Verwalterin oder einen Verwalter." } }

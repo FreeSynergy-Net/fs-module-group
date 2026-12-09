@@ -75,5 +75,3 @@ group.choice.visibility.managers = Verwalter
 group.choice.mode.bottom_up = Von unten nach oben
 group.choice.mode.top_down = Von oben nach unten
 group.choice.mode.single = Einzeln
-group.choice.role.member = Mitglied
-group.choice.role.manager = Verwalter

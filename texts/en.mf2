@@ -75,5 +75,3 @@ group.choice.visibility.managers = Managers
 group.choice.mode.bottom_up = Bottom up
 group.choice.mode.top_down = Top down
 group.choice.mode.single = Single
-group.choice.role.member = Member
-group.choice.role.manager = Manager
