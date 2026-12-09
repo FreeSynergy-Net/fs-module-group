@@ -7,6 +7,10 @@
   "form_source_level": 2,
   "provides": ["groups"],
   "requires": [ { "module": "person", "required": true, "at_least": "0.5.0" } ],
+  "kinds": [
+    { "kind": "group", "object": "Group", "names": "name", "sets": [ { "set": "records.read", "version": 1 } ] },
+    { "kind": "membership", "object": "Membership", "sets": [] }
+  ],
   "commands": [
     {
       "capability": "group.create", "object": "Group", "activity": "Create", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.create", "access": "write",

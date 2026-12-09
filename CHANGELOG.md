@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+Reference names (CUT-reference-names, written with AI help, Claude Sonnet 5.5, worker): `Membership.who` declares the target `Person`, and `group.member.add` takes its `person` as a `reference` that sets the field `who`; `role` and `state` are choices with words in English and German; `commands.json` declares the kinds `group` (names = `name`) and `membership`, written by hand because `fs-blueprint` cannot generate `[[kinds]]` yet (as in the module person). `kind` of a group stays free text: it is an open set.
+- Auf Deutsch: `Membership.who` nennt das Ziel `Person`, `person` von `group.member.add` ist ein Verweis auf das Feld `who`; `role` und `state` sind Auswahlfelder mit Wörtern in Englisch und Deutsch; `commands.json` nennt die Arten `group` (Name = `name`) und `membership`, von Hand geschrieben, weil `fs-blueprint` noch keine `[[kinds]]` erzeugt. `kind` einer Gruppe bleibt freier Text (offene Menge).
+
 ## 0.2.0
 
 Fix (G-1, linked neighbour): where the module cannot ask about people, `group.member.add` is refused as `people-unavailable` (503, before: `internal` 500) and nothing is written. A linked program no longer offers `group.member.add` on a group, and its member rows show an empty name instead of the reference. Written with AI help (Claude Sonnet 5.5, worker).
