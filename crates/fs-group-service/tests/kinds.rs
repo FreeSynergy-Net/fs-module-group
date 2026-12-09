@@ -19,7 +19,10 @@ fn the_kinds_keep_the_kit_rows() {
     assert_eq!(group.names.as_deref(), Some("name"));
     let membership = &kinds[1];
     assert_eq!(membership.object.as_deref(), Some("Membership"));
-    assert_eq!(membership.names, None, "a membership has no name of its own");
+    assert_eq!(
+        membership.names, None,
+        "a membership has no name of its own"
+    );
     let types = type_registry();
     let field_of = |object: &str, field: &str| {
         let t = types.get(object)?;
