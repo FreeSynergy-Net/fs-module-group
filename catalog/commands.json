@@ -71,7 +71,7 @@
       "capability": "group.member.add", "object": "Membership", "activity": "Add", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.member-add", "access": "write", "one_of": [["group", "record"]],
       "params": [
         { "path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.named", "order": 1 },
-        { "path": "person", "type": "text", "label": "group.param.person", "required": true, "hint": "group.hint.person", "order": 2 },
+        { "path": "person", "type": "reference", "field": "who", "label": "group.param.person", "required": true, "hint": "group.hint.person", "order": 2 },
         { "path": "role", "type": "text", "label": "group.param.role", "hint": "group.hint.role", "default": "member", "order": 3,
           "choices": [
             { "value": "member", "label": "group.choice.role.member" },

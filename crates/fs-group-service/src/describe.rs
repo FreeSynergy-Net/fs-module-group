@@ -4,12 +4,17 @@
 //! `TypeRegistry::register::<T>()` puts them in the catalog the module serves. The fields are the text values of the rows and of
 //! the single record (what this version of the module shows); labels are `group.<field>` and `membership.<field>`.
 
+use crate::rows::STATE_TRASH;
 use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type of a group in the catalog (the AS2 type of what is stored).
 pub const GROUP: &str = "Group";
 /// The name of the type of a membership in the catalog.
 pub const MEMBERSHIP: &str = "Membership";
+/// The type of a person in the catalog of the module person: the target of `Membership.who`.
+pub const PERSON: &str = "Person";
+/// The words of `role` in a row (`role_word` of `rows.rs`): the owner, a manager, a member.
+pub const ROLE_WORDS: [&str; 3] = ["owner", "manager", "member"];
 /// The module that owns them (ADR 0050).
 pub const PROGRAM: &str = "fs-group";
 
@@ -26,7 +31,11 @@ impl DescribesType for GroupType {
             .field(field("description", BasicType::MultilineText))
             .field(field("created", BasicType::DateTime).read_only())
             .field(field("members", BasicType::Integer).read_only())
-            .field(field("state", BasicType::Text).read_only())
+            .field(
+                field("state", BasicType::Choice)
+                    .choices(&[STATE_TRASH])
+                    .read_only(),
+            )
     }
 }
 
@@ -40,8 +49,12 @@ impl DescribesType for MembershipType {
         };
         TypeDescription::new(MEMBERSHIP, PROGRAM, "W3C ORG Membership", "membership")
             .field(field("person", BasicType::Text).read_only())
-            .field(field("who", BasicType::Reference).read_only())
-            .field(field("role", BasicType::Text))
+            .field(
+                field("who", BasicType::Reference)
+                    .target(PERSON)
+                    .read_only(),
+            )
+            .field(field("role", BasicType::Choice).choices(&ROLE_WORDS))
             .field(field("since", BasicType::DateTime).read_only())
             .field(field("until", BasicType::DateTime).read_only())
     }
