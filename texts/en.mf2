@@ -7,10 +7,14 @@ group.description = Description
 group.created = Created
 group.members = Members
 group.state = State
+group.state.trash = In the trash
 membership = Membership
 membership.person = Person
 membership.who = Reference of the person
 membership.role = Role
+membership.role.owner = Owner
+membership.role.manager = Manager
+membership.role.member = Member
 membership.since = Member since
 membership.until = Member until
 # Words of the commands (catalog/commands.json): titles, parameters and hints of the dialog

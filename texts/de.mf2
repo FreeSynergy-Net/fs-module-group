@@ -7,10 +7,14 @@ group.description = Beschreibung
 group.created = Angelegt
 group.members = Mitglieder
 group.state = Zustand
+group.state.trash = Im Papierkorb
 membership = Mitgliedschaft
 membership.person = Person
 membership.who = Verweis auf die Person
 membership.role = Rolle
+membership.role.owner = Eigentümer
+membership.role.manager = Verwalter
+membership.role.member = Mitglied
 membership.since = Mitglied seit
 membership.until = Mitglied bis
 # Wörter der Befehle (catalog/commands.json): Titel, Parameter und Hinweise des Dialogs
