@@ -1,15 +1,17 @@
 //! Reading memberships: the direct list of a group (current, former, all), the effective list, the groups of a person.
 //!
 //! Pattern: Query object (SQL built from the typed filter, values bound; order and cursor are the `sequence` of the
-//! row, see `rows_member`). Stage 1 has no nesting, so the effective members are the current direct members, each
-//! person once (the first of her rows names the origin), and nothing is inherited.
+//! row, see `rows_member`). The effective members and the groups of a person are computed by the rule crate over the loaded
+//! tree (`nest_load`); a cursor of the effective list is the number of items already given.
 
 use fs_group_directory::groups::shared::{ObjectId, Page, PersonArt, PersonRef, Place};
 use fs_group_directory::groups::{
-    EffectiveGroup, EffectiveMember, Error, Field, MemberFilter, Membership, Result,
+    EffectiveGroup, EffectiveMember, Error, Field, Inherited, MemberFilter, Membership, Result,
 };
 
-use crate::codec::{id_value, no_group, person_values};
+use crate::asker::Asker;
+use crate::codec::{id_value, no_group};
+use crate::nest_load::{Loaded, WhoKey, load as load_tree};
 use crate::rows::load;
 use crate::rows_member::{LIVING, Row, SELECT, read};
 use crate::standing::{may_see, see_members};
@@ -79,58 +81,82 @@ pub async fn members(
     })
 }
 
-/// The effective members of `group`: each current person once, in the order she first joined.
+/// The effective members of `group`: its direct members and the members of every group that flows into it over the edges, each
+/// person once, with where she comes from. Who joined this group first comes first, then the ones that only come in over an edge.
 ///
 /// # Errors
 /// As [`members`].
 pub async fn effective(
     c: &Tx<'_>,
-    actor: &PersonRef,
+    asker: &Asker<'_>,
     group: ObjectId,
     after: Option<&Place>,
     size: usize,
 ) -> Result<Page<EffectiveMember>> {
-    open(c, group, actor).await?;
-    let sql =
-        format!("{SELECT} WHERE m.grp = ? AND {LIVING} AND m.until IS NULL ORDER BY m.sequence");
-    let from = after_of(after);
-    let mut seen: Vec<PersonRef> = Vec::new();
-    let mut items: Vec<(i64, EffectiveMember)> = Vec::new();
-    for r in c.query(&sql, vec![id_value(group)]).await? {
-        let row = read(&r)?;
-        let person = row.membership.person.clone();
-        if seen.contains(&person) {
+    open(c, group, asker.actor).await?;
+    let l = load_tree(c, asker.limit, true).await?;
+    let mut found: Vec<(i64, EffectiveMember)> = Vec::new();
+    for m in l.tree.effective_members(&group) {
+        let Some(person) = l.persons.get(&m.person).cloned() else {
             continue;
-        }
-        seen.push(person.clone());
-        if row.sequence > from {
-            items.push((
-                row.sequence,
-                EffectiveMember {
-                    person,
-                    direct: Some(row.membership.id),
-                    inherited: Vec::new(),
-                },
-            ));
-        }
+        };
+        let direct = l.direct.get(&(group, m.person.clone()));
+        found.push((
+            direct.map_or(i64::MAX, |d| d.sequence),
+            EffectiveMember {
+                person,
+                direct: direct.map(|d| d.id),
+                inherited: concealed(c, asker, &l, &m.inherited).await?,
+            },
+        ));
     }
+    found.sort_by_key(|(sequence, _)| *sequence);
+    let skip = after_of(after);
     let size = size.max(1);
-    let more = items.len() > size;
-    items.truncate(size);
-    let next = more.then(|| items.last().map(|(s, _)| place(*s))).flatten();
-    Ok(Page {
-        items: items.into_iter().map(|(_, e)| e).collect(),
-        next,
-    })
+    let rest: Vec<EffectiveMember> = found
+        .into_iter()
+        .skip(usize::try_from(skip).unwrap_or(usize::MAX))
+        .map(|(_, e)| e)
+        .collect();
+    let more = rest.len() > size;
+    let items: Vec<EffectiveMember> = rest.into_iter().take(size).collect();
+    let next = more.then(|| place(skip + i64::try_from(items.len()).unwrap_or(0)));
+    Ok(Page { items, next })
 }
 
-/// The groups `person` is a current member of, as far as `actor` may see them (her own groups always).
+/// The origins as the contract shows them: a group the asker may not read is hidden (`from` empty, and the way empty if any
+/// group on it is hidden).
+async fn concealed(
+    c: &Tx<'_>,
+    asker: &Asker<'_>,
+    l: &Loaded,
+    origins: &[fs_lib_group_nesting::Inherited<ObjectId>],
+) -> Result<Vec<Inherited>> {
+    let mut ids: Vec<ObjectId> = Vec::new();
+    for o in origins {
+        ids.extend(o.via.iter().copied());
+    }
+    let readable = asker.readable_set(c, l, ids).await?;
+    let can = |g: &ObjectId| readable.get(g).copied().unwrap_or(false);
+    Ok(origins
+        .iter()
+        .map(|o| {
+            let shown = o.concealed(can);
+            Inherited {
+                from: shown.from,
+                via: shown.via,
+            }
+        })
+        .collect())
+}
+
+/// The groups `person` is a member of, direct or over an edge, as far as `actor` may see them (her own groups always).
 ///
 /// # Errors
 /// `WrongArt` for a group or an organisation, `Storage`.
 pub async fn groups_of(
     c: &Tx<'_>,
-    actor: &PersonRef,
+    asker: &Asker<'_>,
     person: &PersonRef,
 ) -> Result<Vec<EffectiveGroup>> {
     if matches!(person.art, PersonArt::Group | PersonArt::Organization) {
@@ -139,29 +165,34 @@ pub async fn groups_of(
             got: person.art,
         });
     }
-    let [pid, part, _] = person_values(person)?;
-    let sql = format!(
-        "{SELECT} WHERE m.person_id = ? AND m.person_art = ? AND m.until IS NULL AND {LIVING} \
-         ORDER BY og.name_sort, g.id, m.sequence"
-    );
-    let mut out: Vec<EffectiveGroup> = Vec::new();
-    for r in c.query(&sql, vec![pid, part]).await? {
-        let m = read(&r)?.membership;
-        if out.iter().any(|g| g.group == m.group) {
-            continue;
-        }
-        let Some(g) = load(c, m.group).await? else {
-            continue;
+    let actor = asker.actor;
+    let l = load_tree(c, asker.limit, true).await?;
+    let key = WhoKey::of(person);
+    let mut out: Vec<(String, EffectiveGroup)> = Vec::new();
+    for (id, facts) in l.facts.iter().filter(|(_, f)| f.living) {
+        let direct = l.direct.get(&(*id, key.clone()));
+        let found = if l.edges.is_empty() {
+            direct.map(|_| Vec::new())
+        } else {
+            l.tree
+                .effective_members(id)
+                .into_iter()
+                .find(|m| m.person == key)
+                .map(|m| m.inherited)
         };
-        if person == actor
-            || may_see(c, m.group, g.group.visibility, g.group.sensitive, actor).await?
-        {
-            out.push(EffectiveGroup {
-                group: m.group,
-                direct: Some(m.id),
-                inherited: Vec::new(),
-            });
+        let Some(origins) = found else { continue };
+        if person != actor && !may_see(c, *id, facts.visibility, facts.sensitive, actor).await? {
+            continue;
         }
+        out.push((
+            facts.name.to_lowercase(),
+            EffectiveGroup {
+                group: *id,
+                direct: direct.map(|d| d.id),
+                inherited: concealed(c, asker, &l, &origins).await?,
+            },
+        ));
     }
-    Ok(out)
+    out.sort_by(|a, b| (&a.0, a.1.group).cmp(&(&b.0, b.1.group)));
+    Ok(out.into_iter().map(|(_, g)| g).collect())
 }

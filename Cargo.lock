@@ -795,6 +795,7 @@ version = "0.2.1"
 dependencies = [
  "async-trait",
  "fs-group-directory",
+ "fs-lib-group-nesting",
  "fs-objects",
  "fs-types",
  "tokio",
@@ -867,6 +868,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-decision"
+version = "0.6.8"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "83afaf624a82c4e78ca230bb1946034e4b18d3232eb3b79c1748b311d5550d69"
+dependencies = [
+ "fs-kernel-registry",
+ "fs-types",
+]
+
+[[package]]
 name = "fs-kernel-formats"
 version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -877,9 +888,17 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.1"
+version = "0.6.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e7b736faae07d561616e02ea29e67e3672c48fe0a4950ccb592fd962491b4306"
+checksum = "9e0bfac0533f711cc67cb94691bfd8b5c1ec3a4203b06bdaa7784a486e7532e6"
+
+[[package]]
+name = "fs-lib-group-nesting"
+version = "0.0.2"
+dependencies = [
+ "fs-kernel-decision",
+ "fs-kernel-registry",
+]
 
 [[package]]
 name = "fs-lib-jscontact"

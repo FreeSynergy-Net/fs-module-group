@@ -13,22 +13,34 @@
 #![allow(clippy::missing_errors_doc, clippy::must_use_candidate)]
 
 pub mod as2;
+pub mod asker;
 pub mod check;
 pub mod codec;
+pub mod edge_mode;
+pub mod nest_error;
+pub mod nest_load;
+pub mod nest_write;
 pub mod ops_group;
 pub mod ops_member;
 pub mod ops_member_check;
+pub mod ops_nest;
+pub mod ops_nest_request;
 pub mod ops_trash;
 pub mod owner;
+pub mod pending;
 pub mod provider;
 pub mod provider_members;
+pub mod provider_nest;
 pub mod provider_records;
 pub mod query;
 pub mod query_member;
+pub mod query_nest;
 pub mod registry;
 pub mod roles;
 pub mod rows;
 pub mod rows_member;
+pub mod rows_nesting;
+pub mod rows_request;
 pub mod standing;
 pub mod store;
 pub mod tx;

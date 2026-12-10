@@ -13,3 +13,7 @@ pub const ORG_MEMBERSHIP: &str = "org:Membership";
 pub const CONTEXT: &str = "group";
 /// Media type of the AS2 form of an object.
 pub const AS2_TYPE: &str = "application/activity+json";
+/// AS2 type of a nesting edge between two groups: a `Relationship` (the child group is part of the parent group).
+pub const NESTING_TYPE: &str = "Relationship";
+/// AS2 type of a request for such an edge or for a change of its mode: an `Offer` to the other side.
+pub const NESTING_REQUEST_TYPE: &str = "Offer";

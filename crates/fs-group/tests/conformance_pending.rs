@@ -5,8 +5,9 @@
 //! line here, and a rule that starts or stops being skipped without a change of this list is red).
 //!
 //! The contract 0.6.1 has no "expected red" marker: a part the fixture does not offer makes its rules SKIPPED, never
-//! passed, and the skip message names the missing parts. `LocalGroups` carries `GroupRecords` and `GroupMemberships`
-//! only, so the fixture (`common/fixture.rs`) stays as it is until N-2/N-4 give it `nestings()` / `invitations()`.
+//! passed, and the skip message names the missing parts. `LocalGroups` carries `GroupRecords`, `GroupMemberships` and (N-2)
+//! `GroupNestings`; the fixture (`common/fixture.rs`) gets `invitations()` with N-4. The rules `deep` and `requests` and the
+//! nesting part of `mirror` and `single cycle` run now; the rest of the nesting rules also need `GroupRights`.
 
 mod common;
 
@@ -32,37 +33,27 @@ struct Pending {
     reason: &'static str,
 }
 
-const NEST: &str =
-    "GroupNestings is not carried: edge + request tables, N-2 of CUT-group-nesting-invitations.md";
+const NEST: &str = "needs GroupRights (grants and may_do over the member graph): not part of N-2, own later step of the module";
+const MIRROR: &str = "the nesting part runs; its mirror part needs Mirroring and a directory: the Kanidm mirror step (KA-5/6/8), not part of N-2";
 const INV: &str = "GroupInvitations is not carried: invitation table + pending-request base, N-4 of CUT-group-nesting-invitations.md";
 const RIGHTS: &str =
     "GroupRights and GroupLog are not carried: not part of N-2/N-4, own later step of the module";
 
 /// In the order `run_conformance` lists the rules. Only ever delete a line here, when its rule runs.
-const PENDING: [Pending; 11] = [
+const PENDING: [Pending; 9] = [
     Pending {
         entry: Entry::Log,
-        skip: "groups: needs GroupNestings + GroupRights + GroupLog",
+        skip: "groups: needs GroupRights + GroupLog",
         reason: RIGHTS,
     },
     Pending {
         entry: Entry::Rights,
-        skip: "nesting: needs GroupNestings + GroupRights",
-        reason: NEST,
-    },
-    Pending {
-        entry: Entry::Nestings,
-        skip: "deep: needs GroupNestings",
+        skip: "nesting: needs GroupRights",
         reason: NEST,
     },
     Pending {
         entry: Entry::Rights,
-        skip: "directions: needs GroupNestings + GroupRights",
-        reason: NEST,
-    },
-    Pending {
-        entry: Entry::Nestings,
-        skip: "requests: needs GroupNestings",
+        skip: "directions: needs GroupRights",
         reason: NEST,
     },
     Pending {
@@ -72,7 +63,7 @@ const PENDING: [Pending; 11] = [
     },
     Pending {
         entry: Entry::Rights,
-        skip: "leaving: needs GroupNestings + GroupRights",
+        skip: "leaving: needs GroupRights",
         reason: NEST,
     },
     Pending {
@@ -82,18 +73,18 @@ const PENDING: [Pending; 11] = [
     },
     Pending {
         entry: Entry::Log,
-        skip: "hidden: needs GroupNestings + GroupInvitations + GroupRights + GroupLog",
+        skip: "hidden: needs GroupInvitations + GroupRights + GroupLog",
         reason: "needs N-2, N-4 and the rights/log step together",
     },
     Pending {
         entry: Entry::Nestings,
-        skip: "mirror: needs GroupNestings",
-        reason: NEST,
+        skip: "mirror: the fixture has no Mirroring or directory",
+        reason: MIRROR,
     },
     Pending {
         entry: Entry::Nestings,
-        skip: "single cycle: needs GroupNestings",
-        reason: NEST,
+        skip: "single cycle: the fixture has no Mirroring or directory",
+        reason: MIRROR,
     },
 ];
 
@@ -127,11 +118,15 @@ async fn the_whole_run_skips_exactly_the_pending_list() {
 }
 
 #[tokio::test]
-async fn nestings_entry_skips_exactly_its_pending_rules_and_checks_nothing() {
+async fn nestings_entry_skips_exactly_its_pending_rules_and_checks_the_rest() {
     let report = run_group_nestings(&Local(Fx::new().await)).await;
     assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
     assert_eq!(report.skipped, expected(Some(Entry::Nestings)));
-    assert_eq!(report.checked, 0, "nothing of a missing trait is checked");
+    assert!(
+        report.checked > 60,
+        "the nesting rules ran: {}",
+        report.checked
+    );
 }
 
 #[tokio::test]

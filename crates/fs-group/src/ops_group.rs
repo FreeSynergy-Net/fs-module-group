@@ -1,8 +1,7 @@
 //! Creating and changing a group: one transaction each over the envelope, the group row and (for `create`) the first owner.
 //!
 //! Pattern: Transaction script (check the input, then write; compare-and-set on the revision of the envelope).
-//! Not here in stage 1: the KI rules (no people port yet), `ModeConflict` of
-//! `sensitive` (no nesting edges yet); they come with their traits.
+//! Changing `sensitive` asks the rule crate over the edges (`ModeConflict`). Not here: the KI rules of a group.
 
 use fs_group_directory::groups::shared::Utc;
 use fs_group_directory::groups::shared::{ObjectId, Revision};
@@ -132,6 +131,14 @@ async fn update_in(
     check::done(problems)?;
     if !changed {
         return Ok(old);
+    }
+    if new.sensitive != old.sensitive {
+        // A group in an arc cannot turn sensitive (or plain) while it still joins a group of the other kind: the rule crate decides.
+        crate::nest_load::load(c, fs_lib_group_nesting::DepthLimit::default(), false)
+            .await?
+            .tree
+            .set_sensitive(&id, new.sensitive)
+            .map_err(crate::nest_error::contract)?;
     }
     let name = (new.name != old.name).then_some(new.name.as_str());
     new.revision = envelope::bump(c.inner(), id, expected, name, now)

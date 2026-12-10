@@ -1,4 +1,4 @@
-//! The conformance fixture of `LocalGroups`: stage 1 carries `GroupRecords` and `GroupMemberships`.
+//! The conformance fixture of `LocalGroups`: stage 2 carries `GroupRecords`, `GroupMemberships` and `GroupNestings`.
 //!
 //! Pattern: Test fixture / Strategy (the rules of the contract are written once; this says how a person is made, who asks
 //! and how the clock moves for `LocalGroups`). People are made in a `FakePeople` book that is the people port of the provider.
@@ -8,7 +8,9 @@ use std::sync::atomic::Ordering;
 use async_trait::async_trait;
 use fs_group_directory::conformance::{ConformanceFixture, Kind};
 use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, RoleRef, role_manager};
+use fs_group_directory::groups::{
+    GroupMemberships, GroupNestings, GroupRecords, RoleRef, role_manager,
+};
 
 use super::Fx;
 
@@ -21,6 +23,9 @@ impl ConformanceFixture for Local {
         Some(&self.0.groups)
     }
     fn memberships(&self) -> Option<&dyn GroupMemberships> {
+        Some(&self.0.groups)
+    }
+    fn nestings(&self) -> Option<&dyn GroupNestings> {
         Some(&self.0.groups)
     }
     async fn person(&self, kind: Kind) -> Option<PersonRef> {

@@ -70,13 +70,6 @@ const VIS: [(Visibility, &str); 3] = [
     (Visibility::Members, "members"),
     (Visibility::Managers, "managers"),
 ];
-/// The stored words of `NestingMode` (the same list as the column).
-const MODE: [(NestingMode, &str); 3] = [
-    (NestingMode::BottomUp, "bottom_up"),
-    (NestingMode::TopDown, "top_down"),
-    (NestingMode::Single, "single"),
-];
-
 /// The stored word of a visibility.
 #[must_use]
 pub fn visibility_word(v: Visibility) -> &'static str {
@@ -91,19 +84,14 @@ pub fn visibility_of(word: &str) -> Result<Visibility> {
         .map(|(x, _)| *x)
         .ok_or(Error::Storage(StorageKind::Corrupt))
 }
-/// The stored word of a nesting mode.
+/// The stored word of a nesting mode (the mode objects of `edge_mode` are the one place).
 #[must_use]
 pub fn mode_word(m: NestingMode) -> &'static str {
-    MODE.iter()
-        .find(|(x, _)| *x == m)
-        .map_or("bottom_up", |(_, w)| w)
+    crate::edge_mode::of(m).word()
 }
 /// The nesting mode of a stored word.
 pub fn mode_of(word: &str) -> Result<NestingMode> {
-    MODE.iter()
-        .find(|(_, w)| *w == word)
-        .map(|(x, _)| *x)
-        .ok_or(Error::Storage(StorageKind::Corrupt))
+    crate::edge_mode::of_word(word).map(crate::edge_mode::EdgeMode::contract)
 }
 
 /// `NotFound` of a group (the contract's word for "no such group").

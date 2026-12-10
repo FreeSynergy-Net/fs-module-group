@@ -52,6 +52,14 @@ async fn delete_in(
     let (_, until) = envelope::trash(c.inner(), id, expected, now)
         .await
         .map_err(adapt)?;
+    // The edges are not in force while the group is away (they are not loaded); its open requests are withdrawn.
+    crate::nest_write::withdraw_open(
+        c,
+        now,
+        "child = ? OR parent = ?",
+        vec![crate::codec::id_value(id), crate::codec::id_value(id)],
+    )
+    .await?;
     Ok(Deleted {
         id,
         restorable_until: Utc::from_millis(until),

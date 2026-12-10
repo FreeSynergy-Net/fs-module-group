@@ -11,7 +11,8 @@
 use std::sync::{Arc, PoisonError, RwLock};
 
 use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{PersonDirectory, Result};
+use fs_group_directory::groups::{PersonDirectory, PersonFacts, Result};
+use fs_lib_group_nesting::DepthLimit;
 pub use fs_objects::v5::Clock;
 
 use crate::store::Store;
@@ -22,6 +23,8 @@ pub struct LocalGroups {
     pub(crate) actor: RwLock<PersonRef>,
     pub(crate) clock: Clock,
     pub(crate) people: Option<Arc<dyn PersonDirectory>>,
+    pub(crate) facts: Option<Arc<dyn PersonFacts>>,
+    pub(crate) depth: DepthLimit,
 }
 
 impl LocalGroups {
@@ -37,6 +40,8 @@ impl LocalGroups {
             actor: RwLock::new(actor),
             clock,
             people: None,
+            facts: None,
+            depth: DepthLimit::default(),
         })
     }
 
@@ -44,6 +49,21 @@ impl LocalGroups {
     #[must_use]
     pub fn with_people(mut self, people: Arc<dyn PersonDirectory>) -> Self {
         self.people = Some(people);
+        self
+    }
+
+    /// Set the port that tells whether a person is an AI (builder style). Without it nobody is known as an AI.
+    #[must_use]
+    pub fn with_facts(mut self, facts: Arc<dyn PersonFacts>) -> Self {
+        self.facts = Some(facts);
+        self
+    }
+
+    /// Set the longest chain of nesting arcs (the value of the active profile). It can only be lowered: the rule crate cuts
+    /// a value above its ceiling.
+    #[must_use]
+    pub fn with_depth_limit(mut self, arcs: u32) -> Self {
+        self.depth = DepthLimit::new(arcs);
         self
     }
 
@@ -73,6 +93,8 @@ impl LocalGroups {
             actor: RwLock::new(who),
             clock: self.clock.clone(),
             people: self.people.clone(),
+            facts: self.facts.clone(),
+            depth: self.depth,
         }
     }
 

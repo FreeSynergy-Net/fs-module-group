@@ -1,8 +1,8 @@
 //! `GroupMemberships` for `LocalGroups`: one line per method, the work is in `ops_member` and `query_member`.
 //!
-//! Pattern: Adapter (trait to the typed store). Stage 1 limits, said once: no nesting (the effective members are the
-//! direct current ones, nothing is inherited), rights are the asker's own levels, the AI rules are not enforced (no
-//! `PersonFacts` port yet); a person is known when the `PersonDirectory` port displays her.
+//! Pattern: Adapter (trait to the typed store). Limits, said once: the effective members come from the rule crate over the
+//! nesting edges, rights are the asker's own levels, the AI rules of membership are not enforced yet; a person is known when
+//! the `PersonDirectory` port displays her.
 
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::{ObjectId, Page, PersonRef, Place, Revision};
@@ -34,7 +34,8 @@ impl GroupMemberships for LocalGroups {
         size: usize,
     ) -> Result<Page<EffectiveMember>> {
         let me = self.actor();
-        query_member::effective(&self.store.read().await, &me, group, after, size).await
+        let a = self.asker(&me).await?;
+        query_member::effective(&self.store.read().await, &a, group, after, size).await
     }
 
     async fn add_member(
@@ -85,6 +86,7 @@ impl GroupMemberships for LocalGroups {
 
     async fn groups_of(&self, person: &PersonRef) -> Result<Vec<EffectiveGroup>> {
         let me = self.actor();
-        query_member::groups_of(&self.store.read().await, &me, person).await
+        let a = self.asker(&me).await?;
+        query_member::groups_of(&self.store.read().await, &a, person).await
     }
 }

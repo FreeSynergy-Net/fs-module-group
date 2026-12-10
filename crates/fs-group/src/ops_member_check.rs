@@ -34,12 +34,15 @@ pub async fn group_name(c: &Tx<'_>, group: ObjectId) -> Result<String> {
 
 /// Compare-and-set on the revision of a membership.
 pub fn cas(m: &Membership, expected: Revision) -> Result<()> {
-    if m.revision == expected {
+    cas_revision(m.revision, expected)
+}
+
+/// Compare-and-set on any revision: `Changed` with the current one when it is not the expected one.
+pub fn cas_revision(current: Revision, expected: Revision) -> Result<()> {
+    if current == expected {
         Ok(())
     } else {
-        Err(Error::Changed {
-            current: m.revision,
-        })
+        Err(Error::Changed { current })
     }
 }
 

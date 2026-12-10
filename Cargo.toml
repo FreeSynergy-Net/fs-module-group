@@ -9,3 +9,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-group"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
+
+# REMOVE BEFORE TAG: pin registry release. Local head of the neighbour repo (CLAUDE.md 4b): fs-lib-group-nesting 0.0.2 is not in the registry yet.
+[patch.freesynergy]
+fs-lib-group-nesting = { path = "/srv/FreeSynergy/.scratch/c4/gn-decide-ro" }

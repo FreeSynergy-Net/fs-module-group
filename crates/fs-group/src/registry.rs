@@ -3,6 +3,9 @@
 //! Pattern: Registry (a module reports its table family once; the layer creates the tables, writes them down and runs the steps
 //! that are missing). One step (`Create`); a later change is a new step appended, with a fixture test (ADR 0086).
 //!
+//! Step 2 adds the nesting traits: `group_nesting` (the edge between two groups, with its mode, who linked it and who agreed; a
+//! removed edge keeps its row with `until`) and `group_nesting_request` (the open or answered request for an edge or a mode change).
+//!
 //! Tables: `group_group` (the group: name, kind, description, flags, owner of the envelope) and `group_membership` (the
 //! membership: group, person by reference and art, role, `since`, `until`; status is derived, never stored).
 
@@ -77,22 +80,123 @@ pub const MEMBERSHIP: Table = Table {
     ],
 };
 
+/// The words of what a nesting request asks (`NestingRequestKind`).
+pub const REQUEST_KINDS: &[&str] = &["link", "change_mode"];
+
+/// The words of the side a nesting request asks (`NestingSide`).
+pub const SIDES: &[&str] = &["child", "parent"];
+
+/// The words of the life of a nesting request (`RequestState`).
+pub const REQUEST_STATES: &[&str] = &["pending", "approved", "declined", "withdrawn"];
+
+/// One edge: the child group belongs to the parent group, in a mode. `until` NULL = in force. Who linked it and who agreed are
+/// persons (id and kind); `approved_by` is empty when the linking person managed both sides.
+pub const NESTING: Table = Table {
+    name: "group_nesting",
+    cols: &[
+        Col::req("id", Ref),
+        Col::req("child", Ref),
+        Col::req("parent", Ref),
+        Col::req("mode", Enum(MODES)),
+        Col::req("linked", Utc),
+        Col::req("linked_by", Iri),
+        Col::req("linked_by_art", Enum(ART)),
+        Col::opt("approved_by", Iri),
+        Col::opt("approved_by_art", Enum(ART)),
+        Col::opt("until", Utc),
+    ],
+    constraints: &[
+        "PRIMARY KEY (id)",
+        "FOREIGN KEY (id) REFERENCES objects(id) ON DELETE CASCADE",
+        "FOREIGN KEY (child) REFERENCES group_group(id)",
+        "FOREIGN KEY (parent) REFERENCES group_group(id)",
+        "CHECK (child <> parent)",
+    ],
+    indexes: &[
+        "CREATE INDEX IF NOT EXISTS group_nesting_child ON group_nesting (child)",
+        "CREATE INDEX IF NOT EXISTS group_nesting_parent ON group_nesting (parent)",
+    ],
+};
+
+/// One request between two groups: a new edge (`link`) or a change of the mode of an edge (`change_mode`, with the edge and the
+/// mode it was asked from). `asked` is the side whose manager must answer.
+pub const NESTING_REQUEST: Table = Table {
+    name: "group_nesting_request",
+    cols: &[
+        Col::req("id", Ref),
+        Col::req("child", Ref),
+        Col::req("parent", Ref),
+        Col::req("kind", Enum(REQUEST_KINDS)),
+        Col::req("mode", Enum(MODES)),
+        Col::opt("from_mode", Enum(MODES)),
+        Col::opt("nesting", Ref),
+        Col::req("asked", Enum(SIDES)),
+        Col::req("state", Enum(REQUEST_STATES)),
+        Col::req("requested", Utc),
+        Col::req("requested_by", Iri),
+        Col::req("requested_by_art", Enum(ART)),
+        Col::opt("answered", Utc),
+        Col::opt("answered_by", Iri),
+        Col::opt("answered_by_art", Enum(ART)),
+    ],
+    constraints: &[
+        "PRIMARY KEY (id)",
+        "FOREIGN KEY (id) REFERENCES objects(id) ON DELETE CASCADE",
+        "FOREIGN KEY (child) REFERENCES group_group(id)",
+        "FOREIGN KEY (parent) REFERENCES group_group(id)",
+        "FOREIGN KEY (nesting) REFERENCES group_nesting(id)",
+    ],
+    indexes: &[
+        "CREATE INDEX IF NOT EXISTS group_nesting_request_child ON group_nesting_request (child)",
+        "CREATE INDEX IF NOT EXISTS group_nesting_request_parent ON group_nesting_request (parent)",
+    ],
+};
+
 /// All tables of step 1.
 pub const STEP1: [Table; 2] = [GROUP, MEMBERSHIP];
 
-/// Dependent objects whose envelopes go with the group at the final delete: its memberships (`group_membership.grp` is a
-/// foreign key without `ON DELETE CASCADE`, so a group at the end of its trash period would otherwise block the period run).
-const CHILDREN: &[Child] = &[Child {
-    table: "group_membership",
-    parent: "grp",
-    object: "id",
-}];
+/// The tables of step 2 (the nesting traits).
+pub const STEP2: [Table; 2] = [NESTING, NESTING_REQUEST];
+
+/// Every table of the domain.
+pub const ALL_TABLES: [Table; 4] = [GROUP, MEMBERSHIP, NESTING, NESTING_REQUEST];
+
+/// Dependent objects whose envelopes go with the group at the final delete: its memberships, and the edges and requests that
+/// name it on either side (these tables name the group by a foreign key without `ON DELETE CASCADE`, so a group at the end of
+/// its trash period would otherwise block the period run).
+const CHILDREN: &[Child] = &[
+    Child {
+        table: "group_membership",
+        parent: "grp",
+        object: "id",
+    },
+    Child {
+        table: "group_nesting_request",
+        parent: "child",
+        object: "id",
+    },
+    Child {
+        table: "group_nesting_request",
+        parent: "parent",
+        object: "id",
+    },
+    Child {
+        table: "group_nesting",
+        parent: "child",
+        object: "id",
+    },
+    Child {
+        table: "group_nesting",
+        parent: "parent",
+        object: "id",
+    },
+];
 
 /// The domain of the module `group`.
 pub const DOMAIN: Domain = Domain::new(
     PREFIX,
-    "group: groups of people and their memberships",
-    &STEP1,
-    &[Step::Create(&STEP1)],
+    "group: groups of people, their memberships and the nesting of groups",
+    &ALL_TABLES,
+    &[Step::Create(&STEP1), Step::Create(&STEP2)],
 )
 .with_children(CHILDREN);

@@ -1,0 +1,126 @@
+//! `GroupNestings` for `LocalGroups`: one line per method, the work is in `ops_nest`, `ops_nest_request` and `query_nest`.
+//!
+//! Pattern: Adapter (trait to the typed store). The asking person, the clock and the depth limit travel as one `Asker`; whether
+//! the asker is an AI comes from the facts port when there is one. Limits said once: the log and the mirror are not part of this
+//! step, and the groups an AI may not see are the sensitive ones (admin groups come with the rights step).
+
+use async_trait::async_trait;
+use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
+use fs_group_directory::groups::{
+    GroupNestings, NestOutcome, Nesting, NestingEffect, NestingMode, NestingRequest, NestingSide,
+    RequestAnswer, RequestSide, Result,
+};
+
+use crate::asker::Asker;
+use crate::provider::LocalGroups;
+use crate::{ops_nest, ops_nest_request, query_nest};
+
+impl LocalGroups {
+    /// Who asks for this call, with the clock and the depth limit.
+    ///
+    /// # Errors
+    /// The facts port's error.
+    pub(crate) async fn asker<'a>(&self, me: &'a PersonRef) -> Result<Asker<'a>> {
+        let agent = match &self.facts {
+            Some(f) => f.is_agent(me).await? == Some(true),
+            None => false,
+        };
+        Ok(Asker {
+            actor: me,
+            agent,
+            now: self.clock.now(),
+            limit: self.depth,
+        })
+    }
+}
+
+#[async_trait]
+impl GroupNestings for LocalGroups {
+    async fn request_nesting(
+        &self,
+        child: ObjectId,
+        parent: ObjectId,
+        mode: NestingMode,
+    ) -> Result<NestOutcome> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest::request(self.store.begin().await?, &a, child, parent, mode).await
+    }
+
+    async fn nesting_effect(
+        &self,
+        child: ObjectId,
+        parent: ObjectId,
+        mode: NestingMode,
+    ) -> Result<NestingEffect> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest::effect(&self.store.read().await, &a, child, parent, mode).await
+    }
+
+    async fn nestings(&self, group: ObjectId, side: NestingSide) -> Result<Vec<Nesting>> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        query_nest::nestings(&self.store.read().await, &a, group, side).await
+    }
+
+    async fn nesting_requests(
+        &self,
+        group: ObjectId,
+        side: RequestSide,
+    ) -> Result<Vec<NestingRequest>> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest_request::list(&self.store.read().await, &a, group, side).await
+    }
+
+    async fn answer_nesting_request(
+        &self,
+        request: ObjectId,
+        expected: Revision,
+        answer: RequestAnswer,
+    ) -> Result<NestingRequest> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest_request::answer(self.store.begin().await?, &a, request, expected, answer).await
+    }
+
+    async fn withdraw_nesting_request(
+        &self,
+        request: ObjectId,
+        expected: Revision,
+    ) -> Result<NestingRequest> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest_request::withdraw(self.store.begin().await?, &a, request, expected).await
+    }
+
+    async fn change_nesting_mode(
+        &self,
+        nesting: ObjectId,
+        expected: Revision,
+        mode: NestingMode,
+    ) -> Result<NestOutcome> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest::change_mode(self.store.begin().await?, &a, nesting, expected, mode).await
+    }
+
+    async fn remove_nesting(&self, nesting: ObjectId, expected: Revision) -> Result<()> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_nest::remove(self.store.begin().await?, &a, nesting, expected).await
+    }
+
+    async fn ancestors(&self, id: ObjectId) -> Result<Vec<ObjectId>> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        query_nest::reach(&self.store.read().await, &a, id, true).await
+    }
+
+    async fn descendants(&self, id: ObjectId) -> Result<Vec<ObjectId>> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        query_nest::reach(&self.store.read().await, &a, id, false).await
+    }
+}

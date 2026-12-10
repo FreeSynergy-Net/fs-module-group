@@ -1,0 +1,189 @@
+//! Requests between groups: `nesting_requests`, `answer_nesting_request`, `withdraw_nesting_request`.
+//!
+//! Pattern: State (the request is open until it is answered or withdrawn; the states are the objects of `pending`) + Transaction
+//! script. Approving asks the rule crate again, as for a new edge, and answers `Changed` when the edge moved since the request.
+//! An AI never answers (it holds no `Manage`) and does not see a request of a sensitive group (`NotFound`).
+
+use fs_group_directory::groups::shared::{ObjectId, Revision};
+use fs_group_directory::groups::{
+    Error, Missing, NestingRequest, NestingRequestKind, NestingSide, RequestAnswer, RequestSide,
+    RequestState, Result, Right,
+};
+
+use crate::asker::Asker;
+use crate::nest_error::contract;
+use crate::nest_load::{Loaded, load};
+use crate::nest_write::{self as write, Pair};
+use crate::ops_member_check::cas_revision;
+use crate::rows_nesting::{load as edge_by_id, of_pair};
+use crate::rows_request::{SELECT, load as request_by_id, read};
+use crate::tx::Tx;
+use crate::{edge_mode, pending};
+
+/// The requests the group takes part in, oldest first (`Manage` of the group needed).
+///
+/// # Errors
+/// `NotFound`, `Forbidden(Manage)`.
+pub async fn list(
+    c: &Tx<'_>,
+    a: &Asker<'_>,
+    group: ObjectId,
+    side: RequestSide,
+) -> Result<Vec<NestingRequest>> {
+    let l = load(c, a.limit, false).await?;
+    a.visible(&l, group)?;
+    a.need_manage(c, group).await?;
+    // Requests of a group that went to the trash stay listed (as withdrawn); only a request that names a hidden group is left out.
+    let sql = format!("{SELECT} WHERE (r.child = ? OR r.parent = ?) ORDER BY r.requested, r.id");
+    let mut out = Vec::new();
+    for row in c
+        .query(
+            &sql,
+            vec![crate::codec::id_value(group), crate::codec::id_value(group)],
+        )
+        .await?
+    {
+        let q = read(&row)?;
+        let asked_here = (q.asked == NestingSide::AsChild) == (q.child == group);
+        if asked_here == (side == RequestSide::Incoming)
+            && !hidden(a, &l, q.child)
+            && !hidden(a, &l, q.parent)
+        {
+            out.push(q);
+        }
+    }
+    Ok(out)
+}
+
+fn hidden(a: &Asker<'_>, l: &Loaded, group: ObjectId) -> bool {
+    l.facts.get(&group).is_some_and(|f| a.hides(f))
+}
+
+/// The request `id` whose groups the asker may know of.
+async fn known(c: &Tx<'_>, a: &Asker<'_>, l: &Loaded, id: ObjectId) -> Result<NestingRequest> {
+    let missing = || Error::NotFound(Missing::NestingRequest(id));
+    let q = request_by_id(c, id).await?.ok_or_else(missing)?;
+    a.visible(l, q.child).map_err(|_| missing())?;
+    a.visible(l, q.parent).map_err(|_| missing())?;
+    Ok(q)
+}
+
+/// The group of the side a request asks.
+fn asked_group(q: &NestingRequest) -> ObjectId {
+    match q.asked {
+        NestingSide::AsChild => q.child,
+        NestingSide::AsParent => q.parent,
+    }
+}
+
+/// Answer a request: the manager of the asked side.
+///
+/// # Errors
+/// `NotFound`, `Forbidden(Manage)`, `Changed`, `RequestClosed`, and the errors of a new edge or a mode change.
+pub async fn answer(
+    c: Tx<'_>,
+    a: &Asker<'_>,
+    id: ObjectId,
+    expected: Revision,
+    answer: RequestAnswer,
+) -> Result<NestingRequest> {
+    let r = answer_in(&c, a, id, expected, answer).await;
+    c.finish(r).await
+}
+
+async fn answer_in(
+    c: &Tx<'_>,
+    a: &Asker<'_>,
+    id: ObjectId,
+    expected: Revision,
+    answer: RequestAnswer,
+) -> Result<NestingRequest> {
+    let mut l = load(c, a.limit, false).await?;
+    let q = known(c, a, &l, id).await?;
+    a.need_manage(c, asked_group(&q)).await?;
+    cas_revision(q.revision, expected)?;
+    pending::of(q.state).ensure_open()?;
+    if answer == RequestAnswer::Decline {
+        return write::close(c, a.now, &q, RequestState::Declined, Some(a.actor)).await;
+    }
+    let name = l
+        .facts
+        .get(&q.child)
+        .map(|f| f.name.clone())
+        .unwrap_or_default();
+    match q.kind {
+        NestingRequestKind::Link { mode } => {
+            if let Some(e) = of_pair(c, q.child, q.parent).await? {
+                return Err(Error::AlreadyThere(e.id));
+            }
+            l.tree
+                .link(&q.child, &q.parent, edge_mode::of(mode).rule())
+                .map_err(contract)?;
+            write::edge(
+                c,
+                a.now,
+                &name,
+                Pair {
+                    child: q.child,
+                    parent: q.parent,
+                },
+                mode,
+                &q.requested_by,
+                Some(a.actor.clone()),
+            )
+            .await?;
+        }
+        NestingRequestKind::ChangeMode { nesting, from, to } => {
+            let edge = edge_by_id(c, nesting)
+                .await?
+                .ok_or(Error::NotFound(Missing::Nesting(nesting)))?;
+            if edge.mode != from {
+                return Err(Error::Changed {
+                    current: edge.revision,
+                });
+            }
+            l.tree
+                .change_mode(&q.child, &q.parent, edge_mode::of(to).rule())
+                .map_err(contract)?;
+            write::mode(c, a.now, &edge, to).await?;
+        }
+    }
+    write::close(c, a.now, &q, RequestState::Approved, Some(a.actor)).await
+}
+
+/// Withdraw a request: who asked, or a manager of the asking side.
+///
+/// # Errors
+/// `NotFound`, `Forbidden(Manage)`, `Changed`, `RequestClosed`.
+pub async fn withdraw(
+    c: Tx<'_>,
+    a: &Asker<'_>,
+    id: ObjectId,
+    expected: Revision,
+) -> Result<NestingRequest> {
+    let r = withdraw_in(&c, a, id, expected).await;
+    c.finish(r).await
+}
+
+async fn withdraw_in(
+    c: &Tx<'_>,
+    a: &Asker<'_>,
+    id: ObjectId,
+    expected: Revision,
+) -> Result<NestingRequest> {
+    let l = load(c, a.limit, false).await?;
+    let q = known(c, a, &l, id).await?;
+    let asking = match q.asked {
+        NestingSide::AsChild => q.parent,
+        NestingSide::AsParent => q.child,
+    };
+    if q.requested_by != *a.actor && !a.manages(c, asking).await? {
+        return Err(Error::Forbidden {
+            group: asking,
+            right: Right::Manage,
+        });
+    }
+    cas_revision(q.revision, expected)?;
+    pending::of(q.state).ensure_open()?;
+    write::close(c, a.now, &q, RequestState::Withdrawn, None).await
+}
