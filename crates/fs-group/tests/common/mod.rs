@@ -62,4 +62,10 @@ pub fn draft(name: &str) -> GroupDraft {
     }
 }
 
+/// A group made by the asking person, plain, with this name.
+pub async fn made(fx: &Fx, name: &str) -> fs_group_directory::groups::shared::ObjectId {
+    use fs_group_directory::groups::GroupRecords as _;
+    fx.groups.create(draft(name)).await.unwrap().id
+}
+
 pub mod fixture;

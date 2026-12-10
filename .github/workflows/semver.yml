@@ -27,9 +27,9 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
         with:
           package: fs-group
-          version: "0.2.1"
+          version: "0.3.0"
       - name: semver fs-group-service
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
         with:
           package: fs-group-service
-          version: "0.2.1"
+          version: "0.3.0"
