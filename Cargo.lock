@@ -839,11 +839,12 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.1"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b548755a44a742a14925c9746e6d1c31a1d0f4385c28f9dc2ed954d34145b75c"
+checksum = "bea8a8e055d2a25cdc025283b9e87f185e499fe083fe20e65b6a9a2b1f7b56f8"
 dependencies = [
  "capnp",
+ "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
@@ -869,9 +870,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.8"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "83afaf624a82c4e78ca230bb1946034e4b18d3232eb3b79c1748b311d5550d69"
+checksum = "200ccd936d4fe3b1528eb82ed4d09dde062d194f2af337e4bf9c8368aadf02bb"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -879,18 +880,43 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.1"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "33c8b9344362aa0b5701766748fd1408ce7db5402428b720e59d6e4f928cae27"
+checksum = "efe009b0dbfb51db8687c1d9b252f9fbdd9f7085dd73481969495765f78d7037"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.8"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "9e0bfac0533f711cc67cb94691bfd8b5c1ec3a4203b06bdaa7784a486e7532e6"
+checksum = "933f3619eb290a7cb1371328432edda5bf2ad846fad4cbdf7f4c44b79c18e2f9"
+
+[[package]]
+name = "fs-kernel-rights"
+version = "0.6.5"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "e9ef8132b38becd9825a75f6eb9eef7cf85a0c4792b1b27ed16a312fcc30f1ad"
+dependencies = [
+ "fs-interfaces",
+ "fs-types",
+]
+
+[[package]]
+name = "fs-kernel-service-kit"
+version = "0.6.5"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "4f63d0deb4e7852920324a028755a2741da238a9d1dd5446c858148a4cab266a"
+dependencies = [
+ "capnp",
+ "fs-interfaces",
+ "fs-objects",
+ "fs-rpc",
+ "fs-types",
+ "tokio",
+ "uuid",
+]
 
 [[package]]
 name = "fs-lib-group-nesting"
@@ -915,9 +941,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.6.1"
+version = "0.6.12"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "7c457fbb185f93170d5d67d6d00163b72466920f0c23c1787464805a2fd75153"
+checksum = "df0ec8faf6feb50f6f77807fd794e927f46936e3554b21a8c86ef3310e5e5a56"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -965,9 +991,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "3c407d322d4a987e354fb60cc94762527af4e0b18e8650a231679875b7921625"
+checksum = "a93d1b2fa28df5f7202b385040cfd741ece3d9da0d3f79b781f560c783d886d6"
 dependencies = [
  "async-trait",
  "capnp",
@@ -992,13 +1018,14 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b0a1466e8ea2dc58786e5a193f2b37ecb991ee47035f1914ce7b6adcf3f91e45"
+checksum = "beb19a44c9694c99e2c86fb5557a6681f7d0b02148cad370d6fabe6a8c9d09dc"
 dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-interfaces",
+ "fs-kernel-service-kit",
  "fs-module",
  "fs-objects",
  "fs-person",
@@ -1011,14 +1038,15 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.6.0"
+version = "0.6.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "fb68c1491a03ae3ae0c127992a63e5f8cbb7847372b54dc73272ccc554fb2cf3"
+checksum = "cad40b7ca0ded010e04c9590cd009c098a55c46eb226840d77d50daec5d4c4d3"
 dependencies = [
  "capnp",
  "capnp-rpc",
  "chrono",
  "fs-interfaces",
+ "fs-kernel-rights",
  "fs-objects",
  "fs-trusted-path",
  "fs-types",
@@ -1057,9 +1085,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.6.0"
+version = "0.6.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "01b2fefa9a38f4e69a787cf0670926e8e6707397a0a13f93b4f1c892bef9410a"
+checksum = "2d921947ead0b6e85c303c836d5ff3f22103f77713b1bae74a49f537b1e20ae1"
 dependencies = [
  "rustix 1.1.6",
  "same-file",
@@ -1068,9 +1096,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.5"
+version = "0.1.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "5bc1d1931e29c0c6f044fa95bca612572523f6a0ec8904ebf5e0da4d3128a98c"
+checksum = "cc71d9f09725dd1f67130cc61c991532cdbfac04ed40d6a38b0ec744f0f0e22e"
 dependencies = [
  "capnp",
  "chrono",
@@ -1079,8 +1107,10 @@ dependencies = [
  "iri-string",
  "jiff-tzdb",
  "oxilangtag",
+ "percent-encoding",
  "rust_decimal",
  "semver",
+ "strsim",
  "strum 0.28.0",
  "unicode-normalization",
  "uuid",
@@ -2986,6 +3016,12 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "strsim"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "strum"
