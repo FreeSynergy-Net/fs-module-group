@@ -178,6 +178,55 @@ impl Wire {
         }
     }
 
+    /// `invoke` that also sends `expect` (the revision the caller saw): the wire call `invokeIf`.
+    pub async fn invoke_if(
+        &self,
+        command: &str,
+        record: &str,
+        pairs: &[(&str, &str)],
+        expect: &str,
+    ) -> Answer {
+        let mut request = self.0.invoke_if_request();
+        {
+            let mut p = request.get();
+            p.set_command(command);
+            p.set_record(record);
+            p.set_expect(expect);
+            let mut args = p.init_args(u32::try_from(pairs.len()).unwrap());
+            for (i, (k, v)) in pairs.iter().enumerate() {
+                let mut a = args.reborrow().get(u32::try_from(i).unwrap());
+                a.set_path(k);
+                a.set_text(v);
+            }
+        }
+        let answer = request.send().promise.await.unwrap();
+        let answer = answer.get().unwrap();
+        let text = |r: capnp::Result<capnp::text::Reader<'_>>| r.unwrap().to_string().unwrap();
+        Answer {
+            failed: answer.get_failed(),
+            kind: text(answer.get_problem().unwrap().get_type()),
+            record: text(answer.get_result().unwrap().get_record()),
+            text: text(answer.get_result().unwrap().get_text()),
+        }
+    }
+
+    /// The revision of one record as a reader of `form` (with `scope` = the record) sees it.
+    pub async fn revision_of(&self, form: &str, record: &str) -> String {
+        let mut request = self.0.page_request();
+        {
+            let mut p = request.get();
+            p.set_form(form);
+            p.set_scope(record);
+            p.set_limit(1);
+            let _: cursor::Builder<'_> = p.init_cursor();
+        }
+        let answer = request.send().promise.await.unwrap();
+        let page = answer.get().unwrap().get_page().unwrap();
+        let rows = page.get_records().unwrap();
+        assert_eq!(rows.len(), 1, "one record");
+        rows.get(0).get_revision().unwrap().to_string().unwrap()
+    }
+
     pub async fn page(&self, form: &str, scope: &str) -> Vec<Row> {
         let mut request = self.0.page_request();
         {

@@ -4,21 +4,28 @@
 //! service, not from a `FakePeople`.
 //!
 //! Pattern: Scenario test (given the two services in a temporary folder, when a person makes a profile and the owner makes a group
-//! and adds her, then the member list shows her real display name; then she leaves, and the group goes to the trash and back).
+//! and tries to add her, then the person service says what it knows of her and the group answers; the group goes to the trash and back).
 #![cfg(unix)]
 
 mod wire;
 
+use fs_objects::{By, TursoStore};
+use fs_person::{MeRepo, NewProfile, PersonStore, ProfileWrite};
 use tokio::task::LocalSet;
+
 use wire::{Services, Wire, field};
 
 const ROWS: &str = "rows@1.0.0";
+const PERSON_RECORD: &str = "single-record@1.3.0";
+/// The account Ana's profile describes: the person the group service asks about (a profile id is no person).
+const ANA: &str = "urn:uuid:01a2610b-0000-7000-8000-00000000a0a0";
 
 fn dir() -> tempfile::TempDir {
     tempfile::Builder::new().prefix("fs").tempdir().unwrap()
 }
 
 #[test]
+#[allow(clippy::too_many_lines)] // one scenario over two real services, told in order
 fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
     let d = dir();
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -26,6 +33,9 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         .build()
         .unwrap();
     LocalSet::new().block_on(&runtime, async {
+        // The first start births "me"; then the services end, Ana is put in the store, and they start again.
+        Services::start(d.path()).await.stop().await;
+        let ana_profile = seed_ana(&d.path().join("person-data")).await;
         let services = Services::start(d.path()).await;
         let people = Wire::open(&services.person).await;
         // "me" is the anchor; the profile that describes her carries her name.
@@ -39,12 +49,7 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         assert!(!me.failed, "{me:?}");
         let groups = Wire::open(&services.group).await;
 
-        // The person service knows a profile; its id is all the group service gets.
-        let ana = people
-            .invoke("person.profile.create", "", &[("name", "Ana Real")])
-            .await;
-        assert!(!ana.failed, "{ana:?}");
-        assert!(ana.record.starts_with("urn:uuid:"), "{ana:?}");
+        // Ana: a profile that describes her account, put in the store before the start, without a mark.
 
         let made = groups
             .invoke("group.create", "", &[("name", "Garden club")])
@@ -53,29 +58,101 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         assert_eq!(made.text, "group-created");
         let gid = made.record;
 
-        // The real person service 0.6.0 answers `person.facts` as `agent=unknown supervised=unknown` for a profile without an account
-        // (and its store has no account directory yet, so for everybody but nobody it can say "no"): the group fails closed and
-        // adds nobody it cannot call a human. Ana stays a profile; only the owner is a member.
-        let facts = people.invoke("person.facts", &ana.record, &[]).await;
-        assert!(!facts.failed, "{facts:?}");
-        assert_eq!(facts.text, "agent=unknown supervised=unknown");
-        let refused_ana = groups
-            .invoke(
-                "group.member.add",
-                "",
-                &[("group", &gid), ("person", &ana.record)],
+        // The real person service 0.6.1 answers `person.facts` from the kind a record states: the owner's `me` says `core.human`
+        // from its birth (`agent=no`), every other profile stays `agent=unknown` until the owner marks it. The group fails closed.
+        let rows0 = groups.page(ROWS, &format!("members?group={gid}")).await;
+        assert_eq!(rows0.len(), 1, "{rows0:?}");
+        let owner = field(&rows0[0], "person").unwrap().to_owned();
+        let add = |group: String, person: String| {
+            let groups = &groups;
+            async move {
+                groups
+                    .invoke(
+                        "group.member.add",
+                        "",
+                        &[("group", &group), ("person", &person)],
+                    )
+                    .await
+            }
+        };
+
+        // THE PERSON SERVICE 0.6.1, over its real socket. `person.facts` is asked about an ACCOUNT (a profile id is no person).
+        // The owner's `me` says `core.human` from its birth; Ana has no mark.
+        let facts = people.invoke("person.facts", &owner, &[]).await;
+        assert_eq!(facts.text, "agent=no supervised=unknown", "{facts:?}");
+        let facts = people.invoke("person.facts", ANA, &[]).await;
+        assert_eq!(facts.text, "agent=unknown supervised=unknown", "{facts:?}");
+        let facts = people.invoke("person.facts", &ana_profile, &[]).await;
+        assert_eq!(facts.text, "agent=unknown supervised=unknown", "{facts:?}");
+
+        // THE GROUP. (a) the owner's `me`, (b) Ana without a mark, (b2) the id of Ana's profile: refused. FINDING (blocker for the
+        // release of the group 0.3.1): the group service asks the person service for a person's NAME with the form
+        // `single-record@1.2.0` and the id as scope, i.e. as a PROFILE id. The owner's account has no label there, and Ana's account
+        // has no row there; only the profile id has one, but `person.facts` knows no profile id. So the name step ends with
+        // `form-source-unknown-record` BEFORE the human gate is asked, for a human too. Pinned as it is (not weakened): when the
+        // names come from the person route (`people.get`), these assertions must change to "added".
+        for (step, person, kind) in [
+            ("a", owner.clone(), "form-source-unknown-record"),
+            ("b", ANA.to_owned(), "form-source-unknown-record"),
+            // the profile id has a name, so the name step passes and the human gate refuses: `person.facts` knows no profile id
+            ("b2", ana_profile.clone(), "form-source-rejected"),
+        ] {
+            let answer = add(gid.clone(), person).await;
+            assert!(answer.failed, "({step}) {answer:?}");
+            assert_eq!(answer.kind, kind, "({step}) {answer:?}");
+        }
+
+        // (c) The owner marks Ana human through the real person service (`actor.kind.change`, with the revision she saw); the
+        // facts say `no`. Adding her is still refused by the name step (see the finding).
+        let rev = people.revision_of(PERSON_RECORD, &ana_profile).await;
+        let marked = people
+            .invoke_if(
+                "actor.kind.change",
+                &ana_profile,
+                &[("to", "core.human"), ("reason", "the owner knows her")],
+                &rev,
             )
             .await;
-        assert!(refused_ana.failed, "{refused_ana:?}");
+        assert!(!marked.failed, "(c) mark {marked:?}");
+        let facts = people.invoke("person.facts", ANA, &[]).await;
+        assert_eq!(facts.text, "agent=no supervised=unknown", "(c) {facts:?}");
+        let answer = add(gid.clone(), ANA.to_owned()).await;
+        assert!(answer.failed, "(c) {answer:?}");
+        assert_eq!(answer.kind, "form-source-unknown-record", "(c) {answer:?}");
+
+        // (d) human -> ai is allowed (the facts say `yes`), the group refuses; ai -> human is refused by the person service.
+        let rev = people.revision_of(PERSON_RECORD, &ana_profile).await;
+        let to_ai = people
+            .invoke_if(
+                "actor.kind.change",
+                &ana_profile,
+                &[("to", "core.ai"), ("reason", "turned out to be a bot")],
+                &rev,
+            )
+            .await;
+        assert!(!to_ai.failed, "(d) mark {to_ai:?}");
+        let facts = people.invoke("person.facts", ANA, &[]).await;
+        assert_eq!(facts.text, "agent=yes supervised=unknown", "(d) {facts:?}");
+        let answer = add(gid.clone(), ANA.to_owned()).await;
+        assert!(answer.failed, "(d) {answer:?}");
+        let rev = people.revision_of(PERSON_RECORD, &ana_profile).await;
+        let back_to_human = people
+            .invoke_if(
+                "actor.kind.change",
+                &ana_profile,
+                &[("to", "core.human"), ("reason", "try to undo")],
+                &rev,
+            )
+            .await;
+        assert!(back_to_human.failed, "(d) ai -> human {back_to_human:?}");
+        let facts = people.invoke("person.facts", ANA, &[]).await;
+        assert_eq!(facts.text, "agent=yes supervised=unknown", "(d) {facts:?}");
 
         // The list shows the owner only.
         let scope = format!("members?group={gid}");
         let rows = groups.page(ROWS, &scope).await;
         assert_eq!(rows.len(), 1, "{rows:?}");
         assert_eq!(field(&rows[0], "role"), Some("owner"));
-        // FINDING (card): the owner is the anchor "me", which has no label in the person service (only the profile that describes her
-        // has one), so her row shows the id of the anchor, not a name. Pinned as it is; the cure is in the person service or `PersonNames`.
-        assert!(field(&rows[0], "person").is_some_and(|n| !n.is_empty()));
         let listed = groups
             .invoke("group.member.list", "", &[("group", &gid)])
             .await;
@@ -108,4 +185,19 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         drop((people, groups));
         services.stop().await;
     });
+}
+
+/// A person with an account the owner did not make over the socket: the command `person.profile.create` takes only `describes=me`,
+/// so a profile that describes another account is put into the store of the person service before it starts (as an account
+/// directory will do later). The profile carries no mark.
+async fn seed_ana(data: &std::path::Path) -> String {
+    std::fs::create_dir_all(data).unwrap();
+    std::fs::set_permissions(data, std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+    let repo = PersonStore(TursoStore::open(data.join("objects.db")).await.unwrap());
+    let me = repo.me().await.unwrap().expect("the first start made me");
+    let by = By::new(me.urn(), me.person_ref());
+    let mut ana = NewProfile::named("Ana Real");
+    ana.describes = Some(ANA.to_owned());
+    let made = repo.create_profile(&by, ana).await.unwrap();
+    format!("urn:uuid:{}", made.id)
 }
