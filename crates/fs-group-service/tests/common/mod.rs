@@ -100,9 +100,7 @@ pub async fn page<G>(
     scope: &str,
 ) -> Result<Page, Refusal>
 where
-    G: fs_group_directory::groups::GroupRecords
-        + fs_group_directory::groups::GroupMemberships
-        + 'static,
+    G: fs_group_service::GroupContract,
 {
     let mut q = PageQuery::default();
     q.form = form.into();
@@ -118,9 +116,7 @@ pub async fn invoke<G>(
     args: &[(&str, &str)],
 ) -> Result<Applied, Refusal>
 where
-    G: fs_group_directory::groups::GroupRecords
-        + fs_group_directory::groups::GroupMemberships
-        + 'static,
+    G: fs_group_service::GroupContract,
 {
     // What the wrapper would hand the core; the kind and activity play no part below the door.
     let mut sent = Command::new("Group", "Update", command);
@@ -130,9 +126,74 @@ where
         .await
 }
 
+/// `invoke` with the `expect` of the call: the revision the caller saw (`None` = none sent).
+pub async fn invoke_expect<G>(
+    core: &GroupCore<G>,
+    who: &PersonRef,
+    command: &str,
+    args: &[(&str, &str)],
+    expect: Option<&str>,
+) -> Result<Applied, Refusal>
+where
+    G: fs_group_service::GroupContract,
+{
+    let mut sent = Command::new("Group", "Update", command);
+    sent.what.args = args.iter().map(|(k, v)| Value::new(k, v)).collect();
+    sent.what.expect = expect.map(str::to_owned);
+    core.apply(&sent.stamped_by_connection(ctx(who), Utc::from_millis(0)))
+        .await
+}
+
+/// The rows of `scope` of the form `rows@1.0.0`, asked as `who`.
+pub async fn rows_of<G>(
+    core: &GroupCore<G>,
+    who: &PersonRef,
+    scope: &str,
+) -> Result<Vec<fs_interfaces::module::RecordView>, Refusal>
+where
+    G: fs_group_service::GroupContract,
+{
+    page(core, who, "rows@1.0.0", scope)
+        .await
+        .map(|p| p.records)
+}
+
+/// A group of `owner`'s own making (she becomes its owner), visible to everyone.
+pub async fn made_by(fx: &Fx, owner: &PersonRef, name: &str) -> fs_group_directory::groups::Group {
+    let draft = GroupDraft {
+        name: name.to_owned(),
+        kind: Some("Team".to_owned()),
+        description: None,
+        default_mode: NestingMode::BottomUp,
+        visibility: Visibility::Everyone,
+        sensitive: false,
+        mirror: false,
+    };
+    fx.groups
+        .as_actor(owner.clone())
+        .create(draft)
+        .await
+        .unwrap()
+}
+
 pub fn text<'a>(r: &'a fs_interfaces::module::RecordView, path: &str) -> Option<&'a str> {
     r.values
         .iter()
         .find(|v| v.path == path)
         .map(|v| v.text.as_str())
+}
+
+/// The reference of a person as the text a command takes.
+pub fn who(p: &PersonRef) -> String {
+    use fs_group_directory::groups::shared::BasicValue as _;
+    p.id.canonical()
+}
+
+/// The address `FakePeople::human` gives a person: an invitation names her by it, so the directory answers with her own reference
+/// (the reference of a bare profile is a `Profile`, which the invited account cannot answer as).
+pub fn mail(name: &str) -> String {
+    format!(
+        "mailto:{}@example.org",
+        name.to_lowercase().replace(' ', ".")
+    )
 }

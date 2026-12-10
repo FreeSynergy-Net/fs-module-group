@@ -19,12 +19,17 @@ const DE: &str = include_str!("../../../texts/de.mf2");
 fn the_kinds_keep_the_kit_rows() {
     let kinds = read_kinds(COMMANDS).unwrap();
     let commands = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
-    assert_eq!(kinds.len(), 2);
+    assert_eq!(kinds.len(), 5);
     let group = &kinds[0];
     assert_eq!(group.object.as_deref(), Some("Group"));
     assert_eq!(group.names.as_deref(), Some("name"));
     let membership = &kinds[1];
     assert_eq!(membership.object.as_deref(), Some("Membership"));
+    let objects: Vec<_> = kinds[2..].iter().map(|k| k.object.as_deref()).collect();
+    assert_eq!(
+        objects,
+        [Some("Nesting"), Some("NestingRequest"), Some("Invitation")]
+    );
     assert_eq!(
         membership.names, None,
         "a membership has no name of its own"
@@ -94,6 +99,9 @@ fn the_role_choices_of_the_commands_use_the_words_of_the_describe_side() {
             }
         }
     }
-    assert_eq!(seen, 4, "two commands, two assignable roles each");
+    assert_eq!(
+        seen, 6,
+        "three commands (add, change, invite), two assignable roles each"
+    );
     assert!(!EN.contains("group.choice.role") && !DE.contains("group.choice.role"));
 }

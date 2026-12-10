@@ -49,5 +49,87 @@
       "created": "text",
       "members": "text"
     }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Nesting",
+    "map": {
+      "items": "Nesting",
+      "label": "mode",
+      "columns": ["child", "parent", "revision", "linked", "linkedBy", "approvedBy"]
+    },
+    "fields": {
+      "child": "reference",
+      "parent": "reference",
+      "mode": "text",
+      "revision": "number",
+      "linked": "date-time",
+      "linkedBy": "reference",
+      "approvedBy": "reference"
+    }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "NestingRequest",
+    "map": {
+      "items": "NestingRequest",
+      "label": "state",
+      "columns": ["child", "parent", "kind", "mode", "from", "asked", "revision", "requestedBy", "requested", "answeredBy", "answered"]
+    },
+    "fields": {
+      "child": "reference",
+      "parent": "reference",
+      "kind": "text",
+      "mode": "text",
+      "from": "text",
+      "asked": "text",
+      "state": "text",
+      "revision": "number",
+      "requestedBy": "reference",
+      "requested": "date-time",
+      "answeredBy": "reference",
+      "answered": "date-time"
+    }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Invitation",
+    "map": {
+      "items": "Invitation",
+      "label": "state",
+      "columns": ["group", "who", "role", "revision", "expires", "invitedBy", "sent", "answered"]
+    },
+    "fields": {
+      "group": "reference",
+      "who": "reference",
+      "role": "text",
+      "state": "text",
+      "revision": "number",
+      "expires": "date-time",
+      "invitedBy": "reference",
+      "sent": "date-time",
+      "answered": "date-time"
+    }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "EffectiveMember",
+    "map": {
+      "items": "EffectiveMember",
+      "label": "person",
+      "columns": ["who", "origin", "direct", "from", "inherited"]
+    },
+    "fields": {
+      "person": "text",
+      "who": "reference",
+      "origin": "text",
+      "direct": "reference",
+      "from": "reference",
+      "inherited": "number"
+    }
   }
 ]

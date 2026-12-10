@@ -9,11 +9,11 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::{GroupMemberships, GroupRecords};
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 
 use crate::args::{GET_ARGS, LIST_ARGS, SEARCH_ARGS, bad, collect, limit_of, record_id, target};
+use crate::contract::GroupContract;
 use crate::core::GroupCore;
 use crate::errors::{no_expect, refusal_of};
 use crate::forms::{COMMAND_GET, COMMAND_LIST, COMMAND_SEARCH, refuse};
@@ -30,7 +30,7 @@ impl Keyed for Get {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Get {
+impl<G: GroupContract> GroupCommand<G> for Get {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &GET_ARGS)?;
@@ -56,7 +56,7 @@ impl Keyed for List {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for List {
+impl<G: GroupContract> GroupCommand<G> for List {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &LIST_ARGS)?;
@@ -78,7 +78,7 @@ impl Keyed for Search {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Search {
+impl<G: GroupContract> GroupCommand<G> for Search {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &SEARCH_ARGS)?;
@@ -95,7 +95,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Search {
     }
 }
 
-async fn read_groups<G: GroupRecords + GroupMemberships + 'static>(
+async fn read_groups<G: GroupContract>(
     provider: &G,
     c: &Invocation,
     got: &BTreeMap<String, String>,

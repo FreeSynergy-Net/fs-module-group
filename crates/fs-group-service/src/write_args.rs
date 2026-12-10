@@ -20,6 +20,7 @@ use fs_interfaces::module::{Context, Refusal};
 use crate::args::{bad, id_of};
 use crate::errors::refusal_of;
 use crate::forms::{PAGE_MAX, refuse};
+use crate::nest_rows::mode_of;
 
 /// The arguments `group.create` takes.
 pub const CREATE_ARGS: [&str; 6] = [
@@ -84,12 +85,7 @@ fn visibility(text: &str) -> Result<Visibility, Refusal> {
 }
 
 fn mode(text: &str) -> Result<NestingMode, Refusal> {
-    match text.trim() {
-        "bottom_up" => Ok(NestingMode::BottomUp),
-        "top_down" => Ok(NestingMode::TopDown),
-        "single" => Ok(NestingMode::Single),
-        _ => Err(bad("mode", "is bottom_up, top_down or single")),
-    }
+    mode_of(text.trim()).ok_or_else(|| bad("mode", "is bottom_up, top_down or single"))
 }
 
 impl Fields {

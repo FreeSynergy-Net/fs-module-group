@@ -17,7 +17,7 @@ use fs_interfaces::module::{
 };
 use fs_interfaces::object::ProfileRef;
 
-const WRITES: [&str; 7] = [
+const WRITES: [&str; 15] = [
     "group.create",
     "group.update",
     "group.delete",
@@ -25,6 +25,14 @@ const WRITES: [&str; 7] = [
     "group.member.add",
     "group.member.role",
     "group.member.remove",
+    "nesting.request",
+    "nesting.answer",
+    "nesting.withdraw",
+    "nesting.mode",
+    "nesting.remove",
+    "invitation.send",
+    "invitation.answer",
+    "invitation.revoke",
 ];
 
 fn seat(actor: Actor, who: &PersonRef) -> (Context, Connection) {
@@ -139,4 +147,41 @@ async fn without_the_people_nobody_is_added() {
         (said.kind.as_str(), said.status),
         ("people-unavailable", 503)
     );
+}
+
+/// Every command of the catalog has a rule, and a command that is not in it has none: the rules are fail closed.
+#[tokio::test]
+async fn every_command_of_the_catalog_has_a_rule_and_an_unknown_one_is_denied() {
+    let fx = Fx::new().await;
+    let rules = GroupRules::new(fx.me.clone());
+    let (owner, _a) = seat(Actor::Person, &fx.me);
+    let (bot, _b) = seat(Actor::Bot, &fx.me);
+    let other = fx.people.human("Sam Stranger");
+    let (stranger, _c) = seat(Actor::Person, &other);
+    let declared = fx.core.declared();
+    let keys: Vec<&str> = declared.keys().collect();
+    assert!(
+        keys.len() >= 27,
+        "the declaration holds the nesting and invitation commands"
+    );
+    for command in keys {
+        assert_eq!(reason(&rules, &owner, command), None, "{command}");
+        assert_eq!(
+            reason(&rules, &bot, command).as_deref(),
+            Some(NOT_A_PERSON),
+            "{command}"
+        );
+        assert_eq!(
+            reason(&rules, &stranger, command).as_deref(),
+            Some(NOT_THE_OWNER),
+            "{command}"
+        );
+    }
+    for unknown in ["nesting.nothing", "invitation.", ""] {
+        assert_eq!(
+            reason(&rules, &owner, unknown).as_deref(),
+            Some(fs_group_service::NO_RULE),
+            "{unknown:?}"
+        );
+    }
 }

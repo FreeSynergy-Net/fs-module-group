@@ -7,24 +7,24 @@
 
 use std::rc::Rc;
 
-use fs_group_directory::groups::{GroupMemberships, GroupRecords};
 use fs_rpc::{
     ActorOfConnection, Caller, CallerError, FixedPerson, Guarded, OsUserIsPerson, PerConnection,
     Ports,
 };
 use fs_types::PersonRef;
 
+use crate::contract::GroupContract;
 use crate::core::GroupCore;
 
 /// The service: one provider behind one guarded core, one `FormSource` per connection.
-pub struct GroupService<A: GroupRecords + GroupMemberships + 'static> {
+pub struct GroupService<A: GroupContract> {
     guarded: Guarded<GroupCore<A>>,
     refused: Rc<dyn Fn(&CallerError)>,
     /// What lives as long as the service (the heartbeat); dropped with it.
     keep: Vec<Box<dyn std::any::Any>>,
 }
 
-impl<A: GroupRecords + GroupMemberships + 'static> GroupService<A> {
+impl<A: GroupContract> GroupService<A> {
     /// Serve `core`: every admitted connection is a person (the OS user of the service) acting for `owner`.
     ///
     /// # Panics
@@ -74,7 +74,7 @@ impl<A: GroupRecords + GroupMemberships + 'static> GroupService<A> {
     }
 }
 
-impl<A: GroupRecords + GroupMemberships + 'static> PerConnection for GroupService<A> {
+impl<A: GroupContract> PerConnection for GroupService<A> {
     fn bootstrap(&mut self, caller: &Caller) -> capnp::capability::Client {
         self.guarded.connect(caller).client
     }

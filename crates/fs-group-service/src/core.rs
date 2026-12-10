@@ -13,11 +13,12 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 #![allow(clippy::unused_async_trait_impl)] // the trait is async, some methods have nothing to await
 
+use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_group::LocalGroups;
+use fs_group_directory::groups::PersonDirectory;
 use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, PersonDirectory};
 use fs_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
     ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
@@ -26,8 +27,11 @@ use fs_interfaces::object::Stamped;
 use fs_module::{CommandKind, declaration, read_commands};
 use fs_types::Utc;
 
+use crate::contract::GroupContract;
 use crate::forms::{LEVEL, PROVIDER, Served, refuse, served};
 use crate::handler::{Handlers, Unit, handlers};
+use crate::scope::{Readings, head_of, readings};
+use crate::shower::Shower;
 
 /// How the provider is asked for one request: a handle of the person who asks (never shared with another request).
 type Asking<G> = Box<dyn Fn(&PersonRef) -> Arc<G> + Send + Sync>;
@@ -42,6 +46,7 @@ pub struct GroupCore<G> {
     people: bool,
     declared: Declaration,
     commands: Handlers<G>,
+    readings: Rc<Readings<G>>,
 }
 
 /// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
@@ -69,12 +74,13 @@ impl GroupCore<LocalGroups> {
             sample: false,
             people: true,
             commands: handlers(),
+            readings: Rc::new(readings()),
             declared: declared(),
         }
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
+impl<G: GroupContract> GroupCore<G> {
     /// The module over a provider that has one fixed asker of its own (the sample data of `FakeGroups`): every request is
     /// served by the same provider. The sample is read only, `hello` says `fake`.
     #[must_use]
@@ -90,6 +96,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
             sample: true,
             people: true,
             commands: handlers(),
+            readings: Rc::new(readings()),
             declared: declared(),
         }
     }
@@ -101,6 +108,11 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
     pub(crate) fn without_people(mut self) -> Self {
         self.people = false;
         self
+    }
+
+    /// Who says the names of people for the rows of a request.
+    pub(crate) fn shower(&self) -> Shower {
+        Shower::new(Arc::clone(&self.names), self.people)
     }
 
     pub(crate) fn has_people(&self) -> bool {
@@ -117,7 +129,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> ModuleRead for GroupCore<G> {
+impl<G: GroupContract> ModuleRead for GroupCore<G> {
     fn level(&self) -> u32 {
         LEVEL
     }
@@ -151,6 +163,9 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleRead for GroupCore<G> {
             return Ok(Page::default());
         }
         let provider = self.asked(cx);
+        if let (Served::Rows, Some(reading)) = (form, self.readings.get(head_of(&q.scope))) {
+            return self.reading_page(reading, &provider, &q).await;
+        }
         match form {
             Served::Rows if q.scope.starts_with(crate::forms::SCOPE_MEMBERS) => {
                 self.members_page(&provider, &q).await
@@ -177,12 +192,15 @@ impl<G: GroupRecords + GroupMemberships + 'static> ModuleRead for GroupCore<G> {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> ModuleCore for GroupCore<G> {
+impl<G: GroupContract> ModuleCore for GroupCore<G> {
     async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
         let (cx, c) = (sent.who(), &sent.command().what);
         let unit = Unit {
             provider: self.asked(cx),
             sample: self.sample,
+            shower: self.shower(),
+            names: Arc::clone(&self.names),
+            readings: Rc::clone(&self.readings),
         };
         let Some(handler) = self.commands.get(&c.command) else {
             return Err(refuse(

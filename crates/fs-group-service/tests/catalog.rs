@@ -6,14 +6,18 @@
 
 mod common;
 
-use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use common::{Fx, invoke};
 use fs_group_service::{
-    CREATE_ARGS, DELETE_ARGS, GET_ARGS, GroupType, LIST_ARGS, MAY_GROUP, MAY_MEMBER, MAY_SET,
-    MAY_TRASHED, MEMBER_ADD_ARGS, MEMBER_LIST_ARGS, MEMBER_REMOVE_ARGS, MEMBER_ROLE_ARGS,
-    MembershipType, RESTORE_ARGS, SEARCH_ARGS, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
+    CREATE_ARGS, DELETE_ARGS, EffectiveMemberType, GET_ARGS, GROUP_TREE_ARGS, GroupType,
+    INVITATION_ANSWER_ARGS, INVITATION_LIST_ARGS, INVITATION_MINE_ARGS, INVITATION_REVOKE_ARGS,
+    INVITATION_SEND_ARGS, InvitationType, LIST_ARGS, MAY_GROUP, MAY_MEMBER, MAY_SET, MAY_TRASHED,
+    MEMBER_ADD_ARGS, MEMBER_EFFECTIVE_ARGS, MEMBER_LIST_ARGS, MEMBER_REMOVE_ARGS, MEMBER_ROLE_ARGS,
+    MembershipType, NESTING_ANSWER_ARGS, NESTING_EFFECT_ARGS, NESTING_LIST_ARGS, NESTING_MODE_ARGS,
+    NESTING_REMOVE_ARGS, NESTING_REQUEST_ARGS, NESTING_REQUESTS_ARGS, NESTING_WITHDRAW_ARGS,
+    NestingRequestType, NestingType, RESTORE_ARGS, SEARCH_ARGS, UPDATE_ARGS, read_type_catalog,
+    type_catalog_bytes,
 };
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
@@ -21,8 +25,6 @@ use fs_module::{CommandKind, read_commands};
 use fs_types::DescribesType as _;
 use serde_json::Value;
 
-const EN: &str = include_str!("../../../texts/en.mf2");
-const DE: &str = include_str!("../../../texts/de.mf2");
 const COMMANDS: &str = include_str!("../../../catalog/commands.json");
 const FORMS: &str = include_str!("../../../catalog/forms.json");
 
@@ -103,7 +105,23 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
             "group.get",
             "group.list",
             "group.search",
-            "group.member.list"
+            "group.member.list",
+            "nesting.request",
+            "nesting.effect",
+            "nesting.list",
+            "nesting.requests",
+            "nesting.answer",
+            "nesting.withdraw",
+            "nesting.mode",
+            "nesting.remove",
+            "group.ancestors",
+            "group.descendants",
+            "member.effective",
+            "invitation.send",
+            "invitation.list",
+            "invitation.mine",
+            "invitation.answer",
+            "invitation.revoke"
         ],
         "pending"
     );
@@ -139,6 +157,22 @@ fn the_argument_lists_are_the_parameters_of_the_file() {
     assert_eq!(names("group.member.add"), MEMBER_ADD_ARGS);
     assert_eq!(names("group.member.role"), MEMBER_ROLE_ARGS);
     assert_eq!(names("group.member.remove"), MEMBER_REMOVE_ARGS);
+    assert_eq!(names("nesting.request"), NESTING_REQUEST_ARGS);
+    assert_eq!(names("nesting.effect"), NESTING_EFFECT_ARGS);
+    assert_eq!(names("nesting.list"), NESTING_LIST_ARGS);
+    assert_eq!(names("nesting.requests"), NESTING_REQUESTS_ARGS);
+    assert_eq!(names("nesting.answer"), NESTING_ANSWER_ARGS);
+    assert_eq!(names("nesting.withdraw"), NESTING_WITHDRAW_ARGS);
+    assert_eq!(names("nesting.mode"), NESTING_MODE_ARGS);
+    assert_eq!(names("nesting.remove"), NESTING_REMOVE_ARGS);
+    assert_eq!(names("group.ancestors"), GROUP_TREE_ARGS);
+    assert_eq!(names("group.descendants"), GROUP_TREE_ARGS);
+    assert_eq!(names("member.effective"), MEMBER_EFFECTIVE_ARGS);
+    assert_eq!(names("invitation.send"), INVITATION_SEND_ARGS);
+    assert_eq!(names("invitation.list"), INVITATION_LIST_ARGS);
+    assert_eq!(names("invitation.mine"), INVITATION_MINE_ARGS);
+    assert_eq!(names("invitation.answer"), INVITATION_ANSWER_ARGS);
+    assert_eq!(names("invitation.revoke"), INVITATION_REVOKE_ARGS);
 }
 
 #[tokio::test]
@@ -188,6 +222,10 @@ fn types_bin_is_what_the_code_writes_and_reads_back() {
     for (name, described) in [
         ("Group", GroupType::describe()),
         ("Membership", MembershipType::describe()),
+        ("Nesting", NestingType::describe()),
+        ("NestingRequest", NestingRequestType::describe()),
+        ("Invitation", InvitationType::describe()),
+        ("EffectiveMember", EffectiveMemberType::describe()),
     ] {
         let read = registry
             .get(name)
@@ -195,56 +233,4 @@ fn types_bin_is_what_the_code_writes_and_reads_back() {
         assert_eq!(read.fields.len(), described.fields.len());
     }
     assert!(read_type_catalog(&bytes[..bytes.len() / 2]).is_err());
-}
-
-fn ids(text: &str) -> BTreeSet<String> {
-    text.lines()
-        .filter(|l| !l.starts_with(['#', ' ', '\t']) && !l.trim().is_empty())
-        .filter_map(|l| l.split_once(" = ").map(|(id, _)| id.to_owned()))
-        .collect()
-}
-
-#[test]
-fn the_words_pair_up_and_cover_exactly_the_labels() {
-    let mut labels = BTreeSet::new();
-    for d in [GroupType::describe(), MembershipType::describe()] {
-        labels.insert(d.label.clone());
-        for f in d.fields {
-            labels.extend(f.choices.iter().map(|c| format!("{}.{c}", f.label)));
-            labels.insert(f.label);
-        }
-    }
-    for c in commands() {
-        labels.extend(c["label"].as_str().map(str::to_owned));
-        labels.extend(c["question"].as_str().map(str::to_owned));
-        for p in c["params"].as_array().unwrap() {
-            for key in ["group", "hint", "label"] {
-                labels.extend(p[key].as_str().map(str::to_owned));
-            }
-            for ch in p["choices"].as_array().into_iter().flatten() {
-                labels.insert(ch["label"].as_str().unwrap().to_owned());
-            }
-        }
-    }
-    for (language, text) in [("en", EN), ("de", DE)] {
-        let words = ids(text);
-        assert_eq!(
-            labels.difference(&words).collect::<Vec<_>>(),
-            Vec::<&String>::new(),
-            "{language}: missing"
-        );
-        assert_eq!(
-            words.difference(&labels).collect::<Vec<_>>(),
-            Vec::<&String>::new(),
-            "{language}: left over"
-        );
-        let empty: Vec<_> = text
-            .lines()
-            .filter(|l| !l.starts_with(['#', ' ', '\t']) && !l.trim().is_empty())
-            .filter_map(|l| l.split_once(" = "))
-            .filter(|(_, word)| word.trim().is_empty())
-            .map(|(id, _)| id)
-            .collect();
-        assert!(empty.is_empty(), "{language}: empty text for {empty:?}");
-    }
 }

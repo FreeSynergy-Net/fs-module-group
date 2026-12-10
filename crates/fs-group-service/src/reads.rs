@@ -12,12 +12,12 @@
 
 use fs_group_directory::groups::shared::{ObjectId, Place};
 use fs_group_directory::groups::{
-    GroupMemberships, GroupQuery, GroupRecords, GroupSummary, MemberFilter, Membership,
-    ParentFilter,
+    GroupQuery, GroupSummary, MemberFilter, Membership, ParentFilter,
 };
 use fs_interfaces::module::Refusal;
 
 use crate::args::{bad, filter_of, id_of, record_id, trash_of};
+use crate::contract::GroupContract;
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
 use crate::forms::{SCOPE_GROUPS, SCOPE_MEMBERS, refuse};
@@ -141,7 +141,7 @@ pub(crate) fn counted(word: &str, n: usize, more: bool) -> String {
     format!("{word}:{n}{}", if more { ":more" } else { "" })
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
+impl<G: GroupContract> GroupCore<G> {
     /// One page of groups for `reading`, asked as `provider` (the trash-only filter cuts the page after the read).
     pub(crate) async fn group_rows(
         provider: &G,

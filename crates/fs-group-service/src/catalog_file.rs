@@ -11,11 +11,15 @@ use fs_types::TypeRegistry;
 use fs_types::types_capnp::type_catalog::describe_results;
 
 use crate::describe::{GroupType, MembershipType};
+use crate::describe_effective::EffectiveMemberType;
+use crate::describe_invitation::InvitationType;
+use crate::describe_nesting::NestingType;
+use crate::describe_request::NestingRequestType;
 
 /// The most words a catalog file may traverse when it is read (a file of the module is small; this bounds a damaged one).
 const TRAVERSAL_LIMIT_WORDS: usize = 1 << 20;
 
-/// The catalog this module describes: the group and the membership.
+/// The catalog this module describes: the group, the membership, the nesting, its request, the invitation, the effective member.
 ///
 /// # Panics
 /// Never in practice: the one description of the module validates (a test holds it).
@@ -28,6 +32,18 @@ pub fn type_registry() -> TypeRegistry {
     registry
         .register::<MembershipType>()
         .expect("the description of the membership validates");
+    registry
+        .register::<NestingType>()
+        .expect("the description of the nesting validates");
+    registry
+        .register::<NestingRequestType>()
+        .expect("the description of the nesting request validates");
+    registry
+        .register::<InvitationType>()
+        .expect("the description of the invitation validates");
+    registry
+        .register::<EffectiveMemberType>()
+        .expect("the description of the effective member validates");
     registry
 }
 

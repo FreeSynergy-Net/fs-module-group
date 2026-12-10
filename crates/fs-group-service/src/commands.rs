@@ -8,11 +8,12 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{GroupMemberships, GroupRecords};
+
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 
 use crate::args::{collect, record_id};
+use crate::contract::GroupContract;
 use crate::errors::{no_expect, refusal_of};
 use crate::forms::{COMMAND_CREATE, COMMAND_DELETE, COMMAND_RESTORE, COMMAND_UPDATE, refuse};
 use crate::handler::{GroupCommand, Reply, Unit};
@@ -37,7 +38,7 @@ impl Keyed for Create {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Create {
+impl<G: GroupContract> GroupCommand<G> for Create {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &CREATE_ARGS)?;
@@ -70,7 +71,7 @@ impl Keyed for Update {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Update {
+impl<G: GroupContract> GroupCommand<G> for Update {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &UPDATE_ARGS)?;
@@ -99,7 +100,7 @@ impl Keyed for Delete {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Delete {
+impl<G: GroupContract> GroupCommand<G> for Delete {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &DELETE_ARGS)?;
@@ -124,7 +125,7 @@ impl Keyed for Restore {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Restore {
+impl<G: GroupContract> GroupCommand<G> for Restore {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &RESTORE_ARGS)?;
@@ -139,7 +140,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for Restore {
 }
 
 /// The revision of the living group `id`; none (or one in the trash) is `unknown-record`.
-async fn living<G: GroupRecords>(provider: &G, id: ObjectId) -> Result<Revision, Refusal> {
+async fn living<G: GroupContract>(provider: &G, id: ObjectId) -> Result<Revision, Refusal> {
     provider
         .get(id)
         .await

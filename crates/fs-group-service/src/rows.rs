@@ -16,11 +16,11 @@ use crate::args::record_id;
 pub const STATE_TRASH: &str = "trash";
 
 /// A time as RFC 3339 (UTC); the milliseconds as a number where it has no calendar form.
-fn rfc(t: Utc) -> String {
+pub(crate) fn rfc(t: Utc) -> String {
     t.to_rfc3339().unwrap_or_else(|| t.millis().to_string())
 }
 
-fn value(path: &str, text: impl AsRef<str>) -> Value {
+pub(crate) fn value(path: &str, text: impl AsRef<str>) -> Value {
     Value::new(path, text.as_ref())
 }
 

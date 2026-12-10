@@ -9,7 +9,10 @@
   "requires": [ { "module": "person", "required": true, "at_least": "0.5.0" } ],
   "kinds": [
     { "kind": "group", "object": "Group", "names": "name", "sets": [ { "set": "records.read", "version": 1 } ] },
-    { "kind": "membership", "object": "Membership", "sets": [] }
+    { "kind": "membership", "object": "Membership", "sets": [] },
+    { "kind": "nesting", "object": "Nesting", "sets": [] },
+    { "kind": "nesting-request", "object": "NestingRequest", "sets": [] },
+    { "kind": "invitation", "object": "Invitation", "sets": [] }
   ],
   "commands": [
     {
@@ -140,6 +143,144 @@
         { "path": "limit", "type": "number", "label": "group.param.limit", "min": 1, "max": 500, "hint": "group.hint.limit", "order": 4 }
       ],
       "help": { "topic": "group-member-list", "text": { "en": "List the members of a group, one page at a time. Optional: filter = current (the default), former (left) or all, cursor and limit (1 to 500). The answer is the scope to open in the form rows (members?group=...) and member-list:<n> for the members on the page, with :more when another page follows. Who may see the members is the setting of the group; otherwise the call is refused with forbidden.", "de": "Listet die Mitglieder einer Gruppe seitenweise auf. Wahlweise: filter = current (Standard), former (ausgetreten) oder all, cursor und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form rows öffnet (members?group=...), und member-list:<n> für die Mitglieder der Seite, mit :more, wenn eine weitere Seite folgt. Wer die Mitglieder sehen darf, bestimmt die Gruppe; sonst wird der Aufruf mit forbidden abgelehnt." } }
+    },
+    {
+      "capability": "nesting.request", "object": "Nesting", "activity": "Add", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.nesting-request", "access": "write",
+      "params": [
+        {"path": "child", "type": "text", "label": "group.param.child", "hint": "group.hint.named", "required": true, "order": 1},
+        {"path": "parent", "type": "text", "label": "group.param.parent", "hint": "group.hint.named", "required": true, "order": 2},
+        {"path": "mode", "type": "text", "label": "group.param.mode", "hint": "group.hint.mode", "default": "bottom_up", "choices": [{"value": "bottom_up", "label": "group.choice.mode.bottom_up"}, {"value": "top_down", "label": "group.choice.mode.top_down"}, {"value": "single", "label": "group.choice.mode.single"}], "order": 3}
+      ],
+      "help": { "topic": "nesting-request", "text": { "en": "Nest the group child under the group parent in a mode (bottom_up, top_down, single); both are named by id or exact name. With the right to manage both groups the edge is made at once (answer nesting-linked), with one side only a request waits for the other side (nesting-requested). A cycle, a chain that is too deep or an edge between a sensitive and a non-sensitive group is refused. The answer is the id of the edge or of the request." } }
+    },
+    {
+      "capability": "nesting.effect", "object": "Nesting", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.nesting-effect", "access": "read",
+      "params": [
+        {"path": "child", "type": "text", "label": "group.param.child", "hint": "group.hint.named", "required": true, "order": 1},
+        {"path": "parent", "type": "text", "label": "group.param.parent", "hint": "group.hint.named", "required": true, "order": 2},
+        {"path": "mode", "type": "text", "label": "group.param.mode", "hint": "group.hint.mode", "default": "bottom_up", "choices": [{"value": "bottom_up", "label": "group.choice.mode.bottom_up"}, {"value": "top_down", "label": "group.choice.mode.top_down"}, {"value": "single", "label": "group.choice.mode.single"}], "order": 3}
+      ],
+      "help": { "topic": "nesting-effect", "text": { "en": "What an edge would change, without writing anything: nesting-effect:<groups>:<gained>:<lost> are the numbers of groups affected, of persons who would become effective members and of persons who would lose it. It needs the right to manage one side." } }
+    },
+    {
+      "capability": "nesting.list", "object": "Nesting", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.nesting-list", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1},
+        {"path": "side", "type": "text", "label": "group.param.side", "hint": "group.hint.side", "required": true, "choices": [{"value": "child", "label": "group.choice.side.child"}, {"value": "parent", "label": "group.choice.side.parent"}], "order": 2},
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 3},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 4}
+      ],
+      "help": { "topic": "nesting-list", "text": { "en": "List the confirmed edges of a group: side child gives the edges to its parents, side parent the edges to its children, each with its mode. The answer is the scope to open in the form rows (nestings?group=...&side=...) and nesting-list:<n>." } }
+    },
+    {
+      "capability": "nesting.requests", "object": "NestingRequest", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.nesting-requests", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1},
+        {"path": "direction", "type": "text", "label": "group.param.direction", "hint": "group.hint.direction", "required": true, "choices": [{"value": "incoming", "label": "group.choice.direction.incoming"}, {"value": "outgoing", "label": "group.choice.direction.outgoing"}], "order": 2},
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 3},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 4}
+      ],
+      "help": { "topic": "nesting-requests", "text": { "en": "List the requests a group is part of, the oldest first: incoming are those this group has to answer, outgoing those it made. It needs the right to manage the group. The answer is the scope to open in the form rows (nesting-requests?group=...&direction=...) and nesting-requests:<n>." } }
+    },
+    {
+      "capability": "nesting.answer", "object": "NestingRequest", "activity": "Update", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.nesting-answer", "access": "write", "one_of": [["request", "record"]],
+      "params": [
+        {"path": "request", "type": "text", "label": "group.param.request", "hint": "group.hint.request", "order": 1},
+        {"path": "answer", "type": "text", "label": "group.param.answer", "hint": "group.hint.answer", "required": true, "choices": [{"value": "approve", "label": "group.choice.answer.approve"}, {"value": "decline", "label": "group.choice.answer.decline"}], "order": 2}
+      ],
+      "help": { "topic": "nesting-answer", "text": { "en": "Approve or decline a request; only the side that is asked and may manage its group, and never an AI. Approving makes the edge (or the new mode) and checks everything again. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict." } }
+    },
+    {
+      "capability": "nesting.withdraw", "object": "NestingRequest", "activity": "Undo", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.nesting-withdraw", "access": "write", "one_of": [["request", "record"]],
+      "params": [
+        {"path": "request", "type": "text", "label": "group.param.request", "hint": "group.hint.request", "order": 1}
+      ],
+      "help": { "topic": "nesting-withdraw", "text": { "en": "Take a request back: who made it, or who manages the asking side. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict." } }
+    },
+    {
+      "capability": "nesting.mode", "object": "Nesting", "activity": "Update", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.nesting-mode", "access": "write", "one_of": [["nesting", "record"]],
+      "params": [
+        {"path": "nesting", "type": "text", "label": "group.param.nesting", "hint": "group.hint.nesting", "order": 1},
+        {"path": "mode", "type": "text", "label": "group.param.mode", "hint": "group.hint.mode", "required": true, "choices": [{"value": "bottom_up", "label": "group.choice.mode.bottom_up"}, {"value": "top_down", "label": "group.choice.mode.top_down"}, {"value": "single", "label": "group.choice.mode.single"}], "order": 2}
+      ],
+      "help": { "topic": "nesting-mode", "text": { "en": "Change the mode of an edge. Weakening to single needs the right on one side and is at once; strengthening or turning the direction needs both sides like nesting.request (answer nesting-linked or nesting-requested). The same mode is refused as already there. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict." } }
+    },
+    {
+      "capability": "nesting.remove", "object": "Nesting", "activity": "Remove", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.nesting-remove", "access": "delete", "question": "group.ask.nesting.remove", "one_of": [["nesting", "record"]],
+      "params": [
+        {"path": "nesting", "type": "text", "label": "group.param.nesting", "hint": "group.hint.nesting", "order": 1}
+      ],
+      "help": { "topic": "nesting-remove", "text": { "en": "Dissolve an edge: the right to manage one side is enough (leaving always works). Open requests of this edge are withdrawn. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict." } }
+    },
+    {
+      "capability": "group.ancestors", "object": "Group", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.ancestors", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1},
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 2},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 3}
+      ],
+      "help": { "topic": "group-ancestors", "text": { "en": "Every group above a group, all modes, each once, never the group itself; only groups the asker may read. The answer is the scope to open in the form rows (ancestors?group=...) and group-ancestors:<n>." } }
+    },
+    {
+      "capability": "group.descendants", "object": "Group", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.descendants", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1},
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 2},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 3}
+      ],
+      "help": { "topic": "group-descendants", "text": { "en": "Every group below a group, all modes, each once, never the group itself; only groups the asker may read. The answer is the scope to open in the form rows (descendants?group=...) and group-descendants:<n>." } }
+    },
+    {
+      "capability": "member.effective", "object": "Membership", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.member-effective", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1},
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 2},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 3}
+      ],
+      "help": { "topic": "member-effective", "text": { "en": "List the effective members of a group, each person once: the direct members and those of the groups nested in it, with where they come from. It is separate from group.member.list, which lists only the direct members. The answer is the scope to open in the form rows (effective?group=...) and member-effective:<n>." } }
+    },
+    {
+      "capability": "invitation.send", "object": "Invitation", "activity": "Invite", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.invitation-send", "access": "write", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.named", "order": 1},
+        {"path": "person", "type": "reference", "label": "group.param.person", "hint": "group.hint.person", "field": "who", "order": 2},
+        {"path": "address", "type": "text", "label": "group.param.address", "hint": "group.hint.address", "order": 3},
+        {"path": "role", "type": "text", "label": "group.param.role", "hint": "group.hint.role", "default": "member", "choices": [{"value": "member", "label": "membership.role.member"}, {"value": "manager", "label": "membership.role.manager"}], "order": 4},
+        {"path": "expires", "type": "text", "label": "group.param.expires", "hint": "group.hint.expires", "order": 5}
+      ],
+      "help": { "topic": "invitation-send", "text": { "en": "Invite a person to a group (named by id or exact name). Name the person (me or the reference of her profile) or an address (mailto:...): an address that nobody has yet becomes a proposed entry of the person module first, so an invitation is always for a person and never for a free address. The answer is the id of the invitation (urn:uuid:...), which she sees with invitation.mine." } }
+    },
+    {
+      "capability": "invitation.list", "object": "Invitation", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.invitation-list", "access": "read", "one_of": [["group", "record"]],
+      "params": [
+        {"path": "group", "type": "text", "label": "group.param.group", "hint": "group.hint.group", "order": 1},
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 2},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 3}
+      ],
+      "help": { "topic": "invitation-list", "text": { "en": "List the invitations of a group, the newest first, with the states Pending, Accepted, Declined, Revoked and Expired. It needs the right to read the group. The answer is the scope to open in the form rows (invitations?group=...) and invitation-list:<n>." } }
+    },
+    {
+      "capability": "invitation.mine", "object": "Invitation", "activity": "Read", "call": "FormSource.invoke", "label": "group.cmd.invitation-mine", "access": "read",
+      "params": [
+        {"path": "cursor", "type": "text", "label": "group.param.cursor", "hint": "group.hint.cursor", "order": 1},
+        {"path": "limit", "type": "number", "label": "group.param.limit", "hint": "group.hint.limit", "min": 1, "max": 500, "order": 2}
+      ],
+      "help": { "topic": "invitation-mine", "text": { "en": "List the open invitations for you, the newest first; you never see the invitations of another person. The answer is the scope to open in the form rows (invitations-mine) and invitation-mine:<n>." } }
+    },
+    {
+      "capability": "invitation.answer", "object": "Invitation", "activity": "Accept", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.invitation-answer", "access": "write", "one_of": [["invitation", "record"]],
+      "params": [
+        {"path": "invitation", "type": "text", "label": "group.param.invitation", "hint": "group.hint.invitation", "order": 1},
+        {"path": "answer", "type": "text", "label": "group.param.answer", "hint": "group.hint.answer", "required": true, "choices": [{"value": "accept", "label": "group.choice.invite-answer.accept"}, {"value": "decline", "label": "group.choice.invite-answer.decline"}], "order": 2}
+      ],
+      "help": { "topic": "invitation-answer", "text": { "en": "Accept or decline an invitation; only the invited person, which is you. Accepting makes the membership in the same step (answer invitation-accepted and the id of the membership). An invitation that has run out is refused. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict." } }
+    },
+    {
+      "capability": "invitation.revoke", "object": "Invitation", "activity": "Undo", "human_only": true, "call": "FormSource.invoke", "label": "group.cmd.invitation-revoke", "access": "write", "one_of": [["invitation", "record"]],
+      "params": [
+        {"path": "invitation", "type": "text", "label": "group.param.invitation", "hint": "group.hint.invitation", "order": 1}
+      ],
+      "help": { "topic": "invitation-revoke", "text": { "en": "Take an invitation back: who sent it, or who may remove members. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict." } }
     }
   ]
 }

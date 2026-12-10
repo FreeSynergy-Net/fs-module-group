@@ -23,14 +23,26 @@ mod args;
 mod build;
 mod catalog_file;
 mod commands;
+mod contract;
 mod core;
 mod describe;
+mod describe_effective;
+mod describe_invitation;
+mod describe_nesting;
+mod describe_request;
 mod errors;
 mod forms;
 mod handler;
+mod invite_cmds;
+mod invite_reads;
+mod invitee;
 #[cfg(feature = "maker")]
 mod maker;
 mod member_cmds;
+mod nest_args;
+mod nest_cmds;
+mod nest_reads;
+mod nest_rows;
 mod no_people;
 mod no_roles;
 mod pages;
@@ -46,25 +58,50 @@ mod read_cmds;
 mod reads;
 mod rows;
 mod rules;
+mod scope;
 mod serve;
 mod service;
+mod shower;
 mod wait_me;
 mod write_args;
 
 pub use args::{GET_ARGS, LIST_ARGS, MEMBER_LIST_ARGS, SEARCH_ARGS, record_id};
 pub use build::{build, build_over};
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
+pub use contract::GroupContract;
 pub use core::GroupCore;
 pub use describe::{GROUP, GroupType, MEMBERSHIP, MembershipType, PROGRAM as TYPE_PROGRAM};
+pub use describe_effective::{EFFECTIVE_MEMBER, EffectiveMemberType};
+pub use describe_invitation::{INVITATION, InvitationType};
+pub use describe_nesting::{NESTING, NestingType};
+pub use describe_request::{NESTING_REQUEST, NestingRequestType};
 pub use errors::refusal_of;
 pub use forms::{
-    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_MEMBER_ADD,
-    COMMAND_MEMBER_LIST, COMMAND_MEMBER_REMOVE, COMMAND_MEMBER_ROLE, COMMAND_RESTORE,
-    COMMAND_SEARCH, COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, LEVEL, MAY_GROUP, MAY_MEMBER, MAY_SET,
-    MAY_TRASHED, PAGE_MAX, PROVIDER, SCOPE_GROUPS, SCOPE_MEMBERS,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_GROUP_ANCESTORS,
+    COMMAND_GROUP_DESCENDANTS, COMMAND_INVITATION_ANSWER, COMMAND_INVITATION_LIST,
+    COMMAND_INVITATION_MINE, COMMAND_INVITATION_REVOKE, COMMAND_INVITATION_SEND, COMMAND_LIST,
+    COMMAND_MEMBER_ADD, COMMAND_MEMBER_EFFECTIVE, COMMAND_MEMBER_LIST, COMMAND_MEMBER_REMOVE,
+    COMMAND_MEMBER_ROLE, COMMAND_NESTING_ANSWER, COMMAND_NESTING_EFFECT, COMMAND_NESTING_LIST,
+    COMMAND_NESTING_MODE, COMMAND_NESTING_REMOVE, COMMAND_NESTING_REQUEST,
+    COMMAND_NESTING_REQUESTS, COMMAND_NESTING_WITHDRAW, COMMAND_RESTORE, COMMAND_SEARCH,
+    COMMAND_UPDATE, FORM_RECORD, FORM_ROWS, LEVEL, MAY_GROUP, MAY_MEMBER, MAY_SET, MAY_TRASHED,
+    PAGE_MAX, PROVIDER, SCOPE_ANCESTORS, SCOPE_DESCENDANTS, SCOPE_EFFECTIVE, SCOPE_GROUPS,
+    SCOPE_INVITATIONS, SCOPE_INVITATIONS_MINE, SCOPE_MEMBERS, SCOPE_NESTING_REQUESTS,
+    SCOPE_NESTINGS,
 };
 #[cfg(feature = "maker")]
 pub use maker::{GroupMaker, maker};
+pub use nest_args::{
+    GROUP_TREE_ARGS, INVITATION_ANSWER_ARGS, INVITATION_ANSWERS, INVITATION_LIST_ARGS,
+    INVITATION_MINE_ARGS, INVITATION_REVOKE_ARGS, INVITATION_SEND_ARGS, MEMBER_EFFECTIVE_ARGS,
+    NESTING_ANSWER_ARGS, NESTING_EFFECT_ARGS, NESTING_LIST_ARGS, NESTING_MODE_ARGS,
+    NESTING_REMOVE_ARGS, NESTING_REQUEST_ARGS, NESTING_REQUESTS_ARGS, NESTING_WITHDRAW_ARGS,
+    REQUEST_ANSWERS,
+};
+pub use nest_rows::{
+    INVITATION_STATES, MODE_WORDS, ORIGIN_WORDS, REQUEST_STATES, effective_row, invitation_row,
+    mode_word, nesting_row, request_row,
+};
 #[cfg(feature = "service")]
 #[cfg(feature = "service")]
 pub use person_facts::{COMMAND_FACTS, Fact, Facts, PersonFactsClient};
@@ -75,7 +112,7 @@ pub use person_owner::person_owner;
 #[cfg(feature = "service")]
 pub use person_place::{PLACE_SETTING, PersonPlace};
 pub use rows::{STATE_TRASH, group_row, group_whole, member_row, role_word};
-pub use rules::{GroupRules, NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER};
+pub use rules::{GroupRules, NO_CONNECTION, NO_RULE, NOT_A_PERSON, NOT_THE_OWNER};
 pub use serve::{
     PROGRAM, SAMPLE_PROGRAM, serve_command, serve_waiting, serve_with, socket_program,
 };

@@ -83,3 +83,49 @@ pub const MAY_GROUP: [&str; 3] = [COMMAND_UPDATE, COMMAND_DELETE, COMMAND_MEMBER
 pub const MAY_TRASHED: [&str; 1] = [COMMAND_RESTORE];
 /// What the module offers on every current MEMBER row (role, leave); a former member offers nothing.
 pub const MAY_MEMBER: [&str; 2] = [COMMAND_MEMBER_ROLE, COMMAND_MEMBER_REMOVE];
+/// `nesting.request`: a group asks to be nested under another, in a mode (write).
+pub const COMMAND_NESTING_REQUEST: &str = "nesting.request";
+/// `nesting.effect`: what an edge would change, without writing (read).
+pub const COMMAND_NESTING_EFFECT: &str = "nesting.effect";
+/// `nesting.list`: the confirmed edges of a group on one side (read).
+pub const COMMAND_NESTING_LIST: &str = "nesting.list";
+/// `nesting.requests`: the open requests a group is part of (read).
+pub const COMMAND_NESTING_REQUESTS: &str = "nesting.requests";
+/// `nesting.answer`: the asked side approves or declines a request (write).
+pub const COMMAND_NESTING_ANSWER: &str = "nesting.answer";
+/// `nesting.withdraw`: take a request back (write).
+pub const COMMAND_NESTING_WITHDRAW: &str = "nesting.withdraw";
+/// `nesting.mode`: change the mode of an edge (write).
+pub const COMMAND_NESTING_MODE: &str = "nesting.mode";
+/// `nesting.remove`: dissolve an edge (delete).
+pub const COMMAND_NESTING_REMOVE: &str = "nesting.remove";
+/// `group.ancestors`: every group above a group, all modes (read).
+pub const COMMAND_GROUP_ANCESTORS: &str = "group.ancestors";
+/// `group.descendants`: every group below a group, all modes (read).
+pub const COMMAND_GROUP_DESCENDANTS: &str = "group.descendants";
+/// `member.effective`: the direct and the inherited members of a group (read).
+pub const COMMAND_MEMBER_EFFECTIVE: &str = "member.effective";
+/// `invitation.send`: invite a person (or a proposed address) to a group (write).
+pub const COMMAND_INVITATION_SEND: &str = "invitation.send";
+/// `invitation.list`: the invitations of a group (read).
+pub const COMMAND_INVITATION_LIST: &str = "invitation.list";
+/// `invitation.mine`: the open invitations for the asker (read).
+pub const COMMAND_INVITATION_MINE: &str = "invitation.mine";
+/// `invitation.answer`: the invited person accepts or declines (write).
+pub const COMMAND_INVITATION_ANSWER: &str = "invitation.answer";
+/// `invitation.revoke`: take an invitation back (write).
+pub const COMMAND_INVITATION_REVOKE: &str = "invitation.revoke";
+/// The scope of the confirmed edges of one group: `nestings?group=urn:uuid:..&side=child|parent`.
+pub const SCOPE_NESTINGS: &str = "nestings";
+/// The scope of the requests a group is part of: `nesting-requests?group=urn:uuid:..&direction=incoming|outgoing`.
+pub const SCOPE_NESTING_REQUESTS: &str = "nesting-requests";
+/// The scope of the groups above a group: `ancestors?group=urn:uuid:..`.
+pub const SCOPE_ANCESTORS: &str = "ancestors";
+/// The scope of the groups below a group: `descendants?group=urn:uuid:..`.
+pub const SCOPE_DESCENDANTS: &str = "descendants";
+/// The scope of the direct and inherited members of a group: `effective?group=urn:uuid:..`.
+pub const SCOPE_EFFECTIVE: &str = "effective";
+/// The scope of the invitations of a group: `invitations?group=urn:uuid:..`.
+pub const SCOPE_INVITATIONS: &str = "invitations";
+/// The scope of the open invitations for the asker: `invitations-mine`.
+pub const SCOPE_INVITATIONS_MINE: &str = "invitations-mine";

@@ -10,9 +10,10 @@ use std::io;
 use std::sync::Arc;
 
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, PersonDirectory, PersonFacts};
+use fs_group_directory::groups::{PersonDirectory, PersonFacts};
 use fs_rpc::{Ports, Start, prepare_data_dir};
 
+use crate::contract::GroupContract;
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
 #[cfg(feature = "maker")]
@@ -77,10 +78,7 @@ async fn parts(
 /// # Panics
 /// Outside a `LocalSet`.
 #[must_use]
-pub fn build_over<G: GroupRecords + GroupMemberships + 'static>(
-    core: GroupCore<G>,
-    ports: Ports,
-) -> GroupService<G> {
+pub fn build_over<G: GroupContract>(core: GroupCore<G>, ports: Ports) -> GroupService<G> {
     GroupService::guarding(core, ports, |why| {
         eprintln!("{NAME}: connection dropped, the system did not say who it is: {why:?}");
     })

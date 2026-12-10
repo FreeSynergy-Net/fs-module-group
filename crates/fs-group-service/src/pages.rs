@@ -7,11 +7,12 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, MemberFilter};
+use fs_group_directory::groups::MemberFilter;
+use fs_group_directory::groups::shared::ObjectId;
 use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal};
 
 use crate::args::{id_of, limit_of};
+use crate::contract::GroupContract;
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
 use crate::forms::{
@@ -38,7 +39,7 @@ fn member_may(row: &RecordView) -> &'static [&'static str] {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
+impl<G: GroupContract> GroupCore<G> {
     /// What the module offers: only what it serves, and nothing for the sample data (read only).
     fn offer(
         &self,
@@ -89,9 +90,10 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
         let reading = MemberReading::of_scope(&q.scope)?;
         let (items, next) =
             Self::member_rows(provider, &reading, &q.cursor, limit_of_page(q.limit)).await?;
+        let shower = self.shower();
         let mut page = Page::default();
         for m in &items {
-            let shown = self.shown(&m.person).await;
+            let shown = shower.shown(&m.person).await;
             page.records.push(member_row(m, shown.as_deref()));
         }
         page.next = next.map(|n| n.0).unwrap_or_default();
@@ -119,20 +121,6 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
         self.offer(&mut page, &[], group_may);
         Ok(page)
     }
-
-    /// The display name the person module says for `person`, or `None` (unknown, or the module does not answer: the row shows
-    /// the reference). With no way to the people the name is empty: not shown, never the reference as a name.
-    async fn shown(&self, person: &PersonRef) -> Option<String> {
-        if !self.has_people() {
-            return Some(String::new());
-        }
-        self.names
-            .display(person)
-            .await
-            .ok()
-            .flatten()
-            .map(|(name, _)| name)
-    }
 }
 
 fn limit_of_page(limit: u32) -> usize {
@@ -140,7 +128,7 @@ fn limit_of_page(limit: u32) -> usize {
     limit_of(text.as_ref()).unwrap_or(crate::forms::PAGE_MAX) as usize
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCore<G> {
+impl<G: GroupContract> GroupCore<G> {
     /// How many current members a group has: the pages of the contract added up (at most 100 pages of `PAGE_MAX`); `None` where the
     /// asker may not see the members or a page fails (the number is then left out, never guessed).
     async fn count_members(provider: &G, group: ObjectId) -> Option<u32> {

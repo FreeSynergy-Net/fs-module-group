@@ -15,6 +15,19 @@ pub const MEMBERSHIP: &str = "Membership";
 pub const PERSON: &str = "Person";
 /// The words of `role` in a row (`role_word` of `rows.rs`): the owner, a manager, a member.
 pub const ROLE_WORDS: [&str; 3] = ["owner", "manager", "member"];
+/// The label of the field `name` of the type labelled `label`: a translation key is lower case, so `linkedBy` is `<label>.linked-by`.
+#[must_use]
+pub fn field_label(label: &str, name: &str) -> String {
+    let mut key = format!("{label}.");
+    for c in name.chars() {
+        if c.is_ascii_uppercase() {
+            key.push('-');
+        }
+        key.push(c.to_ascii_lowercase());
+    }
+    key
+}
+
 /// The module that owns them (ADR 0050).
 pub const PROGRAM: &str = "fs-group";
 

@@ -11,14 +11,13 @@
 use std::collections::BTreeMap;
 
 use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{
-    GroupMemberships, GroupQuery, GroupRecords, MemberFilter, Membership, ParentFilter,
-};
+use fs_group_directory::groups::{GroupQuery, MemberFilter, Membership, ParentFilter};
 use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 
 use crate::args::{MEMBER_LIST_ARGS, bad, collect, filter_of, id_of, limit_of};
 use crate::commands::done;
+use crate::contract::GroupContract;
 use crate::core::GroupCore;
 use crate::errors::{no_expect, refusal_of};
 use crate::forms::{
@@ -41,7 +40,7 @@ impl Keyed for MemberList {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for MemberList {
+impl<G: GroupContract> GroupCommand<G> for MemberList {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &MEMBER_LIST_ARGS)?;
@@ -76,7 +75,7 @@ impl Keyed for MemberAdd {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for MemberAdd {
+impl<G: GroupContract> GroupCommand<G> for MemberAdd {
     fn run<'a>(&'a self, unit: &'a Unit<G>, cx: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &MEMBER_ADD_ARGS)?;
@@ -111,7 +110,7 @@ impl Keyed for MemberRole {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for MemberRole {
+impl<G: GroupContract> GroupCommand<G> for MemberRole {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &MEMBER_ROLE_ARGS)?;
@@ -138,7 +137,7 @@ impl Keyed for MemberRemove {
     }
 }
 
-impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for MemberRemove {
+impl<G: GroupContract> GroupCommand<G> for MemberRemove {
     fn run<'a>(&'a self, unit: &'a Unit<G>, _: &'a Context, c: &'a Invocation) -> Reply<'a> {
         Box::pin(async move {
             let got = collect(&c.args, &MEMBER_REMOVE_ARGS)?;
@@ -156,7 +155,7 @@ impl<G: GroupRecords + GroupMemberships + 'static> GroupCommand<G> for MemberRem
 }
 
 /// The current membership the record or the argument `membership` names.
-async fn membership<G: GroupRecords + GroupMemberships + 'static>(
+async fn membership<G: GroupContract>(
     provider: &G,
     c: &Invocation,
     got: &BTreeMap<String, String>,
@@ -179,7 +178,7 @@ async fn membership<G: GroupRecords + GroupMemberships + 'static>(
 }
 
 /// The current row `id`: in `group`, or else in every group the asker can see.
-async fn find<G: GroupRecords + GroupMemberships + 'static>(
+async fn find<G: GroupContract>(
     provider: &G,
     group: Option<ObjectId>,
     id: ObjectId,
@@ -211,7 +210,7 @@ async fn find<G: GroupRecords + GroupMemberships + 'static>(
     Ok(None)
 }
 
-async fn all_groups<G: GroupRecords>(provider: &G) -> Result<Vec<ObjectId>, Refusal> {
+async fn all_groups<G: GroupContract>(provider: &G) -> Result<Vec<ObjectId>, Refusal> {
     let query = GroupQuery {
         text: String::new(),
         parent: ParentFilter::Any,
