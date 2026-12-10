@@ -54,7 +54,9 @@ fn without_an_owner_nothing_is_made_or_written() {
     let data = dir.path().join("data");
     let people = Arc::new(FakePeople::new());
     LocalSet::new().block_on(&current_thread(), async {
-        let why = build(&Start::new(&data, AllBots), people).await.err();
+        let why = build(&Start::new(&data, AllBots), people.clone(), people)
+            .await
+            .err();
         assert_eq!(why.unwrap().kind(), std::io::ErrorKind::NotFound);
     });
     assert!(!data.exists());

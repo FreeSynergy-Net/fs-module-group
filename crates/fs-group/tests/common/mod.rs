@@ -25,12 +25,17 @@ pub struct Fx {
 impl Fx {
     pub async fn new() -> Self {
         let now = Arc::new(AtomicI64::new(START));
-        let me = fs_group_directory::person(1);
         let people = Arc::new(FakePeople::new());
-        let groups = LocalGroups::open(":memory:", me.clone(), Clock::from_counter(now.clone()))
-            .await
-            .expect("open the store")
-            .with_people(people.clone());
+        let me = people.human("Mia Owner");
+        let groups = LocalGroups::open(
+            ":memory:",
+            me.clone(),
+            Clock::from_counter(now.clone()),
+            people.clone(),
+        )
+        .await
+        .expect("open the store")
+        .with_people(people.clone());
         Self {
             groups,
             people,

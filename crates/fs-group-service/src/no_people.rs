@@ -6,7 +6,7 @@
 
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{Error, PersonDirectory, Result, Unreachable};
+use fs_group_directory::groups::{Error, PersonDirectory, PersonFacts, Result, Unreachable};
 
 /// Nobody to ask.
 pub(crate) struct NoPeople;
@@ -20,6 +20,18 @@ impl PersonDirectory for NoPeople {
         Err(Error::Unavailable(Unreachable::People))
     }
     async fn display(&self, _person: &PersonRef) -> Result<Option<(String, Option<String>)>> {
+        Err(Error::Unavailable(Unreachable::People))
+    }
+}
+
+/// Nobody to ask about who is a human either: every answer is `Unavailable(People)`, which the store reads as "may not" (nobody
+/// approves a request, no sensitive group is shown, nobody is added) until a facts port of the module person is wired in.
+#[async_trait]
+impl PersonFacts for NoPeople {
+    async fn is_agent(&self, _person: &PersonRef) -> Result<Option<bool>> {
+        Err(Error::Unavailable(Unreachable::People))
+    }
+    async fn is_supervised(&self, _person: &PersonRef) -> Result<Option<bool>> {
         Err(Error::Unavailable(Unreachable::People))
     }
 }

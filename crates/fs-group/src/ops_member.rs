@@ -7,7 +7,7 @@
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
 use fs_group_directory::groups::{
-    Error, Membership, Missing, PersonDirectory, Result, Right, RoleRef, Unreachable,
+    Error, Membership, Missing, PersonDirectory, PersonFacts, Result, Right, RoleRef, Unreachable,
 };
 use fs_objects::v5::envelope;
 
@@ -22,6 +22,12 @@ use crate::rows_member::values;
 use crate::standing::need;
 use crate::tx::Tx;
 
+/// The ports `add` asks: the people (names; optional) and the facts (who is a human; always there).
+pub struct Ports<'a> {
+    pub people: Option<&'a dyn PersonDirectory>,
+    pub facts: &'a dyn PersonFacts,
+}
+
 /// Add `person` to `group` with `role` (none, `member`, `manager`).
 ///
 /// # Errors
@@ -29,20 +35,20 @@ use crate::tx::Tx;
 /// `Unavailable(People)` when no port is set.
 pub async fn add(
     c: Tx<'_>,
-    people: Option<&dyn PersonDirectory>,
+    ports: &Ports<'_>,
     actor: &PersonRef,
     now: i64,
     group: ObjectId,
     person: &PersonRef,
     role: Option<&RoleRef>,
 ) -> Result<Membership> {
-    let r = add_in(&c, people, actor, now, group, person, role).await;
+    let r = add_in(&c, ports, actor, now, group, person, role).await;
     c.finish(r).await
 }
 
 async fn add_in(
     c: &Tx<'_>,
-    people: Option<&dyn PersonDirectory>,
+    ports: &Ports<'_>,
     actor: &PersonRef,
     now: i64,
     group: ObjectId,
@@ -58,11 +64,17 @@ async fn add_in(
         });
     }
     check_shape(person)?;
-    let Some(book) = people else {
+    let Some(book) = ports.people else {
         return Err(Error::Unavailable(Unreachable::People));
     };
     if book.display(person).await?.is_none() {
         return Err(Error::NotFound(Missing::Person(person.id.clone())));
+    }
+    // Only a person the facts port names as a human joins: an AI never, an unknown status or a failing port: refused, not labelled.
+    match ports.facts.is_agent(person).await {
+        Ok(Some(false)) => {}
+        Ok(Some(true)) => return Err(Error::AiNotMember { group }),
+        _ => return Err(Error::AiStatusUnknown),
     }
     already_there(c, group, person, role).await?;
     let sequence = next_sequence(c, group).await?;

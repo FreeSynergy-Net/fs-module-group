@@ -10,7 +10,7 @@ use fs_group_directory::groups::{
     EffectiveGroup, EffectiveMember, GroupMemberships, MemberFilter, Membership, Result, RoleRef,
 };
 
-use crate::ops_member;
+use crate::ops_member::{self, Ports};
 use crate::provider::LocalGroups;
 use crate::query_member;
 
@@ -46,7 +46,10 @@ impl GroupMemberships for LocalGroups {
     ) -> Result<Membership> {
         ops_member::add(
             self.store.begin().await?,
-            self.people.as_deref(),
+            &Ports {
+                people: self.people.as_deref(),
+                facts: self.facts.as_ref(),
+            },
             &self.actor(),
             self.clock.now(),
             group,

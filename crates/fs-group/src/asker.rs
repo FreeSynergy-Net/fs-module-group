@@ -1,8 +1,9 @@
 //! Who asks, when, and under which depth limit: the one object every nesting call carries.
 //!
 //! Pattern: Parameter Object + Specification (the rights and the "an asking AI sees no sensitive group" rule live here, once).
-//! An asking AI never holds `Manage` and answers `NotFound` first for a sensitive group (no `Forbidden`: that would tell that
-//! it exists). Without a facts port nobody is known as an AI (a card of the module); the depth limit is the profile value the
+//! Only an asker the facts port names as a human holds `Manage` here and sees a sensitive group; for anyone else (an AI, unknown,
+//! a port that fails: fail closed, nobody is labelled) a sensitive group answers `NotFound` first (no `Forbidden`: that would tell that
+//! it exists); the depth limit is the profile value the
 //! provider was given, never a constant.
 
 use std::collections::BTreeMap;
@@ -19,7 +20,8 @@ use crate::tx::Tx;
 /// The asking person for one call.
 pub struct Asker<'a> {
     pub actor: &'a PersonRef,
-    pub agent: bool,
+    /// Whether the facts port names the asker as a human. Anything else (an AI, unknown, a port that fails) is "may not".
+    pub human: bool,
     pub now: i64,
     pub limit: DepthLimit,
 }
@@ -28,7 +30,7 @@ impl Asker<'_> {
     /// Whether this asker may not see a group with these facts at all.
     #[must_use]
     pub fn hides(&self, f: &Facts) -> bool {
-        self.agent && f.sensitive
+        !self.human && f.sensitive
     }
 
     /// `Ok` for a living group the asker may know of; else the contract's `NotFound`.
@@ -47,7 +49,7 @@ impl Asker<'_> {
     /// # Errors
     /// `Storage`.
     pub async fn manages(&self, c: &Tx<'_>, group: ObjectId) -> Result<bool> {
-        if self.agent {
+        if !self.human {
             return Ok(false);
         }
         Ok(standing::level(c, group, self.actor).await?

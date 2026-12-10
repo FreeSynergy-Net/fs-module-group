@@ -137,11 +137,10 @@ pub fn serve_waiting(
         };
         let names = Arc::clone(names);
         let start = Start::new(data, OsUserIsPerson).with_owner(me);
-        run_until_signal_serving(
-            &socket,
-            serving,
-            || async move { build(&start, names).await },
-        )
+        run_until_signal_serving(&socket, serving, || async move {
+            // No facts source of the module person yet: nobody counts as a human here (fail closed, a card).
+            build(&start, names, Arc::new(crate::no_people::NoPeople)).await
+        })
     };
     match served {
         Ok(()) => 0,

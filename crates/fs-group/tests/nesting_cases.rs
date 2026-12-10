@@ -1,8 +1,12 @@
-//! The rules of nesting that need rights to run through the contract's conformance (`nesting`, `directions`): flows per mode,
-//! cycles, sensitive flow, mode changes, removal, the effect numbers, the walk, the depth limit as data and the AI rules.
+//! Cases of the module's own wiring of nesting (it asks the rule crate and writes what it says): flows per mode, cycles,
+//! sensitive flow, mode changes, removal, the effect numbers, the walk, the depth limit as data, who may answer, the facts rule
+//! (only a known human approves, sees a sensitive group or joins) and the revision a request was made against.
 //!
-//! Pattern: Test fixture cases (one provider, one handle per asking person via `as_actor`); the rule crate decides, these cases
-//! prove that the module asks it and writes what it says.
+//! Pattern: Test fixture cases (one provider, one handle per asking person via `as_actor`). The contract's own rules stay the
+//! judge of conformance; these cases fill a gap only.
+//!
+//! TODO delete the flow, cycle, mode and walk cases when the rules nesting/directions/leaving run (N-2b, GroupRights): the
+//! contract's rules then cover them. The facts and revision cases stay (module wiring).
 
 #![allow(clippy::many_single_char_names)]
 
@@ -302,18 +306,60 @@ async fn one_side_asks_and_the_other_side_answers() {
     ));
 }
 
+/// Two humans: `me` owns `parent`, `other` owns `child`; `other` asks, `me` answers.
+async fn asked(
+    fx: &Fx,
+    mode: NestingMode,
+) -> (
+    ObjectId,
+    ObjectId,
+    PersonRef,
+    fs_group_directory::groups::NestingRequest,
+) {
+    let other = fx.people.human("Other");
+    let theirs = fx.groups.as_actor(other.clone());
+    let parent = made(fx, "parent").await;
+    let child = theirs.create(draft("child")).await.unwrap().id;
+    let Ok(NestOutcome::Requested(r)) = theirs.request_nesting(child, parent, mode).await else {
+        panic!("a request")
+    };
+    (child, parent, other, r)
+}
+
 #[tokio::test]
-async fn an_ai_never_approves_and_does_not_see_a_sensitive_group() {
-    let Fx {
-        groups, people, me, ..
-    } = Fx::new().await;
-    let groups = groups.with_facts(people.clone());
-    let ai = people.agent("Bot");
-    let (a, b) = (
-        groups.create(draft("a")).await.unwrap().id,
-        groups.create(draft("b")).await.unwrap().id,
-    );
-    let sens = groups
+async fn an_unknown_status_may_not_approve_see_a_sensitive_group_or_join() {
+    let fx = Fx::new().await;
+    let unknown = fx.people.unknown("Nobody knows");
+    // approve: the unknown person owns the asked side, and still is refused (no label "AI", just no)
+    let human = fx.people.human("Hana");
+    let theirs = fx.groups.as_actor(human.clone());
+    let parent = fx
+        .groups
+        .as_actor(unknown.clone())
+        .create(draft("parent"))
+        .await
+        .unwrap()
+        .id;
+    let child = theirs.create(draft("child")).await.unwrap().id;
+    let Ok(NestOutcome::Requested(r)) = theirs
+        .request_nesting(child, parent, NestingMode::BottomUp)
+        .await
+    else {
+        panic!("a request")
+    };
+    let by_unknown = fx.groups.as_actor(unknown.clone());
+    assert!(matches!(
+        by_unknown
+            .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)
+            .await,
+        Err(Error::Forbidden {
+            right: Right::Manage,
+            ..
+        })
+    ));
+    // sensitive group: NotFound, never Forbidden
+    let sens = fx
+        .groups
         .create({
             let mut d = draft("hidden");
             d.sensitive = true;
@@ -322,26 +368,55 @@ async fn an_ai_never_approves_and_does_not_see_a_sensitive_group() {
         .await
         .unwrap()
         .id;
-    let bot = groups.as_actor(ai.clone());
-    assert!(
-        matches!(
-            bot.nestings(sens, NestingSide::AsChild).await,
-            Err(Error::NotFound(_))
-        ),
-        "NotFound, never Forbidden"
-    );
     assert!(matches!(
-        bot.request_nesting(a, b, NestingMode::Single).await,
-        Err(Error::Forbidden {
-            right: Right::Manage,
-            ..
-        })
+        by_unknown.nestings(sens, NestingSide::AsChild).await,
+        Err(Error::NotFound(_))
     ));
+    assert!(fx.groups.nestings(sens, NestingSide::AsChild).await.is_ok());
+    // joining: an unknown person and an AI are refused, a human joins
+    let g = made(&fx, "club").await;
+    assert!(matches!(
+        fx.groups.add_member(g, &unknown, None).await,
+        Err(Error::AiStatusUnknown)
+    ));
+    let bot = fx.people.agent("Bot");
+    assert!(matches!(
+        fx.groups.add_member(g, &bot, None).await,
+        Err(Error::AiNotMember { .. })
+    ));
+    assert!(fx.groups.add_member(g, &human, None).await.is_ok());
+}
+
+#[tokio::test]
+async fn an_edge_that_was_removed_and_made_again_is_changed_for_an_old_request() {
+    let fx = Fx::new().await;
+    let (child, parent, other, r) = asked(&fx, NestingMode::Single).await;
+    fx.groups
+        .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)
+        .await
+        .unwrap();
+    let theirs = fx.groups.as_actor(other);
+    let edge = theirs
+        .nestings(child, NestingSide::AsChild)
+        .await
+        .unwrap()
+        .remove(0);
+    let Ok(NestOutcome::Requested(change)) = theirs
+        .change_nesting_mode(edge.id, edge.revision, NestingMode::BottomUp)
+        .await
+    else {
+        panic!("a mode request")
+    };
+    theirs.remove_nesting(edge.id, edge.revision).await.unwrap();
     assert!(
-        groups
-            .as_actor(me)
-            .nestings(sens, NestingSide::AsChild)
+        theirs
+            .request_nesting(child, parent, NestingMode::Single)
             .await
             .is_ok()
     );
+    let old = fx
+        .groups
+        .answer_nesting_request(change.id, change.revision, RequestAnswer::Approve)
+        .await;
+    assert!(matches!(old, Err(Error::Changed { .. })), "{old:?}");
 }

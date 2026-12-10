@@ -33,7 +33,7 @@ struct Pending {
     reason: &'static str,
 }
 
-const NEST: &str = "needs GroupRights (grants and may_do over the member graph): not part of N-2, own later step of the module";
+const NEST: &str = "needs GroupRights (grants and may_do over the member graph): not part of N-2: moves to package N-2b (GroupRights), later";
 const MIRROR: &str = "the nesting part runs; its mirror part needs Mirroring and a directory: the Kanidm mirror step (KA-5/6/8), not part of N-2";
 const INV: &str = "GroupInvitations is not carried: invitation table + pending-request base, N-4 of CUT-group-nesting-invitations.md";
 const RIGHTS: &str =

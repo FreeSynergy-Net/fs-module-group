@@ -23,24 +23,30 @@ pub struct LocalGroups {
     pub(crate) actor: RwLock<PersonRef>,
     pub(crate) clock: Clock,
     pub(crate) people: Option<Arc<dyn PersonDirectory>>,
-    pub(crate) facts: Option<Arc<dyn PersonFacts>>,
+    pub(crate) facts: Arc<dyn PersonFacts>,
     pub(crate) depth: DepthLimit,
 }
 
 impl LocalGroups {
-    /// Open the store at `path` (`:memory:` is volatile) and register the `group_` domain. Without a people port nobody
+    /// Open the store at `path` (`:memory:` is volatile) and register the `group_` domain. `facts` says who is a human: an answer
+    /// other than "human" (an AI, unknown, or the port failing) means "may not" (no approval, no sensitive group seen, no joining). Without a people port nobody
     /// can be added as a member (`Unavailable(People)`); see [`LocalGroups::with_people`].
     ///
     /// # Errors
     /// `Storage` when the engine cannot open the file or a step fails.
-    pub async fn open(path: &str, actor: PersonRef, clock: Clock) -> Result<Self> {
+    pub async fn open(
+        path: &str,
+        actor: PersonRef,
+        clock: Clock,
+        facts: Arc<dyn PersonFacts>,
+    ) -> Result<Self> {
         let store = Arc::new(Store::open(path, clock.now()).await?);
         Ok(Self {
             store,
             actor: RwLock::new(actor),
             clock,
             people: None,
-            facts: None,
+            facts,
             depth: DepthLimit::default(),
         })
     }
@@ -49,13 +55,6 @@ impl LocalGroups {
     #[must_use]
     pub fn with_people(mut self, people: Arc<dyn PersonDirectory>) -> Self {
         self.people = Some(people);
-        self
-    }
-
-    /// Set the port that tells whether a person is an AI (builder style). Without it nobody is known as an AI.
-    #[must_use]
-    pub fn with_facts(mut self, facts: Arc<dyn PersonFacts>) -> Self {
-        self.facts = Some(facts);
         self
     }
 

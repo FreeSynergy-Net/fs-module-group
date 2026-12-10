@@ -19,7 +19,7 @@ use crate::nest_load::{Loaded, load};
 use crate::nest_write::{self as write, Pair};
 use crate::ops_member_check::cas_revision;
 use crate::rows_nesting::{load as edge_by_id, of_pair};
-use crate::rows_request::open_for;
+use crate::rows_request::{open_for, stamp};
 use crate::tx::Tx;
 
 /// The two sides the asker manages: (child, parent).
@@ -179,6 +179,7 @@ async fn change_mode_in(
         asked(mc),
     )
     .await?;
+    stamp(c, q.id, edge.revision).await?;
     Ok(NestOutcome::Requested(q))
 }
 

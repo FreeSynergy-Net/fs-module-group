@@ -10,7 +10,7 @@ use std::io;
 use std::sync::Arc;
 
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, PersonDirectory};
+use fs_group_directory::groups::{GroupMemberships, GroupRecords, PersonDirectory, PersonFacts};
 use fs_rpc::{Ports, Start, prepare_data_dir};
 
 use crate::core::GroupCore;
@@ -31,8 +31,9 @@ pub(crate) const NAME: &str = "fs-group-service";
 pub async fn build(
     start: &Start,
     names: Arc<dyn PersonDirectory>,
+    facts: Arc<dyn PersonFacts>,
 ) -> io::Result<GroupService<LocalGroups>> {
-    let (core, ports) = parts(start, names).await?;
+    let (core, ports) = parts(start, names, facts).await?;
     Ok(build_over(core, ports))
 }
 
@@ -43,13 +44,14 @@ pub async fn build(
 /// As [`build`].
 #[cfg(feature = "maker")]
 pub(crate) async fn build_without_people(start: &Start) -> io::Result<GroupService<LocalGroups>> {
-    let (core, ports) = parts(start, Arc::new(NoPeople)).await?;
+    let (core, ports) = parts(start, Arc::new(NoPeople), Arc::new(NoPeople)).await?;
     Ok(build_over(core.without_people(), ports))
 }
 
 async fn parts(
     start: &Start,
     names: Arc<dyn PersonDirectory>,
+    facts: Arc<dyn PersonFacts>,
 ) -> io::Result<(GroupCore<LocalGroups>, Ports)> {
     let me = start
         .owner()
@@ -61,7 +63,7 @@ async fn parts(
     let path = file
         .to_str()
         .ok_or_else(|| io::Error::other("the data folder has no text name"))?;
-    let store = LocalGroups::open(path, me.clone(), Clock::system())
+    let store = LocalGroups::open(path, me.clone(), Clock::system(), facts)
         .await
         .map_err(|e| io::Error::other(refusal_of(&e).detail))?
         .with_people(Arc::clone(&names));

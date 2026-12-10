@@ -16,7 +16,7 @@ use crate::nest_load::{Loaded, load};
 use crate::nest_write::{self as write, Pair};
 use crate::ops_member_check::cas_revision;
 use crate::rows_nesting::{load as edge_by_id, of_pair};
-use crate::rows_request::{SELECT, load as request_by_id, read};
+use crate::rows_request::{SELECT, load as request_by_id, read, stamped};
 use crate::tx::Tx;
 use crate::{edge_mode, pending};
 
@@ -133,11 +133,14 @@ async fn answer_in(
             )
             .await?;
         }
-        NestingRequestKind::ChangeMode { nesting, from, to } => {
-            let edge = edge_by_id(c, nesting)
-                .await?
-                .ok_or(Error::NotFound(Missing::Nesting(nesting)))?;
-            if edge.mode != from {
+        NestingRequestKind::ChangeMode { nesting, to, .. } => {
+            // The edge is gone or has been written since the request (a mode, a move, a removal, also a flip and back): `Changed`.
+            let Some(edge) = edge_by_id(c, nesting).await? else {
+                return Err(Error::Changed {
+                    current: q.revision,
+                });
+            };
+            if stamped(c, q.id).await? != Some(edge.revision) {
                 return Err(Error::Changed {
                     current: edge.revision,
                 });

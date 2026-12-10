@@ -121,6 +121,7 @@ async fn without_a_people_port_nobody_is_added() {
         ":memory:",
         fx.me.clone(),
         fs_group::Clock::from_counter(fx.now.clone()),
+        fx.people.clone(),
     )
     .await
     .unwrap();

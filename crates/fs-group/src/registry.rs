@@ -138,6 +138,7 @@ pub const NESTING_REQUEST: Table = Table {
         Col::opt("answered", Utc),
         Col::opt("answered_by", Iri),
         Col::opt("answered_by_art", Enum(ART)),
+        Col::opt("edge_revision", Int),
     ],
     constraints: &[
         "PRIMARY KEY (id)",

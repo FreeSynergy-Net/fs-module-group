@@ -28,6 +28,7 @@ async fn a_group_lives_its_whole_life_on_an_empty_store() {
             dir.path().join("groups.db").to_str().unwrap(),
             me.clone(),
             Clock::system(),
+            people.clone(),
         )
         .await
         .unwrap()

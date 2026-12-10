@@ -1,7 +1,7 @@
 //! `GroupNestings` for `LocalGroups`: one line per method, the work is in `ops_nest`, `ops_nest_request` and `query_nest`.
 //!
 //! Pattern: Adapter (trait to the typed store). The asking person, the clock and the depth limit travel as one `Asker`; whether
-//! the asker is an AI comes from the facts port when there is one. Limits said once: the log and the mirror are not part of this
+//! the asker is a human comes from the facts port. Limits said once: the log and the mirror are not part of this
 //! step, and the groups an AI may not see are the sensitive ones (admin groups come with the rights step).
 
 use async_trait::async_trait;
@@ -19,15 +19,12 @@ impl LocalGroups {
     /// Who asks for this call, with the clock and the depth limit.
     ///
     /// # Errors
-    /// The facts port's error.
+    /// None today: a port that fails means "not a human".
     pub(crate) async fn asker<'a>(&self, me: &'a PersonRef) -> Result<Asker<'a>> {
-        let agent = match &self.facts {
-            Some(f) => f.is_agent(me).await? == Some(true),
-            None => false,
-        };
+        let human = matches!(self.facts.is_agent(me).await, Ok(Some(false)));
         Ok(Asker {
             actor: me,
-            agent,
+            human,
             now: self.clock.now(),
             limit: self.depth,
         })

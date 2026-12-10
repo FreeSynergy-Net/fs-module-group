@@ -111,9 +111,14 @@ async fn without_the_people_nobody_is_added() {
 
     let ben = fx.people.human("Ben");
     let groups = std::sync::Arc::new(
-        fs_group::LocalGroups::open(":memory:", fx.me.clone(), fs_group::Clock::system())
-            .await
-            .unwrap(),
+        fs_group::LocalGroups::open(
+            ":memory:",
+            fx.me.clone(),
+            fs_group::Clock::system(),
+            fx.people.clone(),
+        )
+        .await
+        .unwrap(),
     );
     let core = GroupCore::local(groups, fx.people.clone(), Box::new(common::AllowAll));
     let made = invoke(&core, &fx.me, "group.create", "", &[("name", "Own")])

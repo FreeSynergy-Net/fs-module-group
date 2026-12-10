@@ -114,7 +114,38 @@ pub fn values(q: &NestingRequest) -> Result<Vec<Value>> {
         opt_int(q.answered.map(|u| u.millis())),
         aid,
         aart,
+        opt_int(None),
     ])
+}
+
+/// The revision the edge had when a mode change was asked (set by [`stamp`], `None` for a link).
+///
+/// # Errors
+/// `Storage`.
+pub async fn stamped(c: &crate::tx::Tx<'_>, id: ObjectId) -> Result<Option<Revision>> {
+    let rows = c
+        .query(
+            "SELECT edge_revision FROM group_nesting_request WHERE id = ?",
+            vec![id_value(id)],
+        )
+        .await?;
+    match rows.first() {
+        Some(r) => Ok(get_opt_int(r, 0)?.map(|n| Revision(u64::try_from(n).unwrap_or(0)))),
+        None => Ok(None),
+    }
+}
+
+/// Remember the revision the edge has now, so that approving notices ANY later change of the edge (also a flip and back).
+///
+/// # Errors
+/// `Storage`.
+pub async fn stamp(c: &crate::tx::Tx<'_>, id: ObjectId, edge: Revision) -> Result<()> {
+    c.exec(
+        "UPDATE group_nesting_request SET edge_revision = ? WHERE id = ?",
+        vec![int(i64::try_from(edge.0).unwrap_or(i64::MAX)), id_value(id)],
+    )
+    .await?;
+    Ok(())
 }
 
 /// A request by id, whatever its state; `None` when there is none (or a group of it is in the trash).
