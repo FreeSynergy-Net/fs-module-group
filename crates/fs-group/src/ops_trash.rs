@@ -13,7 +13,7 @@ use fs_objects::v5::error::Error as LayerError;
 use crate::asker::Asker;
 use crate::codec::{adapt, no_group};
 use crate::rows::load;
-use crate::standing::{self, need};
+use crate::standing;
 use crate::tx::Tx;
 use crate::{history, restore_edges};
 
@@ -33,7 +33,7 @@ async fn delete_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) 
         Some(row) if row.deleted.is_none() => {}
         _ => return Err(no_group(id)),
     }
-    need(c, id, actor, Right::Manage).await?;
+    a.need_write(c, id, Right::Manage).await?;
     // Every local group has an owner, and a manager may not delete a group that has one (rules_owner of the contract).
     if standing::level(c, id, actor).await? != Level::Owner {
         return Err(Error::Forbidden {
@@ -75,7 +75,7 @@ async fn restore_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId) -> Result<Group> {
         Some(row) if row.deleted.is_some() => {}
         _ => return Err(Error::NotRestorable(id)),
     }
-    need(c, id, actor, Right::Manage).await?;
+    a.need_write(c, id, Right::Manage).await?;
     match envelope::untrash(c.inner(), id, now).await {
         Ok(_) => {}
         Err(LayerError::NotFound(_)) => return Err(Error::NotRestorable(id)),

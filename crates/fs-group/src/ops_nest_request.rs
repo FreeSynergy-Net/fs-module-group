@@ -70,6 +70,14 @@ fn asked_group(q: &NestingRequest) -> ObjectId {
     }
 }
 
+/// The group of the side that asked (the requester managed it when she sent the request).
+fn asking_group(q: &NestingRequest) -> ObjectId {
+    match q.asked {
+        NestingSide::AsChild => q.parent,
+        NestingSide::AsParent => q.child,
+    }
+}
+
 /// Answer a request: the manager of the asked side.
 ///
 /// # Errors
@@ -105,6 +113,10 @@ async fn answer_in(
         let done = write::close(c, a.now(), &q, RequestState::Declined, Some(a.actor())).await?;
         return answered(c, a, pair, done).await;
     }
+    // Approving makes the edge both sides' consent: the requester must STILL be a human who manages the side that asked (declining
+    // needs nothing of her).
+    a.need_sender_still(c, &q.requested_by, asking_group(&q), Right::Manage)
+        .await?;
     let name = l
         .facts
         .get(&q.child)
@@ -205,10 +217,7 @@ async fn withdraw_in(
 ) -> Result<NestingRequest> {
     let l = load(c, a.limit(), false).await?;
     let q = known(c, a, &l, id).await?;
-    let asking = match q.asked {
-        NestingSide::AsChild => q.parent,
-        NestingSide::AsParent => q.child,
-    };
+    let asking = asking_group(&q);
     if q.requested_by != *a.actor() && !a.manages(c, asking).await? {
         return Err(Error::Forbidden {
             group: asking,

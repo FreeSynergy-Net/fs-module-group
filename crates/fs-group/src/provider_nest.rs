@@ -11,7 +11,7 @@ use fs_group_directory::groups::{
     RequestAnswer, RequestSide, Result,
 };
 
-use crate::asker::Asker;
+use crate::asker::{Asker, Terms};
 use crate::provider::LocalGroups;
 use crate::visibility::Visibility;
 use crate::{ops_nest, ops_nest_request, query_nest};
@@ -23,16 +23,19 @@ impl LocalGroups {
     /// `Storage`; `Unavailable(People)` when an asker who is not a human meets a role book that cannot answer (a port that fails for the
     /// facts means "not a human").
     pub(crate) async fn asker<'a>(&self, me: &'a PersonRef) -> Result<Asker<'a>> {
-        let human = matches!(self.facts.is_agent(me).await, Ok(Some(false)));
+        let human = crate::asker::named_human(self.facts.as_ref(), me).await;
         let seen = Visibility::of(&self.store, human, self.roles.as_ref()).await?;
         Ok(Asker::new(
             me,
             human,
-            self.clock.now(),
-            self.depth,
-            self.invitation_lifetime,
+            Terms {
+                now: self.clock.now(),
+                limit: self.depth,
+                invitation_lifetime: self.invitation_lifetime,
+            },
             seen,
             self.roles.clone(),
+            self.facts.clone(),
         ))
     }
 }

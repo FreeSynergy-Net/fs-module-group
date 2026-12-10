@@ -2,6 +2,25 @@
 
 Version = tag.
 
+## 0.3.2
+
+Security, stricter only (written with AI help, Claude Sonnet 5.5). Every write of the library now asks the SAME rule, `Asker::need_write` (the asker must be a person the facts port names a human, and must hold the right), and an answer asks it again for the person who SENT the waiting thing. Fail closed: an AI, a person of unknown status and a facts port that fails are refused with `Forbidden`, and nothing is written.
+
+What is checked now:
+
+- `create`: only a human creates a group (`Forbidden(Manage)` for anybody else, asked before the fields are checked). Before, a person of AI or unknown status could create a group and so became its first owner-member, which got around `AiNotMember`.
+- `update`, `delete` and `restore`: the asker must be a named human who holds `Manage` (`delete` still needs the owner level). Before, they asked only the right, so an AI or unknown person holding `Manage` (an old manager membership, a grant given while she was a human) could change, trash or restore a group through the library.
+- Accepting an invitation: the INVITER must still be a named human who holds `AddMembers` (and `Manage` when the role offered needs it, the manager role) at answer time. A demoted inviter's open invitation, one whose inviter became an AI or lost her status, no longer makes a member or a manager. The invitation stays open and can still be declined.
+- Approving a nesting request: the REQUESTER must still be a named human who holds `Manage` of the side that asked, at answer time (`Link` and `ChangeMode`). A request of a since-demoted manager can no longer be approved; it stays open and can still be declined.
+
+Release-note facts that change with this version:
+
+- Up to 0.3.1 `update`, `delete`, `restore` and `create` asked no human rule (only `Manage`, or nothing for `create`); the 0.3.0 note (b), "only reading and creating groups work" until person 0.6.1, no longer describes creating. Through the shipped service this changes nothing for the owner (the person module 0.6.1 names her a human, the end-to-end test over the real person service still passes); it closes the library path only.
+- A linked program, which has no facts port, can no longer create a group (`group.create` is refused as forbidden, 403): its owner is not a known human. Before, it could create and read groups.
+- The re-check of the inviter's and requester's right at answer time (item (d) of 0.3.0, N1 of N-4) is done. Not changed here: the admin-group half of the AI rule under `NoRoles`, and who may list which groups.
+
+Internal: `Asker` keeps the facts port and has `need_human` (the human half of `need_write`, used by `create`, which has no group yet) and `need_sender_still` (the one place where the right of a sender is asked again); `Asker::new` takes the call's time, depth limit and invitation lifetime as one `Terms` object. `LocalGroups::create` makes an asker like every other write. Tests: `tests/asker_guards.rs` (7 cases, each shown red by putting the old check back).
+
 ## 0.3.1
 
 The group service needs the module person 0.6.1 (`fs-person-service` floor 0.6.1, `at_least` 0.6.1 in both catalog copies; written with AI help, Claude Sonnet 5.5): with it `person.facts` answers `agent=no` for the owner (`me`) and for humans the owner marked with `actor.kind.change`. The names and the existence of a member now come from the person route: `PersonNames` asks the form `single-record@1.3.0` of the type `Person` (the record `people.get` reads) with the id of the ACCOUNT, takes the `name`, and checks the echoed type and the id of the record; the same account reference goes to `person.facts`. A profile id, an unknown account, a person without a name, a service that does not echo the type `Person` and every error stay refused (never a default name); the human gate is unchanged. A human is added with person 0.6.1 (end-to-end test over the real person service: the owner, an unmarked account refused, a marked human added with her real name, an AI refused).

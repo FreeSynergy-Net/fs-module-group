@@ -7,7 +7,7 @@
 
 use fs_group_directory::groups::shared::{ObjectId, Revision};
 use fs_group_directory::groups::{
-    Error, InvitationAnswer, InvitationOutcome, InvitationState, Result,
+    Error, InvitationAnswer, InvitationOutcome, InvitationState, Result, Right,
 };
 
 use crate::asker::Asker;
@@ -61,12 +61,20 @@ async fn answer_in(
         let done = close(c, a.now(), a.actor(), &inv, InvitationState::Declined).await?;
         return Ok(Ok(InvitationOutcome::Declined(done)));
     }
-    // The same checks as a direct add, again now: the world may have changed since the invitation was sent.
-    if a.grantable(inv.role.as_ref()).await? == Grant::Never {
+    // The same checks as a direct add, again now: the world may have changed since the invitation was sent. The sender must STILL be
+    // a human who holds what sending needed (`AddMembers`, and `Manage` for a role that needs it), else nothing is written.
+    let grant = a.grantable(inv.role.as_ref()).await?;
+    if grant == Grant::Never {
         return Err(Error::Forbidden {
             group: inv.group,
-            right: fs_group_directory::groups::Right::Manage,
+            right: Right::Manage,
         });
+    }
+    a.need_sender_still(c, &inv.invited_by, inv.group, Right::AddMembers)
+        .await?;
+    if grant == Grant::NeedsManage {
+        a.need_sender_still(c, &inv.invited_by, inv.group, Right::Manage)
+            .await?;
     }
     check_joiner(ports, inv.group, &inv.invitee).await?;
     let membership = match already_there(c, inv.group, &inv.invitee, inv.role.as_ref()).await {

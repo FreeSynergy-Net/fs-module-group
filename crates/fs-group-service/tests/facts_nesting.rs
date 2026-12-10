@@ -14,6 +14,7 @@ use fs_group_directory::groups::{
     Error, GroupDraft, GroupNestings, GroupRecords, NestOutcome, NestingMode, RequestAnswer, Right,
     Visibility,
 };
+use fs_types::BasicValue as _;
 use wire::fake_person::{adapter, answer, people};
 
 fn draft(name: &str) -> GroupDraft {
@@ -37,7 +38,8 @@ async fn an_unmarked_person_cannot_approve_a_nesting_request_but_a_human_can() {
     let (human, unmarked) = (people.human("Hana"), people.unknown("Nobody knows"));
     answer(&table, &me, "agent=no supervised=unknown");
     answer(&table, &human, "agent=no supervised=unknown");
-    // `unmarked` has no entry: the fake says unknown for it
+    // `unmarked` is a human while she makes the group (an unmarked creator is refused since 0.3.2); her entry is dropped after.
+    answer(&table, &unmarked, "agent=no supervised=unknown");
     let now = Arc::new(AtomicI64::new(1_700_000_000_000));
     let store = LocalGroups::open(
         ":memory:",
@@ -60,6 +62,8 @@ async fn an_unmarked_person_cannot_approve_a_nesting_request_but_a_human_can() {
     else {
         panic!("a request")
     };
+    // no entry: the fake says unknown for her from now on
+    table.lock().unwrap().remove(&unmarked.id.canonical());
     assert!(matches!(
         by_unmarked
             .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)

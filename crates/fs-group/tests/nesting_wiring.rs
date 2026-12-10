@@ -37,7 +37,8 @@ async fn asked(
 #[tokio::test]
 async fn an_unknown_status_may_not_approve_see_a_sensitive_group_or_join() {
     let fx = Fx::new().await;
-    let unknown = fx.people.unknown("Nobody knows");
+    // She was a human when she made the group (an unknown creator is refused since 0.3.2), her status is lost afterwards.
+    let unknown = fx.people.human("Nobody knows");
     // approve: the unknown person owns the asked side, and still is refused (no label "AI", just no)
     let human = fx.people.human("Hana");
     let theirs = fx.groups.as_actor(human.clone());
@@ -55,6 +56,7 @@ async fn an_unknown_status_may_not_approve_see_a_sensitive_group_or_join() {
     else {
         panic!("a request")
     };
+    assert!(fx.people.mark(&unknown, None));
     let by_unknown = fx.groups.as_actor(unknown.clone());
     assert!(matches!(
         by_unknown

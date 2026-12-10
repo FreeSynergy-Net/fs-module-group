@@ -43,13 +43,9 @@ impl GroupRecords for LocalGroups {
     }
 
     async fn create(&self, draft: GroupDraft) -> Result<Group> {
-        ops_group::create(
-            self.store.begin().await?,
-            &self.actor(),
-            self.clock.now(),
-            draft,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_group::create(self.store.begin().await?, &a, draft).await
     }
 
     async fn update(&self, id: ObjectId, expected: Revision, patch: GroupPatch) -> Result<Group> {

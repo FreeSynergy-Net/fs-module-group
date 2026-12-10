@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
-use fs_group_directory::groups::{Error, Result, Right, RoleBook, RoleRef};
+use fs_group_directory::groups::{Error, PersonFacts, Result, Right, RoleBook, RoleRef};
 use fs_lib_group_nesting::DepthLimit;
 
 use crate::codec::no_group;
@@ -19,6 +19,17 @@ use crate::roles::{self, Grant};
 use crate::standing;
 use crate::tx::Tx;
 use crate::visibility::Visibility;
+
+/// What a call runs under: the time, the depth limit and how long an invitation lives (profile data the provider was given).
+///
+/// Pattern: Parameter Object (keeps `Asker::new` short).
+#[derive(Clone, Copy)]
+pub(crate) struct Terms {
+    pub(crate) now: i64,
+    pub(crate) limit: DepthLimit,
+    /// How long an invitation lives when its sender names no end (`None` = it does not run out).
+    pub(crate) invitation_lifetime: Option<Duration>,
+}
 
 /// The asking person for one call.
 pub(crate) struct Asker<'a> {
@@ -33,6 +44,13 @@ pub(crate) struct Asker<'a> {
     seen: Visibility,
     /// The role book (which role exists, which one is an admin role).
     book: Arc<dyn RoleBook>,
+    /// The facts port: asked again for a person who is NOT the asker (the sender of an invitation or a request, at answer time).
+    facts: Arc<dyn PersonFacts>,
+}
+
+/// Whether the facts port names `who` a human: only `Ok(Some(false))` is a human (an AI, unknown, a port that fails: not one).
+pub(crate) async fn named_human(facts: &dyn PersonFacts, who: &PersonRef) -> bool {
+    matches!(facts.is_agent(who).await, Ok(Some(false)))
 }
 
 impl<'a> Asker<'a> {
@@ -41,20 +59,20 @@ impl<'a> Asker<'a> {
     pub(crate) fn new(
         actor: &'a PersonRef,
         human: bool,
-        now: i64,
-        limit: DepthLimit,
-        invitation_lifetime: Option<Duration>,
+        terms: Terms,
         seen: Visibility,
         book: Arc<dyn RoleBook>,
+        facts: Arc<dyn PersonFacts>,
     ) -> Self {
         Self {
             actor,
             human,
-            now,
-            limit,
-            invitation_lifetime,
+            now: terms.now,
+            limit: terms.limit,
+            invitation_lifetime: terms.invitation_lifetime,
             seen,
             book,
+            facts,
         }
     }
 
@@ -138,10 +156,40 @@ impl Asker<'_> {
     /// # Errors
     /// `Forbidden { group, right }`.
     pub async fn need_write(&self, c: &Tx<'_>, group: ObjectId, right: Right) -> Result<()> {
-        if !self.human {
+        self.need_human(group, right)?;
+        standing::need(c, group, self.actor, right).await
+    }
+
+    /// `Ok` only for an asker the facts port names a human; else `Forbidden { group, right }`. The human half of `need_write`, alone
+    /// for a write that has no group yet to hold a right at (`create`: `group` is the id the new group would get).
+    ///
+    /// # Errors
+    /// `Forbidden { group, right }`.
+    pub fn need_human(&self, group: ObjectId, right: Right) -> Result<()> {
+        if self.human {
+            Ok(())
+        } else {
+            Err(Error::Forbidden { group, right })
+        }
+    }
+
+    /// `Ok` when `who` (NOT the asker: the sender of a waiting invitation or request) STILL is a human the facts port names and STILL
+    /// holds `right` at `group`, now, at answer time; else `Forbidden { group, right }`, nothing written. Fail closed: an AI, an
+    /// unknown status or a failing port refuses. A right given up or taken away since the sending stops the answer.
+    ///
+    /// # Errors
+    /// `Forbidden { group, right }`, `Storage`.
+    pub async fn need_sender_still(
+        &self,
+        c: &Tx<'_>,
+        who: &PersonRef,
+        group: ObjectId,
+        right: Right,
+    ) -> Result<()> {
+        if !named_human(self.facts.as_ref(), who).await {
             return Err(Error::Forbidden { group, right });
         }
-        standing::need(c, group, self.actor, right).await
+        standing::need(c, group, who, right).await
     }
 
     /// Whether the asker is named a human by the facts port (anything else may not hold `Manage`).

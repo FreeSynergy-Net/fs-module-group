@@ -19,27 +19,28 @@ use crate::history;
 use crate::owner::first_owner;
 use crate::registry::GROUP;
 use crate::rows::{load, values};
-use crate::standing::need;
 use crate::tx::Tx;
-use fs_group_directory::groups::shared::PersonRef;
 
 /// Create a group; the asking person becomes its first owner.
 ///
 /// # Errors
-/// `Invalid` (a field), `Storage`.
-pub async fn create(c: Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Result<Group> {
-    let r = create_in(&c, actor, now, d).await;
+/// `Forbidden(Manage)` (the asker is not a human), `Invalid` (a field), `Storage`.
+pub async fn create(c: Tx<'_>, a: &Asker<'_>, d: GroupDraft) -> Result<Group> {
+    let r = create_in(&c, a, d).await;
     c.finish(r).await
 }
 
-async fn create_in(c: &Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Result<Group> {
+async fn create_in(c: &Tx<'_>, a: &Asker<'_>, d: GroupDraft) -> Result<Group> {
+    let (actor, now) = (a.actor(), a.now());
+    let id = fs_objects::v5::new_id(now).map_err(adapt)?;
+    // The first owner is a member of the new group: only a human may become one (an AI never; fail closed, before anything is checked).
+    a.need_human(id, Right::Manage)?;
     let mut problems = Vec::new();
     check::name(&d.name, &mut problems);
     check::kind(d.kind.as_deref(), &mut problems);
     check::description(d.description.as_deref(), &mut problems);
     check::mirrored(d.mirror, d.sensitive, &mut problems);
     check::done(problems)?;
-    let id = fs_objects::v5::new_id(now).map_err(adapt)?;
     envelope::insert(c.inner(), id, GROUP_TYPE, &d.name, actor, now)
         .await
         .map_err(adapt)?;
@@ -92,7 +93,7 @@ async fn update_in(
         Some(row) if row.deleted.is_none() => row.group,
         _ => return Err(crate::codec::no_group(id)),
     };
-    need(c, id, actor, Right::Manage).await?;
+    a.need_write(c, id, Right::Manage).await?;
     if old.revision != expected {
         return Err(Error::Changed {
             current: old.revision,

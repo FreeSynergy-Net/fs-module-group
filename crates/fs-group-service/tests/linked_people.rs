@@ -68,7 +68,7 @@ async fn rows(source: &form_source::Client, scope: &str) -> Vec<Row> {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn a_linked_group_adds_nobody_and_does_not_offer_it() {
+async fn a_linked_program_without_facts_creates_no_group() {
     let dir = tempfile::tempdir().unwrap();
     let me = FakePeople::new().human("Mia Owner");
     LocalSet::new()
@@ -78,24 +78,11 @@ async fn a_linked_group_adds_nobody_and_does_not_offer_it() {
             let mut made = maker().make(start).await.unwrap();
             let client = made.bootstrap(&Caller::new("1000", None));
             let source = form_source::Client { client };
-            let (kind, _, group) = invoke(&source, "group.create", "", ("name", "Own")).await;
-            assert_eq!(kind, "");
-
-            let offered = rows(&source, "groups").await.remove(0).0;
-            assert_eq!(offered, ["group.update", "group.delete"]);
-
-            let members = format!("members?group={group}");
-            let before = rows(&source, &members).await;
-            let (kind, status, _) =
-                invoke(&source, "group.member.add", &group, ("person", "me")).await;
-            // A linked program has no facts port either, so its owner is not a known human: the add is refused as forbidden (the
-            // direct writes need a human asker, K4) before the people port is asked. Fail closed; nothing is written.
+            // A linked program has no facts port, so its owner is not a known human: since 0.3.2 `group.create` asks the same
+            // human rule as every write (a creator becomes the owner-member of the new group). Fail closed: refused, nothing is written.
+            let (kind, status, _) = invoke(&source, "group.create", "", ("name", "Own")).await;
             assert_eq!((kind.as_str(), status), ("form-source-forbidden", 403));
-            assert_eq!(rows(&source, &members).await, before, "nothing is written");
-
-            assert_eq!(before.len(), 1);
-            let name = before[0].1.iter().find(|(path, _)| path == "person");
-            assert_eq!(name.map(|(_, shown)| shown.as_str()), Some(""));
+            assert_eq!(rows(&source, "groups").await.len(), 0, "nothing is written");
         })
         .await;
 }
