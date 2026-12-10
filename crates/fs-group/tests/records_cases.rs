@@ -95,30 +95,6 @@ async fn the_text_is_found_in_the_kind_too() {
 }
 
 #[tokio::test]
-async fn the_asker_is_the_first_owner_and_the_summary_counts_her() {
-    let fx = Fx::new().await;
-    let g = fx.groups.create(draft("Chor")).await.unwrap();
-    assert_eq!(g.created_by, fx.me);
-    let rows = fx
-        .groups
-        .store()
-        .read()
-        .await
-        .query(
-            "SELECT person_id, role, until FROM group_membership WHERE grp = ?",
-            vec![fs_group::codec::id_value(g.id)],
-        )
-        .await
-        .unwrap();
-    assert_eq!(rows.len(), 1, "exactly the owner");
-    assert!(matches!(&rows[0][0], Value::Text(t) if *t == fx.me.id.canonical()));
-    assert!(
-        matches!(&rows[0][2], Value::Null),
-        "a current membership has no end"
-    );
-}
-
-#[tokio::test]
 async fn delete_and_restore_edges() {
     let fx = Fx::new().await;
     let g = fx.groups.create(draft("Chor")).await.unwrap();
@@ -187,7 +163,7 @@ async fn an_update_that_changes_nothing_writes_nothing() {
 }
 
 #[tokio::test]
-async fn get_by_reference_and_the_as2_type() {
+async fn get_by_reference() {
     let fx = Fx::new().await;
     let g = fx.groups.create(draft("Chor")).await.unwrap();
     assert_eq!(
@@ -196,18 +172,6 @@ async fn get_by_reference_and_the_as2_type() {
     );
     let other = fs_group_directory::reference_of(fs_group_directory::object_id(7));
     assert_eq!(fx.groups.get_by_reference(&other).await.unwrap(), None);
-    let rows = fx
-        .groups
-        .store()
-        .read()
-        .await
-        .query(
-            "SELECT type FROM objects WHERE id = ?",
-            vec![fs_group::codec::id_value(g.id)],
-        )
-        .await
-        .unwrap();
-    assert!(matches!(&rows[0][0], Value::Text(t) if t == fs_group::as2::GROUP_TYPE));
 }
 
 #[tokio::test]

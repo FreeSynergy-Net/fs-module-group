@@ -16,7 +16,7 @@ pub struct Tx<'a>(pub(crate) v5::Conn<'a>);
 impl Tx<'_> {
     /// The layer's connection (for the layer's own functions: envelope, hold).
     #[must_use]
-    pub fn inner(&self) -> &v5::Conn<'_> {
+    pub(crate) fn inner(&self) -> &v5::Conn<'_> {
         &self.0
     }
 
@@ -24,7 +24,7 @@ impl Tx<'_> {
     ///
     /// # Errors
     /// `Storage` when the engine refuses.
-    pub async fn query(&self, sql: &str, params: Vec<Value>) -> Result<Vec<Row>> {
+    pub(crate) async fn query(&self, sql: &str, params: Vec<Value>) -> Result<Vec<Row>> {
         self.0.query(sql, params).await.map_err(adapt)
     }
 
@@ -32,7 +32,7 @@ impl Tx<'_> {
     ///
     /// # Errors
     /// `Storage` when the engine refuses.
-    pub async fn exec(&self, sql: &str, params: Vec<Value>) -> Result<u64> {
+    pub(crate) async fn exec(&self, sql: &str, params: Vec<Value>) -> Result<u64> {
         self.0.exec(sql, params).await.map_err(adapt)
     }
 
@@ -40,7 +40,7 @@ impl Tx<'_> {
     ///
     /// # Errors
     /// `Storage(Corrupt)` when a value does not fit its column.
-    pub async fn insert(&self, t: &Table, values: Vec<Value>) -> Result<()> {
+    pub(crate) async fn insert(&self, t: &Table, values: Vec<Value>) -> Result<()> {
         self.0.insert(t, values).await.map_err(adapt)
     }
 
@@ -48,7 +48,7 @@ impl Tx<'_> {
     ///
     /// # Errors
     /// As [`Tx::insert`].
-    pub async fn upsert(&self, t: &Table, key: &[&str], values: Vec<Value>) -> Result<()> {
+    pub(crate) async fn upsert(&self, t: &Table, key: &[&str], values: Vec<Value>) -> Result<()> {
         self.0.upsert(t, key, values).await.map_err(adapt)
     }
 
@@ -56,7 +56,7 @@ impl Tx<'_> {
     ///
     /// # Errors
     /// The error of `r`, or of the commit.
-    pub async fn finish<T>(self, r: Result<T>) -> Result<T> {
+    pub(crate) async fn finish<T>(self, r: Result<T>) -> Result<T> {
         match r {
             Ok(v) => self.0.finish(Ok(v)).await.map_err(adapt),
             Err(e) => {
@@ -74,7 +74,7 @@ impl Tx<'_> {
     ///
     /// # Errors
     /// The error of the outer result or of the commit, else the inner result.
-    pub async fn finish_kept<T>(self, r: Result<Result<T>>) -> Result<T> {
+    pub(crate) async fn finish_kept<T>(self, r: Result<Result<T>>) -> Result<T> {
         self.finish(r).await?
     }
 }

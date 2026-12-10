@@ -53,6 +53,8 @@ pub(crate) mod query_right;
 pub mod registry;
 pub(crate) mod restore_edges;
 pub mod roles;
+#[cfg(test)]
+mod row_shape_tests;
 pub(crate) mod rows;
 pub(crate) mod rows_invitation;
 pub(crate) mod rows_member;

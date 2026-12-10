@@ -115,7 +115,7 @@ impl LocalGroups {
         }
     }
 
-    /// The store (the tests look at the rows).
+    /// The store (only `Store::open` is public: every read and write of rows is `pub(crate)`, see `tests/public_surface.rs`).
     #[must_use]
     pub fn store(&self) -> &Store {
         &self.store

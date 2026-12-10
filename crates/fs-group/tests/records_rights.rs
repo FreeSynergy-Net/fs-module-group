@@ -11,7 +11,6 @@ use fs_group_directory::groups::{
     role_manager,
 };
 use fs_group_directory::person;
-use turso::Value;
 
 fn forbidden<T: std::fmt::Debug>(r: &Result<T, Error>) -> bool {
     matches!(
@@ -98,22 +97,4 @@ async fn a_decomposed_name_pages_without_skip_or_double() {
         all.items.iter().map(|s| s.id).collect::<Vec<_>>(),
         "pages of one must give the same groups in the same order"
     );
-}
-
-#[tokio::test]
-async fn a_membership_number_is_unique_in_its_group() {
-    let fx = Fx::new().await;
-    fx.groups.create(draft("Chor")).await.unwrap();
-    let rows = fx
-        .groups
-        .store()
-        .read()
-        .await
-        .query(
-            "SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name = 'group_membership_sequence' AND sql LIKE '%UNIQUE%'",
-            vec![],
-        )
-        .await
-        .unwrap();
-    assert!(matches!(rows[0][0], Value::Integer(1)), "{:?}", rows[0]);
 }

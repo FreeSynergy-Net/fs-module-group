@@ -103,3 +103,61 @@ fn an_asker_cannot_be_built_from_outside() {
         .collect();
     assert_eq!(made, ["provider_nest.rs"], "only the door makes an asker");
 }
+
+/// Every `pub` line of a source file that opens a function or type (the `pub(crate)` ones do not match).
+fn pub_items(name: &str) -> Vec<String> {
+    source(name)
+        .lines()
+        .map(str::trim)
+        .filter(|l| {
+            l.starts_with("pub fn ")
+                || l.starts_with("pub async fn ")
+                || l.starts_with("pub const fn ")
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn the_store_has_no_public_way_to_read_or_write_rows() {
+    // Anything that can run SQL or open a unit of work past the asker, the rights and the facts gate is crate-private.
+    let store = pub_items("store.rs");
+    assert_eq!(
+        store.len(),
+        1,
+        "only `Store::open` is public, found {store:?}"
+    );
+    assert!(store[0].starts_with("pub async fn open("), "{store:?}");
+    let s = source("store.rs");
+    assert!(s.contains("pub(crate) async fn begin("));
+    assert!(s.contains("pub(crate) async fn read("));
+}
+
+#[test]
+fn the_unit_of_work_has_no_public_function() {
+    let tx = pub_items("tx.rs");
+    assert!(tx.is_empty(), "the whole Tx API is pub(crate): {tx:?}");
+    let t = source("tx.rs");
+    for f in [
+        "inner",
+        "query",
+        "exec",
+        "insert",
+        "upsert",
+        "finish",
+        "finish_kept",
+    ] {
+        assert!(
+            t.lines().any(|l| {
+                let l = l.trim_start();
+                l.starts_with("pub(crate)") && l.contains(&format!("fn {f}("))
+                    || l.starts_with("pub(crate)") && l.contains(&format!("fn {f}<"))
+            }),
+            "`{f}` must be pub(crate)"
+        );
+    }
+    assert!(
+        source("lib.rs").contains("pub(crate) mod tx;"),
+        "the module of the unit of work stays crate-private"
+    );
+}

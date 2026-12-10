@@ -30,12 +30,12 @@ impl Store {
     ///
     /// # Errors
     /// `Storage` when the engine refuses.
-    pub async fn begin(&self) -> Result<Tx<'_>> {
+    pub(crate) async fn begin(&self) -> Result<Tx<'_>> {
         self.0.begin().await.map(Tx).map_err(adapt)
     }
 
     /// Lock the connection for reading (no transaction).
-    pub async fn read(&self) -> Tx<'_> {
+    pub(crate) async fn read(&self) -> Tx<'_> {
         Tx(self.0.read().await)
     }
 }
