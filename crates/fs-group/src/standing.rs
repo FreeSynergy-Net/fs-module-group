@@ -1,13 +1,12 @@
 //! What the asking person is in a group: her level (from her current memberships) and what that lets her do.
 //!
-//! Pattern: Specification (small pure rules over the memberships; no store access in the rules themselves). Stage 1 has
-//! no grants and no nesting, so the level is exactly the roles of her own current memberships: `owner` and `manager`
-//! hold `Manage` (and with it adding and removing members), `member` and no role only belong.
+//! Pattern: Specification (small rules over the memberships). The level is exactly the roles of her own current memberships:
+//! `owner` and `manager` hold `Manage`, `member` and no role only belong. What she may DO also counts grants (`holding`).
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef};
 use fs_group_directory::groups::{Error, Level, Result, Right, RoleRef, Visibility, role_owner};
 
-use crate::codec::{get_opt_text, id_value, person_values};
+use crate::codec::{get_id, get_opt_text, id_value, person_values};
 use crate::roles;
 use crate::tx::Tx;
 
@@ -28,6 +27,27 @@ pub async fn roles_of(
     .collect()
 }
 
+/// The id of the current membership that gives `who` `Manage` in `group` (owner or manager), if any.
+pub async fn managing_membership(
+    c: &Tx<'_>,
+    group: ObjectId,
+    who: &PersonRef,
+) -> Result<Option<ObjectId>> {
+    let [pid, part, _] = person_values(who)?;
+    for r in c
+        .query(
+            "SELECT id, role FROM group_membership WHERE grp = ? AND person_id = ? AND person_art = ? AND until IS NULL ORDER BY sequence",
+            vec![id_value(group), pid, part],
+        )
+        .await?
+    {
+        if roles::manages(roles::of_text(get_opt_text(&r, 1)?)?.as_ref()) {
+            return Ok(Some(get_id(&r, 0)?));
+        }
+    }
+    Ok(None)
+}
+
 /// The level of `who` in `group`.
 pub async fn level(c: &Tx<'_>, group: ObjectId, who: &PersonRef) -> Result<Level> {
     let held = roles_of(c, group, who).await?;
@@ -42,12 +62,12 @@ pub async fn level(c: &Tx<'_>, group: ObjectId, who: &PersonRef) -> Result<Level
     })
 }
 
-/// `Ok` when `who` holds the level that `right` needs in `group`; else `Forbidden`.
+/// `Ok` when `who` holds `right` in `group` (by a role, a grant, or a grant of a group she belongs to); else `Forbidden`.
 ///
 /// # Errors
 /// `Forbidden { group, right }`.
 pub async fn need(c: &Tx<'_>, group: ObjectId, who: &PersonRef, right: Right) -> Result<()> {
-    if level(c, group, who).await? >= Level::Manager {
+    if crate::holding::decide(c, group, who, right).await?.allowed {
         Ok(())
     } else {
         Err(Error::Forbidden { group, right })

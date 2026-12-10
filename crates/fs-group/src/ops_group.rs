@@ -5,13 +5,16 @@
 
 use fs_group_directory::groups::shared::Utc;
 use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{Error, Group, GroupDraft, GroupPatch, Result, Right};
+use fs_group_directory::groups::{
+    Error, Group, GroupDraft, GroupField, GroupPatch, HistoryKind, Result, Right,
+};
 use fs_group_directory::reference_of;
 use fs_objects::v5::envelope;
 
 use crate::as2::GROUP_TYPE;
 use crate::check;
 use crate::codec::adapt;
+use crate::history;
 use crate::owner::first_owner;
 use crate::registry::GROUP;
 use crate::rows::{load, values};
@@ -55,6 +58,7 @@ async fn create_in(c: &Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Re
         updated: Utc::from_millis(now),
     };
     c.insert(&GROUP, values(&group)).await?;
+    history::append(c, id, actor, now, &HistoryKind::Created).await?;
     first_owner(c, id, &group.name, actor, now).await?;
     Ok(group)
 }
@@ -95,41 +99,41 @@ async fn update_in(
     }
     let mut new = old.clone();
     let mut problems = Vec::new();
-    let mut changed = false;
+    let mut changed = Vec::new();
     if let Some(v) = p.name.filter(|v| *v != old.name) {
         check::name(&v, &mut problems);
         new.name = v;
-        changed = true;
+        changed.push(GroupField::Name);
     }
     if let Some(v) = p.kind.filter(|v| *v != old.kind) {
         check::kind(v.as_deref(), &mut problems);
         new.kind = v;
-        changed = true;
+        changed.push(GroupField::Kind);
     }
     if let Some(v) = p.description.filter(|v| *v != old.description) {
         check::description(v.as_deref(), &mut problems);
         new.description = v;
-        changed = true;
+        changed.push(GroupField::Description);
     }
     if let Some(v) = p.default_mode.filter(|v| *v != old.default_mode) {
         new.default_mode = v;
-        changed = true;
+        changed.push(GroupField::DefaultMode);
     }
     if let Some(v) = p.visibility.filter(|v| *v != old.visibility) {
         new.visibility = v;
-        changed = true;
+        changed.push(GroupField::Visibility);
     }
     if let Some(v) = p.sensitive.filter(|v| *v != old.sensitive) {
         new.sensitive = v;
-        changed = true;
+        changed.push(GroupField::Sensitive);
     }
     if let Some(v) = p.mirror.filter(|v| *v != old.mirror) {
         new.mirror = v;
-        changed = true;
+        changed.push(GroupField::Mirror);
     }
     check::mirrored(new.mirror, new.sensitive, &mut problems);
     check::done(problems)?;
-    if !changed {
+    if changed.is_empty() {
         return Ok(old);
     }
     if new.sensitive != old.sensitive {
@@ -146,5 +150,6 @@ async fn update_in(
         .map_err(adapt)?;
     new.updated = Utc::from_millis(now);
     c.upsert(&GROUP, &["id"], values(&new)).await?;
+    history::append(c, id, actor, now, &HistoryKind::Updated { fields: changed }).await?;
     Ok(new)
 }

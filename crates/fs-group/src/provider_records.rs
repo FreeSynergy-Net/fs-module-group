@@ -21,7 +21,9 @@ impl GroupRecords for LocalGroups {
         after: Option<&Place>,
         size: usize,
     ) -> Result<Page<GroupSummary>> {
-        query::list(&self.store.read().await, &self.actor(), q, after, size).await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        query::list(&self.store.read().await, &a, q, after, size).await
     }
 
     async fn get(&self, id: ObjectId) -> Result<Option<Group>> {
@@ -71,6 +73,7 @@ impl GroupRecords for LocalGroups {
     async fn restore(&self, id: ObjectId) -> Result<Group> {
         ops_trash::restore(
             self.store.begin().await?,
+            self.depth,
             &self.actor(),
             self.clock.now(),
             id,

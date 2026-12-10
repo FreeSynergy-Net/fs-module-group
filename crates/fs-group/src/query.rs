@@ -8,7 +8,11 @@ use fs_group_directory::groups::shared::{ObjectId, Page, Place};
 use fs_group_directory::groups::{GroupQuery, GroupSummary, ParentFilter, Result};
 use turso::Value;
 
-use crate::codec::{get_int, id_value, no_group, person_values, text};
+use std::collections::BTreeSet;
+
+use crate::asker::Asker;
+use crate::codec::{get_int, id_value, person_values, text};
+use crate::nest_load::load as load_tree;
 use crate::rows::{Row, SELECT, load, read, summary};
 use crate::standing;
 use crate::tx::Tx;
@@ -56,21 +60,31 @@ async fn members_seen(c: &Tx<'_>, row: &Row, actor: &PersonRef) -> Result<Option
 /// `NotFound` for `ChildrenOf` an unknown group; `Storage` for the engine or a damaged row.
 pub async fn list(
     c: &Tx<'_>,
-    actor: &PersonRef,
+    a: &Asker<'_>,
     q: &GroupQuery,
     after: Option<&Place>,
     size: usize,
 ) -> Result<Page<GroupSummary>> {
-    if let ParentFilter::ChildrenOf(id) = q.parent {
-        // Stage 1 has no nesting: a known group has no children, an unknown one is NotFound like everywhere.
-        return match load(c, id).await? {
-            Some(r) if r.deleted.is_none() => Ok(Page {
-                items: Vec::new(),
-                next: None,
-            }),
-            _ => Err(no_group(id)),
-        };
-    }
+    let actor = a.actor();
+    let tree = load_tree(c, a.limit(), false).await?;
+    // The edges the asker may know of: a parent or child she may not see does not count (for an AI a sensitive one).
+    let seen: Vec<_> = tree
+        .edges
+        .iter()
+        .filter(|e| a.visible(&tree, e.child).is_ok() && a.visible(&tree, e.parent).is_ok())
+        .collect();
+    let children_of: Option<BTreeSet<ObjectId>> = match q.parent {
+        ParentFilter::ChildrenOf(id) => {
+            a.visible(&tree, id)?;
+            Some(
+                seen.iter()
+                    .filter(|e| e.parent == id)
+                    .map(|e| e.child)
+                    .collect(),
+            )
+        }
+        _ => None,
+    };
     let mut sql = format!("{SELECT} WHERE 1 = 1");
     let mut params: Vec<Value> = Vec::new();
     if !q.include_deleted {
@@ -92,7 +106,12 @@ pub async fn list(
     let mut rows = Vec::new();
     for r in c.query(&sql, params).await? {
         let row = read(&r)?;
-        if !matches(&row, &needle) {
+        let id = row.group.id;
+        let parents = seen.iter().filter(|e| e.child == id).count();
+        if !matches(&row, &needle)
+            || children_of.as_ref().is_some_and(|set| !set.contains(&id))
+            || (q.parent == ParentFilter::Roots && parents > 0)
+        {
             continue;
         }
         // A member filter tells "she is in this group": only herself and who may see the members learn that. Left
@@ -119,7 +138,13 @@ pub async fn list(
         .flatten();
     let mut items = Vec::new();
     for row in &rows {
-        items.push(summary(row, members_seen(c, row, actor).await?));
+        let id = row.group.id;
+        let mut s = summary(row, members_seen(c, row, actor).await?);
+        s.parents =
+            u32::try_from(seen.iter().filter(|e| e.child == id).count()).unwrap_or(u32::MAX);
+        s.children =
+            u32::try_from(seen.iter().filter(|e| e.parent == id).count()).unwrap_or(u32::MAX);
+        items.push(s);
     }
     Ok(Page { items, next })
 }

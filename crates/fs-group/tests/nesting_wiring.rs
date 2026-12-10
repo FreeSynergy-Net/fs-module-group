@@ -1,7 +1,7 @@
-//! Cases of the module's wiring of nesting that no contract rule runs: who answers a request, the facts rule (only a known human
-//! approves, sees a sensitive group or joins) and the revision a mode-change request was made against.
+//! Cases of the module's wiring of nesting that no contract rule runs: the facts rule (only a known human approves, sees a
+//! sensitive group or joins; an unknown person is refused, never labelled) and the revision a mode-change request was made against.
 //!
-//! Pattern: Test fixture cases (one provider, one handle per asking person via `as_actor`). These stay after N-2b (module wiring).
+//! Pattern: Test fixture cases (one provider, one handle per asking person via `as_actor`). The contract rules (N-2b) cover who asks and who answers; these rows stay.
 
 #![allow(clippy::many_single_char_names)]
 
@@ -11,59 +11,8 @@ use common::{Fx, draft, made};
 use fs_group_directory::groups::shared::{ObjectId, PersonRef};
 use fs_group_directory::groups::{
     Error, GroupMemberships, GroupNestings, GroupRecords, NestOutcome, NestingMode, NestingSide,
-    RequestAnswer, RequestSide, RequestState, Right,
+    RequestAnswer, Right,
 };
-
-#[tokio::test]
-async fn one_side_asks_and_the_other_side_answers() {
-    let fx = Fx::new().await;
-    let groups = fx.groups.as_actor(fx.me.clone());
-    let parent = made(&fx, "parent").await;
-    let other = fx.people.human("Other");
-    let theirs = fx.groups.as_actor(other.clone());
-    let child = theirs.create(draft("child")).await.unwrap().id;
-    let Ok(NestOutcome::Requested(r)) = theirs
-        .request_nesting(child, parent, NestingMode::BottomUp)
-        .await
-    else {
-        panic!("a request")
-    };
-    assert_eq!(r.state, RequestState::Pending);
-    assert!(
-        groups
-            .nesting_requests(parent, RequestSide::Incoming)
-            .await
-            .unwrap()
-            .iter()
-            .any(|q| q.id == r.id)
-    );
-    assert!(matches!(
-        theirs
-            .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)
-            .await,
-        Err(Error::Forbidden {
-            right: Right::Manage,
-            ..
-        })
-    ));
-    assert!(
-        matches!(groups.request_nesting(child, parent, NestingMode::Single).await, Err(Error::AlreadyThere(id)) if id == r.id)
-    );
-    let done = groups
-        .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)
-        .await
-        .unwrap();
-    assert_eq!(done.state, RequestState::Approved);
-    let edge = &groups.nestings(child, NestingSide::AsChild).await.unwrap()[0];
-    assert_eq!(edge.linked_by, other);
-    assert!(edge.approved_by.is_some());
-    assert!(matches!(
-        groups
-            .answer_nesting_request(r.id, done.revision, RequestAnswer::Decline)
-            .await,
-        Err(Error::RequestClosed(RequestState::Approved))
-    ));
-}
 
 /// Two humans: `me` owns `parent`, `other` owns `child`; `other` asks, `me` answers.
 async fn asked(

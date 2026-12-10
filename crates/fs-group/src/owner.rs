@@ -3,13 +3,14 @@
 //! Pattern: Factory (one function builds the row of the first membership; the other ways to join come with `GroupMemberships`).
 //! The membership is an object of its own (envelope, type `Relationship`) in the same transaction as the group.
 
-use fs_group_directory::groups::Result;
 use fs_group_directory::groups::role_owner;
 use fs_group_directory::groups::shared::{BasicValue, ObjectId, PersonRef};
+use fs_group_directory::groups::{HistoryKind, Result};
 use fs_objects::v5::envelope;
 
 use crate::as2::MEMBERSHIP_TYPE;
 use crate::codec::{adapt, art_word, id_value, int, opt_text, text};
+use crate::history;
 use crate::registry::MEMBERSHIP;
 use crate::tx::Tx;
 
@@ -43,5 +44,10 @@ pub async fn first_owner(
             int(1),
         ],
     )
-    .await
+    .await?;
+    let entry = HistoryKind::MemberAdded {
+        person: who.clone(),
+        role: Some(role_owner()),
+    };
+    history::append(c, group, who, now, &entry).await
 }

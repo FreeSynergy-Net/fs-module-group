@@ -6,6 +6,8 @@
 //! Step 2 adds the nesting traits: `group_nesting` (the edge between two groups, with its mode, who linked it and who agreed; a
 //! removed edge keeps its row with `until`) and `group_nesting_request` (the open or answered request for an edge or a mode change).
 //!
+//! Step 3 adds the rights: `group_grant` (a right on a group held by a person or a group; a revoked grant keeps its row with `until`).
+//!
 //! Tables: `group_group` (the group: name, kind, description, flags, owner of the envelope) and `group_membership` (the
 //! membership: group, person by reference and art, role, `since`, `until`; status is derived, never stored).
 
@@ -153,19 +155,53 @@ pub const NESTING_REQUEST: Table = Table {
     ],
 };
 
+/// The words of a right (`Right`): the stored form of a grant.
+pub const RIGHTS: &[&str] = &["read", "add_members", "remove_members", "manage"];
+
+/// One grant: `right` on the group `grp` held by `holder` (a person, a profile or a group, by id and kind). A revoked grant keeps
+/// its row with `until`.
+pub const GRANT: Table = Table {
+    name: "group_grant",
+    cols: &[
+        Col::req("id", Ref),
+        Col::req("grp", Ref),
+        Col::req("holder_id", Iri),
+        Col::req("holder_art", Enum(ART)),
+        Col::req("right", Enum(RIGHTS)),
+        Col::req("granted_by", Iri),
+        Col::req("granted_by_art", Enum(ART)),
+        Col::req("granted", Utc),
+        Col::opt("until", Utc),
+    ],
+    constraints: &[
+        "PRIMARY KEY (id)",
+        "FOREIGN KEY (id) REFERENCES objects(id) ON DELETE CASCADE",
+        "FOREIGN KEY (grp) REFERENCES group_group(id)",
+    ],
+    indexes: &["CREATE INDEX IF NOT EXISTS group_grant_group ON group_grant (grp)"],
+};
+
 /// All tables of step 1.
 pub const STEP1: [Table; 2] = [GROUP, MEMBERSHIP];
 
 /// The tables of step 2 (the nesting traits).
 pub const STEP2: [Table; 2] = [NESTING, NESTING_REQUEST];
 
+/// The table of step 3 (the rights).
+pub const STEP3: [Table; 1] = [GRANT];
+
 /// Every table of the domain.
-pub const ALL_TABLES: [Table; 4] = [GROUP, MEMBERSHIP, NESTING, NESTING_REQUEST];
+pub const ALL_TABLES: [Table; 5] = [GROUP, MEMBERSHIP, NESTING, NESTING_REQUEST, GRANT];
 
 /// Dependent objects whose envelopes go with the group at the final delete: its memberships, and the edges and requests that
 /// name it on either side (these tables name the group by a foreign key without `ON DELETE CASCADE`, so a group at the end of
 /// its trash period would otherwise block the period run).
 const CHILDREN: &[Child] = &[
+    Child {
+        table: "group_grant",
+        parent: "grp",
+        object: "id",
+    },
     Child {
         table: "group_membership",
         parent: "grp",
@@ -198,6 +234,10 @@ pub const DOMAIN: Domain = Domain::new(
     PREFIX,
     "group: groups of people, their memberships and the nesting of groups",
     &ALL_TABLES,
-    &[Step::Create(&STEP1), Step::Create(&STEP2)],
+    &[
+        Step::Create(&STEP1),
+        Step::Create(&STEP2),
+        Step::Create(&STEP3),
+    ],
 )
 .with_children(CHILDREN);

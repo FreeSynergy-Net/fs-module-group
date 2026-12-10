@@ -87,9 +87,14 @@ pub async fn guard_owner(c: &Tx<'_>, actor: &PersonRef, m: &Membership) -> Resul
 
 /// Taking `Manage` away from `m` (leaving, or a role without it) must leave somebody who has it.
 pub async fn keep_a_manager(c: &Tx<'_>, m: &Membership, new_role: Option<&RoleRef>) -> Result<()> {
+    let by_grant = crate::grants::of_group(c, m.group)
+        .await?
+        .iter()
+        .filter(|g| g.right == Right::Manage)
+        .count();
     if crate::roles::manages(m.role.as_ref())
         && !crate::roles::manages(new_role)
-        && holders(c, m.group).await?.0 <= 1
+        && holders(c, m.group).await?.0 + by_grant <= 1
     {
         return Err(Error::LastManager);
     }

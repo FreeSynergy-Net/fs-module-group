@@ -6,8 +6,8 @@
 
 use fs_group_directory::groups::shared::{ObjectId, Revision};
 use fs_group_directory::groups::{
-    Error, Missing, NestingRequest, NestingRequestKind, NestingSide, RequestAnswer, RequestSide,
-    RequestState, Result, Right,
+    Error, HistoryKind, Missing, NestingRequest, NestingRequestKind, NestingSide, RequestAnswer,
+    RequestSide, RequestState, Result, Right,
 };
 
 use crate::asker::Asker;
@@ -18,7 +18,7 @@ use crate::ops_member_check::cas_revision;
 use crate::rows_nesting::{load as edge_by_id, of_pair};
 use crate::rows_request::{SELECT, load as request_by_id, read, stamped};
 use crate::tx::Tx;
-use crate::{edge_mode, pending};
+use crate::{edge_mode, history, pending};
 
 /// The requests the group takes part in, oldest first (`Manage` of the group needed).
 ///
@@ -103,8 +103,13 @@ async fn answer_in(
     a.need_manage(c, asked_group(&q)).await?;
     cas_revision(q.revision, expected)?;
     pending::of(q.state).ensure_open()?;
+    let pair = Pair {
+        child: q.child,
+        parent: q.parent,
+    };
     if answer == RequestAnswer::Decline {
-        return write::close(c, a.now(), &q, RequestState::Declined, Some(a.actor())).await;
+        let done = write::close(c, a.now(), &q, RequestState::Declined, Some(a.actor())).await?;
+        return answered(c, a, pair, done).await;
     }
     let name = l
         .facts
@@ -132,6 +137,10 @@ async fn answer_in(
                 Some(a.actor().clone()),
             )
             .await?;
+            history::append_edge(c, pair, a.actor(), a.now(), |other| {
+                HistoryKind::NestingLinked { other, mode }
+            })
+            .await?;
         }
         NestingRequestKind::ChangeMode { nesting, to, .. } => {
             // The edge is gone or has been written since the request (a mode, a move, a removal, also a flip and back): `Changed`.
@@ -149,9 +158,35 @@ async fn answer_in(
                 .change_mode(&q.child, &q.parent, edge_mode::of(to).rule())
                 .map_err(contract)?;
             write::mode(c, a.now(), &edge, to).await?;
+            history::append_edge(c, pair, a.actor(), a.now(), |other| {
+                HistoryKind::NestingModeChanged {
+                    other,
+                    from: edge.mode,
+                    to,
+                }
+            })
+            .await?;
         }
     }
-    write::close(c, a.now(), &q, RequestState::Approved, Some(a.actor())).await
+    let done = write::close(c, a.now(), &q, RequestState::Approved, Some(a.actor())).await?;
+    answered(c, a, pair, done).await
+}
+
+/// Write the answer (or the withdrawal) of a request to the log of both groups.
+async fn answered(
+    c: &Tx<'_>,
+    a: &Asker<'_>,
+    pair: Pair,
+    done: NestingRequest,
+) -> Result<NestingRequest> {
+    history::append_edge(c, pair, a.actor(), a.now(), |other| {
+        HistoryKind::NestingAnswered {
+            other,
+            state: done.state,
+        }
+    })
+    .await?;
+    Ok(done)
 }
 
 /// Withdraw a request: who asked, or a manager of the asking side.
@@ -188,5 +223,10 @@ async fn withdraw_in(
     }
     cas_revision(q.revision, expected)?;
     pending::of(q.state).ensure_open()?;
-    write::close(c, a.now(), &q, RequestState::Withdrawn, None).await
+    let pair = Pair {
+        child: q.child,
+        parent: q.parent,
+    };
+    let done = write::close(c, a.now(), &q, RequestState::Withdrawn, None).await?;
+    answered(c, a, pair, done).await
 }

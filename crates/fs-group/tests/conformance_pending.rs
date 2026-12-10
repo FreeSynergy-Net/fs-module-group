@@ -5,9 +5,10 @@
 //! line here, and a rule that starts or stops being skipped without a change of this list is red).
 //!
 //! The contract 0.6.1 has no "expected red" marker: a part the fixture does not offer makes its rules SKIPPED, never
-//! passed, and the skip message names the missing parts. `LocalGroups` carries `GroupRecords`, `GroupMemberships` and (N-2)
-//! `GroupNestings`; the fixture (`common/fixture.rs`) gets `invitations()` with N-4. The rules `deep` and `requests` and the
-//! nesting part of `mirror` and `single cycle` run now; the rest of the nesting rules also need `GroupRights`.
+//! passed, and the skip message names the missing parts. `LocalGroups` carries `GroupRecords`, `GroupMemberships`,
+//! `GroupNestings` (N-2), `GroupRights` and `GroupLog` (N-2b/N-2c); the fixture (`common/fixture.rs`) gets `invitations()` with N-4.
+//! The rules `groups`, `nesting`, `deep`, `directions`, `requests`, `leaving` and `rights` run now; `hidden` and `invitations`
+//! wait for `GroupInvitations`, the nesting part of `mirror` and `single cycle` runs and its mirror part waits for the mirror.
 
 mod common;
 
@@ -33,28 +34,17 @@ struct Pending {
     reason: &'static str,
 }
 
-const NEST: &str = "needs GroupRights (grants and may_do over the member graph): not part of N-2: moves to package N-2b (GroupRights), later";
 const MIRROR: &str = "the nesting part runs; its mirror part needs Mirroring and a directory: the Kanidm mirror step (KA-5/6/8), not part of N-2";
 const INV: &str = "GroupInvitations is not carried: invitation table + pending-request base, N-4 of CUT-group-nesting-invitations.md";
-const RIGHTS: &str =
-    "GroupRights and GroupLog are not carried: not part of N-2/N-4, own later step of the module";
+const RESTORE: &str = "restore answers Changed when the deleted group moved since the deletion: needs the revision stored at the deletion and the fixture mutator touch_deleted, card in checklist/fs-module-group.md";
+const HIDDEN: &str = "the rights and the log run; the rule also needs GroupInvitations: N-4 of CUT-group-nesting-invitations.md";
 
 /// In the order `run_conformance` lists the rules. Only ever delete a line here, when its rule runs.
-const PENDING: [Pending; 9] = [
+const PENDING: [Pending; 5] = [
     Pending {
         entry: Entry::Log,
-        skip: "groups: needs GroupRights + GroupLog",
-        reason: RIGHTS,
-    },
-    Pending {
-        entry: Entry::Rights,
-        skip: "nesting: needs GroupRights",
-        reason: NEST,
-    },
-    Pending {
-        entry: Entry::Rights,
-        skip: "directions: needs GroupRights",
-        reason: NEST,
+        skip: "restore: Changed (the fixture cannot touch a deleted group)",
+        reason: RESTORE,
     },
     Pending {
         entry: Entry::Invitations,
@@ -62,19 +52,9 @@ const PENDING: [Pending; 9] = [
         reason: INV,
     },
     Pending {
-        entry: Entry::Rights,
-        skip: "leaving: needs GroupRights",
-        reason: NEST,
-    },
-    Pending {
         entry: Entry::Log,
-        skip: "rights: needs GroupRights + GroupLog",
-        reason: RIGHTS,
-    },
-    Pending {
-        entry: Entry::Log,
-        skip: "hidden: needs GroupInvitations + GroupRights + GroupLog",
-        reason: "needs N-2, N-4 and the rights/log step together",
+        skip: "hidden: needs GroupInvitations",
+        reason: HIDDEN,
     },
     Pending {
         entry: Entry::Nestings,

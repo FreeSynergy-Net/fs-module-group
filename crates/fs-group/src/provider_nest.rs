@@ -1,8 +1,8 @@
 //! `GroupNestings` for `LocalGroups`: one line per method, the work is in `ops_nest`, `ops_nest_request` and `query_nest`.
 //!
 //! Pattern: Adapter (trait to the typed store). The asking person, the clock and the depth limit travel as one `Asker`; whether
-//! the asker is a human comes from the facts port. Limits said once: the log and the mirror are not part of this
-//! step, and the groups an AI may not see are the sensitive ones (admin groups come with the rights step).
+//! the asker is a human comes from the facts port. Limits said once: the mirror is not part of this
+//! step, and the groups an AI may not see are the sensitive ones (the admin-role rule of an AI waits for the `hidden` rules, N-4).
 
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};

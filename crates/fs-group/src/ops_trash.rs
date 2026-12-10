@@ -6,7 +6,8 @@
 //! length as `TRASH_MS` of the contract.
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{Deleted, Error, Group, Level, Result, Right};
+use fs_group_directory::groups::{Deleted, Error, Group, HistoryKind, Level, Result, Right};
+use fs_lib_group_nesting::DepthLimit;
 use fs_objects::v5::envelope;
 use fs_objects::v5::error::Error as LayerError;
 
@@ -14,6 +15,7 @@ use crate::codec::{adapt, no_group};
 use crate::rows::load;
 use crate::standing::{self, need};
 use crate::tx::Tx;
+use crate::{history, restore_edges};
 
 /// Delete a group: it goes to the trash with its memberships, restorable until the end of the period.
 ///
@@ -60,6 +62,7 @@ async fn delete_in(
         vec![crate::codec::id_value(id), crate::codec::id_value(id)],
     )
     .await?;
+    history::append(c, id, actor, now, &HistoryKind::Deleted).await?;
     Ok(Deleted {
         id,
         restorable_until: Utc::from_millis(until),
@@ -70,12 +73,24 @@ async fn delete_in(
 ///
 /// # Errors
 /// `NotRestorable` (unknown, not in the trash, or the period is over), `Forbidden(Manage)`.
-pub async fn restore(c: Tx<'_>, actor: &PersonRef, now: i64, id: ObjectId) -> Result<Group> {
-    let r = restore_in(&c, actor, now, id).await;
+pub async fn restore(
+    c: Tx<'_>,
+    limit: DepthLimit,
+    actor: &PersonRef,
+    now: i64,
+    id: ObjectId,
+) -> Result<Group> {
+    let r = restore_in(&c, limit, actor, now, id).await;
     c.finish(r).await
 }
 
-async fn restore_in(c: &Tx<'_>, actor: &PersonRef, now: i64, id: ObjectId) -> Result<Group> {
+async fn restore_in(
+    c: &Tx<'_>,
+    limit: DepthLimit,
+    actor: &PersonRef,
+    now: i64,
+    id: ObjectId,
+) -> Result<Group> {
     match load(c, id).await? {
         Some(row) if row.deleted.is_some() => {}
         _ => return Err(Error::NotRestorable(id)),
@@ -86,6 +101,8 @@ async fn restore_in(c: &Tx<'_>, actor: &PersonRef, now: i64, id: ObjectId) -> Re
         Err(LayerError::NotFound(_)) => return Err(Error::NotRestorable(id)),
         Err(e) => return Err(adapt(e)),
     }
+    history::append(c, id, actor, now, &HistoryKind::Restored).await?;
+    restore_edges::recheck(c, limit, actor, now, id).await?;
     load(c, id)
         .await?
         .map(|row| row.group)

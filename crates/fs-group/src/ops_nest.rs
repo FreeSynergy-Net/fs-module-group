@@ -3,17 +3,16 @@
 //! Pattern: Transaction script (load, ask the rule crate, then write; compare-and-set on the revision). The rules of cycles,
 //! depth and sensitive flow are the rule crate's, never decided here. Rights: `Manage` on one side makes a request to the other,
 //! on both makes the edge at once; weakening to the mode that carries nothing and removing need one side. Who may do what with a
-//! mode is asked of the mode object. Not here: the log and the mirror (own steps of the module).
+//! mode is asked of the mode object. Every write appends to the log of both groups (`history`). Not here: the mirror (own step of the module).
 
 use fs_group_directory::groups::shared::{ObjectId, Revision};
 use fs_group_directory::groups::{
-    Error, Missing, NestOutcome, Nesting, NestingEffect, NestingMode, NestingRequestKind,
-    NestingSide, Result,
+    Error, HistoryKind, Missing, NestOutcome, Nesting, NestingEffect, NestingMode,
+    NestingRequestKind, NestingSide, Result,
 };
 
 use crate::asker::Asker;
 use crate::codec::id_value;
-use crate::edge_mode;
 use crate::nest_error::contract;
 use crate::nest_load::{Loaded, load};
 use crate::nest_write::{self as write, Pair};
@@ -21,6 +20,7 @@ use crate::ops_member_check::cas_revision;
 use crate::rows_nesting::{load as edge_by_id, of_pair};
 use crate::rows_request::{open_for, stamp};
 use crate::tx::Tx;
+use crate::{edge_mode, history};
 
 /// The two sides the asker manages: (child, parent).
 async fn sides(
@@ -112,6 +112,10 @@ async fn request_in(
             None,
         )
         .await?;
+        history::append_edge(c, Pair { child, parent }, a.actor(), a.now(), |other| {
+            HistoryKind::NestingLinked { other, mode }
+        })
+        .await?;
         return Ok(NestOutcome::Linked(e));
     }
     let q = write::request(
@@ -123,6 +127,10 @@ async fn request_in(
         NestingRequestKind::Link { mode },
         asked(mc),
     )
+    .await?;
+    history::append_edge(c, Pair { child, parent }, a.actor(), a.now(), |other| {
+        HistoryKind::NestingRequested { other, mode }
+    })
     .await?;
     Ok(NestOutcome::Requested(q))
 }
@@ -164,10 +172,21 @@ async fn change_mode_in(
         .tree
         .change_mode(&edge.child, &edge.parent, to.rule())
         .map_err(contract)?;
+    let pair = Pair {
+        child: edge.child,
+        parent: edge.parent,
+    };
     if !to.needs_both_sides() || (mc && mp) {
-        return Ok(NestOutcome::Linked(
-            write::mode(c, a.now(), &edge, mode).await?,
-        ));
+        let done = write::mode(c, a.now(), &edge, mode).await?;
+        history::append_edge(c, pair, a.actor(), a.now(), |other| {
+            HistoryKind::NestingModeChanged {
+                other,
+                from: edge.mode,
+                to: mode,
+            }
+        })
+        .await?;
+        return Ok(NestOutcome::Linked(done));
     }
     let kind = NestingRequestKind::ChangeMode {
         nesting: id,
@@ -189,6 +208,10 @@ async fn change_mode_in(
     )
     .await?;
     stamp(c, q.id, edge.revision).await?;
+    history::append_edge(c, pair, a.actor(), a.now(), |other| {
+        HistoryKind::NestingRequested { other, mode }
+    })
+    .await?;
     Ok(NestOutcome::Requested(q))
 }
 
@@ -213,6 +236,14 @@ async fn remove_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) 
         "child = ? AND parent = ?",
         vec![id_value(e.child), id_value(e.parent)],
     )
+    .await?;
+    let pair = Pair {
+        child: e.child,
+        parent: e.parent,
+    };
+    history::append_edge(c, pair, a.actor(), a.now(), |other| {
+        HistoryKind::NestingRemoved { other }
+    })
     .await
 }
 

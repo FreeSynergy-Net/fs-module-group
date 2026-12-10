@@ -17,3 +17,5 @@ pub const AS2_TYPE: &str = "application/activity+json";
 pub const NESTING_TYPE: &str = "Relationship";
 /// AS2 type of a request for such an edge or for a change of its mode: an `Offer` to the other side.
 pub const NESTING_REQUEST_TYPE: &str = "Offer";
+/// AS2 type of a grant: a `Relationship` (the holder holds a right at the group).
+pub const GRANT_TYPE: &str = "Relationship";

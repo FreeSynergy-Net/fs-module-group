@@ -7,12 +7,14 @@
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
 use fs_group_directory::groups::{
-    Error, Membership, Missing, PersonDirectory, PersonFacts, Result, Right, RoleRef, Unreachable,
+    Error, HistoryKind, Membership, Missing, PersonDirectory, PersonFacts, Result, Right, RoleRef,
+    Unreachable,
 };
 use fs_objects::v5::envelope;
 
 use crate::as2::MEMBERSHIP_TYPE;
 use crate::codec::{adapt, id_value, int};
+use crate::history;
 use crate::ops_member_check::{
     already_there, by_id, cas, check_shape, group_name, guard_owner, keep_a_manager, next_sequence,
 };
@@ -96,6 +98,11 @@ async fn add_in(
         actor.clone(),
     );
     m.role = role.cloned();
+    let entry = HistoryKind::MemberAdded {
+        person: person.clone(),
+        role: role.cloned(),
+    };
+    history::append(c, group, actor, now, &entry).await?;
     Ok(m)
 }
 
@@ -148,6 +155,12 @@ async fn set_role_in(
     m.revision = envelope::bump(c.inner(), id, expected, None, now)
         .await
         .map_err(adapt)?;
+    let entry = HistoryKind::RoleChanged {
+        person: m.person.clone(),
+        from: m.role.clone(),
+        to: role.cloned(),
+    };
+    history::append(c, m.group, actor, now, &entry).await?;
     m.role = role.cloned();
     Ok(m)
 }
@@ -189,5 +202,8 @@ async fn remove_in(
     envelope::bump(c.inner(), id, expected, None, now)
         .await
         .map_err(adapt)?;
-    Ok(())
+    let entry = HistoryKind::MemberRemoved {
+        person: m.person.clone(),
+    };
+    history::append(c, m.group, actor, now, &entry).await
 }

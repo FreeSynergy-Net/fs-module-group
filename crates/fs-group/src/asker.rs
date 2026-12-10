@@ -83,8 +83,44 @@ impl Asker<'_> {
         if !self.human {
             return Ok(false);
         }
-        Ok(standing::level(c, group, self.actor).await?
-            >= fs_group_directory::groups::Level::Manager)
+        Ok(crate::holding::decide(c, group, self.actor, Right::Manage)
+            .await?
+            .allowed)
+    }
+
+    /// Whether the asker is named a human by the facts port (anything else may not hold `Manage`).
+    #[must_use]
+    pub fn is_human(&self) -> bool {
+        self.human
+    }
+
+    /// The row of a living group the asker may know of (an unknown, trashed or, for an AI, sensitive group is `NotFound`).
+    ///
+    /// # Errors
+    /// `NotFound`, `Storage`.
+    pub async fn open(&self, c: &Tx<'_>, group: ObjectId) -> Result<crate::rows::Row> {
+        match crate::rows::load(c, group).await? {
+            Some(r) if r.deleted.is_none() && (self.human || !r.group.sensitive) => Ok(r),
+            _ => Err(no_group(group)),
+        }
+    }
+
+    /// Whether the asker may read the log, the grants and the member list of an existing group: its visibility lets her, or she
+    /// holds a right (`Read` is covered by every right). A group an AI may not know is not readable.
+    ///
+    /// # Errors
+    /// `Storage`.
+    pub async fn can_read(&self, c: &Tx<'_>, group: &crate::rows::Row) -> Result<bool> {
+        let g = &group.group;
+        if !self.human && g.sensitive {
+            return Ok(false);
+        }
+        if standing::may_see(c, g.id, g.visibility, g.sensitive, self.actor).await? {
+            return Ok(true);
+        }
+        Ok(crate::holding::decide(c, g.id, self.actor, Right::Read)
+            .await?
+            .allowed)
     }
 
     /// `Ok` when the asker holds `Manage` of `group`; else `Forbidden`.
