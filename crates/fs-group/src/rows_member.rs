@@ -61,28 +61,32 @@ pub fn read(r: &crate::codec::Row) -> Result<Row> {
     })
 }
 
+/// A membership about to be written: who joins which group, with which role, when, who added her, and the invitation she came by.
+pub struct New<'a> {
+    pub id: ObjectId,
+    pub group: ObjectId,
+    pub person: &'a PersonRef,
+    pub role: Option<&'a RoleRef>,
+    pub since: i64,
+    pub by: &'a PersonRef,
+    pub sequence: i64,
+    pub from_invitation: Option<ObjectId>,
+}
+
 /// The values of a new membership in the column order of `group_membership`.
-pub fn values(
-    id: ObjectId,
-    group: ObjectId,
-    person: &PersonRef,
-    role: Option<&RoleRef>,
-    since: i64,
-    by: &PersonRef,
-    sequence: i64,
-) -> Result<Vec<Value>> {
-    let [pid, part, _] = person_values(person)?;
+pub fn values(m: &New<'_>) -> Result<Vec<Value>> {
+    let [pid, part, _] = person_values(m.person)?;
     Ok(vec![
-        id_value(id),
-        id_value(group),
+        id_value(m.id),
+        id_value(m.group),
         pid,
         part,
-        opt_text(roles::text_of(role).as_deref()),
-        int(since),
+        opt_text(roles::text_of(m.role).as_deref()),
+        int(m.since),
         opt_int(None),
-        crate::codec::text(&by.id.canonical()),
-        opt_int(None),
-        int(sequence),
+        crate::codec::text(&m.by.id.canonical()),
+        m.from_invitation.map_or(Value::Null, id_value),
+        int(m.sequence),
     ])
 }
 

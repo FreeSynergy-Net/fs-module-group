@@ -13,7 +13,7 @@ fn source(name: &str) -> String {
 }
 
 /// Modules that decide who may do what or write rows: never `pub`.
-const HIDDEN: [&str; 21] = [
+const HIDDEN: [&str; 28] = [
     "asker",
     "ops_group",
     "ops_member",
@@ -35,6 +35,13 @@ const HIDDEN: [&str; 21] = [
     "holding",
     "restore_edges",
     "provider_rights",
+    "invitation_status",
+    "invite_write",
+    "ops_invite",
+    "ops_invite_answer",
+    "provider_invite",
+    "query_invite",
+    "rows_invitation",
 ];
 
 #[test]

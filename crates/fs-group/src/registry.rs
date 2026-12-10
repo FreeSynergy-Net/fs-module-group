@@ -8,6 +8,8 @@
 //!
 //! Step 3 adds the rights: `group_grant` (a right on a group held by a person or a group; a revoked grant keeps its row with `until`).
 //!
+//! Step 4 adds the invitations: `group_invitation` (an invitation of a person to a group; an answered one keeps its row with its state).
+//!
 //! Tables: `group_group` (the group: name, kind, description, flags, owner of the envelope) and `group_membership` (the
 //! membership: group, person by reference and art, role, `since`, `until`; status is derived, never stored).
 
@@ -181,6 +183,37 @@ pub const GRANT: Table = Table {
     indexes: &["CREATE INDEX IF NOT EXISTS group_grant_group ON group_grant (grp)"],
 };
 
+/// The words of the life of an invitation (`InvitationState`).
+pub const INVITATION_STATES: &[&str] = &["pending", "accepted", "declined", "revoked", "expired"];
+
+/// One invitation: `invitee` (a person, by id and kind) is invited to `grp` by `invited_by`, with an optional role and deadline.
+/// The state stored is the answer; an open invitation past `expires` is READ as expired (nothing is stored for that).
+pub const INVITATION: Table = Table {
+    name: "group_invitation",
+    cols: &[
+        Col::req("id", Ref),
+        Col::req("grp", Ref),
+        Col::req("invitee_id", Iri),
+        Col::req("invitee_art", Enum(ART)),
+        Col::opt("role", Text),
+        Col::req("state", Enum(INVITATION_STATES)),
+        Col::opt("expires", Utc),
+        Col::req("invited_by", Iri),
+        Col::req("invited_by_art", Enum(ART)),
+        Col::req("sent", Utc),
+        Col::opt("answered", Utc),
+    ],
+    constraints: &[
+        "PRIMARY KEY (id)",
+        "FOREIGN KEY (id) REFERENCES objects(id) ON DELETE CASCADE",
+        "FOREIGN KEY (grp) REFERENCES group_group(id)",
+    ],
+    indexes: &[
+        "CREATE INDEX IF NOT EXISTS group_invitation_group ON group_invitation (grp, sent)",
+        "CREATE INDEX IF NOT EXISTS group_invitation_invitee ON group_invitation (invitee_id)",
+    ],
+};
+
 /// All tables of step 1.
 pub const STEP1: [Table; 2] = [GROUP, MEMBERSHIP];
 
@@ -190,13 +223,28 @@ pub const STEP2: [Table; 2] = [NESTING, NESTING_REQUEST];
 /// The table of step 3 (the rights).
 pub const STEP3: [Table; 1] = [GRANT];
 
-/// Every table of the domain.
-pub const ALL_TABLES: [Table; 5] = [GROUP, MEMBERSHIP, NESTING, NESTING_REQUEST, GRANT];
+/// The table of step 4 (the invitations).
+pub const STEP4: [Table; 1] = [INVITATION];
 
-/// Dependent objects whose envelopes go with the group at the final delete: its memberships, and the edges and requests that
+/// Every table of the domain.
+pub const ALL_TABLES: [Table; 6] = [
+    GROUP,
+    MEMBERSHIP,
+    NESTING,
+    NESTING_REQUEST,
+    GRANT,
+    INVITATION,
+];
+
+/// Dependent objects whose envelopes go with the group at the final delete: its memberships and invitations, and the edges and requests that
 /// name it on either side (these tables name the group by a foreign key without `ON DELETE CASCADE`, so a group at the end of
 /// its trash period would otherwise block the period run).
 const CHILDREN: &[Child] = &[
+    Child {
+        table: "group_invitation",
+        parent: "grp",
+        object: "id",
+    },
     Child {
         table: "group_grant",
         parent: "grp",
@@ -238,6 +286,7 @@ pub const DOMAIN: Domain = Domain::new(
         Step::Create(&STEP1),
         Step::Create(&STEP2),
         Step::Create(&STEP3),
+        Step::Create(&STEP4),
     ],
 )
 .with_children(CHILDREN);

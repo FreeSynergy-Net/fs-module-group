@@ -20,7 +20,7 @@ use crate::ops_member_check::{
 };
 use crate::registry::MEMBERSHIP;
 use crate::roles::{Grant, grantable};
-use crate::rows_member::values;
+use crate::rows_member::{New, values};
 use crate::standing::need;
 use crate::tx::Tx;
 
@@ -65,6 +65,25 @@ async fn add_in(
             right: Right::Manage,
         });
     }
+    check_joiner(ports, group, person).await?;
+    already_there(c, group, person, role).await?;
+    let new = Joining {
+        group,
+        name: &name,
+        person,
+        role,
+        by: actor,
+        actor,
+        from_invitation: None,
+    };
+    join(c, now, &new).await
+}
+
+/// Whether `person` may join a group at all: a person (not a group), known to the people port, and named a human by the facts port.
+///
+/// # Errors
+/// `WrongArt`, `Invalid`, `Unavailable(People)`, `NotFound(Person)`, `AiNotMember`, `AiStatusUnknown`.
+pub async fn check_joiner(ports: &Ports<'_>, group: ObjectId, person: &PersonRef) -> Result<()> {
     check_shape(person)?;
     let Some(book) = ports.people else {
         return Err(Error::Unavailable(Unreachable::People));
@@ -74,35 +93,64 @@ async fn add_in(
     }
     // Only a person the facts port names as a human joins: an AI never, an unknown status or a failing port: refused, not labelled.
     match ports.facts.is_agent(person).await {
-        Ok(Some(false)) => {}
-        Ok(Some(true)) => return Err(Error::AiNotMember { group }),
-        _ => return Err(Error::AiStatusUnknown),
+        Ok(Some(false)) => Ok(()),
+        Ok(Some(true)) => Err(Error::AiNotMember { group }),
+        _ => Err(Error::AiStatusUnknown),
     }
-    already_there(c, group, person, role).await?;
-    let sequence = next_sequence(c, group).await?;
+}
+
+/// A person joining a group: the one way a membership row is born (a direct add, or the acceptance of an invitation).
+pub struct Joining<'a> {
+    pub group: ObjectId,
+    pub name: &'a str,
+    pub person: &'a PersonRef,
+    pub role: Option<&'a RoleRef>,
+    /// Who added her (the inviter, for an invitation).
+    pub by: &'a PersonRef,
+    /// Who does it now (the same person, or the invited person who accepts).
+    pub actor: &'a PersonRef,
+    pub from_invitation: Option<ObjectId>,
+}
+
+/// Write the membership and its log entry (the checks were made by the caller, in its own transaction).
+///
+/// # Errors
+/// `Storage`.
+pub async fn join(c: &Tx<'_>, now: i64, j: &Joining<'_>) -> Result<Membership> {
+    let sequence = next_sequence(c, j.group).await?;
     let id = fs_objects::v5::new_id(now).map_err(adapt)?;
-    envelope::insert(c.inner(), id, MEMBERSHIP_TYPE, &name, actor, now)
+    envelope::insert(c.inner(), id, MEMBERSHIP_TYPE, j.name, j.actor, now)
         .await
         .map_err(adapt)?;
     c.insert(
         &MEMBERSHIP,
-        values(id, group, person, role, now, actor, sequence)?,
+        values(&New {
+            id,
+            group: j.group,
+            person: j.person,
+            role: j.role,
+            since: now,
+            by: j.by,
+            sequence,
+            from_invitation: j.from_invitation,
+        })?,
     )
     .await?;
     let mut m = Membership::new(
         id,
         Revision(1),
-        group,
-        person.clone(),
+        j.group,
+        j.person.clone(),
         Utc::from_millis(now),
-        actor.clone(),
+        j.by.clone(),
     );
-    m.role = role.cloned();
+    m.role = j.role.cloned();
+    m.from_invitation = j.from_invitation;
     let entry = HistoryKind::MemberAdded {
-        person: person.clone(),
-        role: role.cloned(),
+        person: j.person.clone(),
+        role: j.role.cloned(),
     };
-    history::append(c, group, actor, now, &entry).await?;
+    history::append(c, j.group, j.actor, now, &entry).await?;
     Ok(m)
 }
 

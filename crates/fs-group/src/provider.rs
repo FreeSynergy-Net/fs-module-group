@@ -9,6 +9,7 @@
 //! conformance rules).
 
 use std::sync::{Arc, PoisonError, RwLock};
+use std::time::Duration;
 
 use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{PersonDirectory, PersonFacts, Result};
@@ -25,6 +26,7 @@ pub struct LocalGroups {
     pub(crate) people: Option<Arc<dyn PersonDirectory>>,
     pub(crate) facts: Arc<dyn PersonFacts>,
     pub(crate) depth: DepthLimit,
+    pub(crate) invitation_lifetime: Option<Duration>,
 }
 
 impl LocalGroups {
@@ -48,6 +50,7 @@ impl LocalGroups {
             people: None,
             facts,
             depth: DepthLimit::default(),
+            invitation_lifetime: None,
         })
     }
 
@@ -63,6 +66,14 @@ impl LocalGroups {
     #[must_use]
     pub fn with_depth_limit(mut self, arcs: u32) -> Self {
         self.depth = DepthLimit::new(arcs);
+        self
+    }
+
+    /// Set how long an invitation lives when its sender names no end (the value of the active profile). Without it such an
+    /// invitation does not run out, as the contract says.
+    #[must_use]
+    pub fn with_invitation_lifetime(mut self, lifetime: Duration) -> Self {
+        self.invitation_lifetime = Some(lifetime);
         self
     }
 
@@ -94,6 +105,7 @@ impl LocalGroups {
             people: self.people.clone(),
             facts: self.facts.clone(),
             depth: self.depth,
+            invitation_lifetime: self.invitation_lifetime,
         }
     }
 

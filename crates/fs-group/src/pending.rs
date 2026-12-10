@@ -1,9 +1,10 @@
 //! The base of everything that waits for an answer: the states a waiting thing can be in, as objects.
 //!
 //! Pattern: State (a state is an object that knows its stored word and whether the thing may still be answered or withdrawn).
-//! `Status` is the base; a kind of waiting thing extends it with its own states (the nesting request: [`RequestStatus`], an
-//! invitation later adds its own objects, including "expired" and a possible "waiting for admission" as a new object, not a branch).
-//! The transitions return the contract's errors until the decision standard is released; no clock or job is in here.
+//! `Status` is the base; a kind of waiting thing extends it with its own states (the nesting request: [`RequestStatus`], the
+//! invitation: `invitation_status`, with "expired" as one of its objects; a possible "waiting for admission" comes as a new object,
+//! not a branch). The base also says when a deadline has passed ([`lapsed`]); the time is passed in, no clock or job is in here.
+//! The transitions return the contract's errors until the decision standard is released.
 
 use fs_group_directory::groups::{Error, RequestState, Result, StorageKind};
 
@@ -13,23 +14,31 @@ pub trait Status: Sync {
     fn word(&self) -> &'static str;
     /// Whether the thing can still be answered or withdrawn.
     fn is_open(&self) -> bool;
+    /// The contract's error for answering or withdrawing a thing in this state (each kind says its own).
+    fn closed(&self) -> Error;
+    /// `Ok` while the thing can still be answered; else [`Status::closed`].
+    ///
+    /// # Errors
+    /// The kind's "closed" error when the thing has been answered, withdrawn or has run out.
+    fn ensure_open(&self) -> Result<()> {
+        if self.is_open() {
+            Ok(())
+        } else {
+            Err(self.closed())
+        }
+    }
+}
+
+/// Whether a deadline (`None` = never) lies at or before `now` (both in milliseconds).
+#[must_use]
+pub fn lapsed(deadline: Option<i64>, now: i64) -> bool {
+    deadline.is_some_and(|t| t <= now)
 }
 
 /// A state of a nesting request: a `Status` that names the contract's state.
 pub trait RequestStatus: Status {
     /// The contract's word for this state.
     fn state(&self) -> RequestState;
-    /// `Ok` while the request can still be answered; else `RequestClosed(state)`.
-    ///
-    /// # Errors
-    /// `RequestClosed` when the request has been answered or withdrawn.
-    fn ensure_open(&self) -> Result<()> {
-        if self.is_open() {
-            Ok(())
-        } else {
-            Err(Error::RequestClosed(self.state()))
-        }
-    }
 }
 
 macro_rules! status {
@@ -41,6 +50,9 @@ macro_rules! status {
             }
             fn is_open(&self) -> bool {
                 $open
+            }
+            fn closed(&self) -> Error {
+                Error::RequestClosed($state)
             }
         }
         impl RequestStatus for $name {

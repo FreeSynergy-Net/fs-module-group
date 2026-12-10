@@ -1,7 +1,7 @@
 //! The ActivityStreams 2 shapes of the objects of this module (one place).
 //!
-//! Pattern: Registry (constants). Copied from `repo/consts.rs` of fs-groups-core (tag v0.0.2): only the two shapes of stage 1
-//! (group, membership); invitations, delegations and the rest come with their work packages.
+//! Pattern: Registry (constants). Copied from `repo/consts.rs` of fs-groups-core (tag v0.0.2): the shapes of the stages so far
+//! (group, membership, nesting, grant, invitation); delegations and the rest come with their work packages.
 
 /// AS2 type of a group envelope (ADR 0020).
 pub const GROUP_TYPE: &str = "Group";
@@ -19,3 +19,5 @@ pub const NESTING_TYPE: &str = "Relationship";
 pub const NESTING_REQUEST_TYPE: &str = "Offer";
 /// AS2 type of a grant: a `Relationship` (the holder holds a right at the group).
 pub const GRANT_TYPE: &str = "Relationship";
+/// AS2 type of an invitation: an `Invite` activity (the inviter invites the invitee to the group).
+pub const INVITATION_TYPE: &str = "Invite";

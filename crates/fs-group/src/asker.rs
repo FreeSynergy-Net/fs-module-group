@@ -7,8 +7,9 @@
 //! provider was given, never a constant.
 
 use std::collections::BTreeMap;
+use std::time::Duration;
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
 use fs_group_directory::groups::{Error, Result, Right};
 use fs_lib_group_nesting::DepthLimit;
 
@@ -24,17 +25,26 @@ pub(crate) struct Asker<'a> {
     human: bool,
     now: i64,
     limit: DepthLimit,
+    /// How long an invitation lives when its sender names no end (profile data; `None` = it does not run out).
+    invitation_lifetime: Option<Duration>,
 }
 
 impl<'a> Asker<'a> {
     /// The ONE way to make an asker, for the door of the provider (`LocalGroups::asker`, which asks the facts port): nobody
     /// outside the crate can build one, so nobody can claim to be a human or choose the actor.
-    pub(crate) fn new(actor: &'a PersonRef, human: bool, now: i64, limit: DepthLimit) -> Self {
+    pub(crate) fn new(
+        actor: &'a PersonRef,
+        human: bool,
+        now: i64,
+        limit: DepthLimit,
+        invitation_lifetime: Option<Duration>,
+    ) -> Self {
         Self {
             actor,
             human,
             now,
             limit,
+            invitation_lifetime,
         }
     }
 
@@ -48,6 +58,15 @@ impl<'a> Asker<'a> {
     #[must_use]
     pub fn now(&self) -> i64 {
         self.now
+    }
+
+    /// The end of an invitation: the one its sender named, else now plus the profile's lifetime, else none.
+    #[must_use]
+    pub fn deadline(&self, named: Option<Utc>) -> Option<Utc> {
+        named.or_else(|| {
+            let ms = i64::try_from(self.invitation_lifetime?.as_millis()).unwrap_or(i64::MAX);
+            Some(Utc::from_millis(self.now.saturating_add(ms)))
+        })
     }
 
     /// The depth limit of this call (the value of the profile).
@@ -86,6 +105,17 @@ impl Asker<'_> {
         Ok(crate::holding::decide(c, group, self.actor, Right::Manage)
             .await?
             .allowed)
+    }
+
+    /// `Ok` when the asker may write with `right` at `group`: only a human does (an AI never adds, invites or removes), and she must hold it.
+    ///
+    /// # Errors
+    /// `Forbidden { group, right }`.
+    pub async fn need_write(&self, c: &Tx<'_>, group: ObjectId, right: Right) -> Result<()> {
+        if !self.human {
+            return Err(Error::Forbidden { group, right });
+        }
+        standing::need(c, group, self.actor, right).await
     }
 
     /// Whether the asker is named a human by the facts port (anything else may not hold `Manage`).

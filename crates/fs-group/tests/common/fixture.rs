@@ -1,4 +1,4 @@
-//! The conformance fixture of `LocalGroups`: stage 3 carries `GroupRecords`, `GroupMemberships`, `GroupNestings`, `GroupRights` and `GroupLog`.
+//! The conformance fixture of `LocalGroups`: stage 4 carries `GroupRecords`, `GroupMemberships`, `GroupNestings`, `GroupRights` and `GroupLog` always, and `GroupInvitations` when asked.
 //!
 //! Pattern: Test fixture / Strategy (the rules of the contract are written once; this says how a person is made, who asks
 //! and how the clock moves for `LocalGroups`). People are made in a `FakePeople` book that is the people port of the provider.
@@ -9,7 +9,8 @@ use async_trait::async_trait;
 use fs_group_directory::conformance::{ConformanceFixture, Kind};
 use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{
-    GroupLog, GroupMemberships, GroupNestings, GroupRecords, GroupRights, RoleRef, role_manager,
+    GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupRecords, GroupRights,
+    RoleRef, role_manager,
 };
 
 use super::Fx;
@@ -27,6 +28,12 @@ impl ConformanceFixture for Local {
     }
     fn nestings(&self) -> Option<&dyn GroupNestings> {
         Some(&self.0.groups)
+    }
+    /// Offered only when the test asks (`Fx::with_invitations`): the whole run withholds it, because the rule `hidden` needs every part.
+    fn invitations(&self) -> Option<&dyn GroupInvitations> {
+        self.0
+            .invitations
+            .then_some(&self.0.groups as &dyn GroupInvitations)
     }
     fn rights(&self) -> Option<&dyn GroupRights> {
         Some(&self.0.groups)

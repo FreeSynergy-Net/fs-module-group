@@ -20,6 +20,8 @@ pub struct Fx {
     pub people: Arc<FakePeople>,
     pub now: Arc<AtomicI64>,
     pub me: PersonRef,
+    /// Whether the conformance fixture offers `GroupInvitations` (the whole run withholds it while the rule `hidden` cannot run).
+    pub invitations: bool,
 }
 
 impl Fx {
@@ -41,7 +43,14 @@ impl Fx {
             people,
             now,
             me,
+            invitations: false,
         }
+    }
+
+    /// The same, with the invitation part offered to the conformance fixture.
+    pub fn with_invitations(mut self) -> Self {
+        self.invitations = true;
+        self
     }
 
     pub fn advance(&self, ms: i64) {

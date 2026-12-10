@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter (trait to the typed store). The asking person, the clock and the depth limit travel as one `Asker`; whether
 //! the asker is a human comes from the facts port. Limits said once: the mirror is not part of this
-//! step, and the groups an AI may not see are the sensitive ones (the admin-role rule of an AI waits for the `hidden` rules, N-4).
+//! step, and the groups an AI may not see are the sensitive ones (the admin-role rule of an AI waits for the `hidden` rules).
 
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
@@ -22,7 +22,13 @@ impl LocalGroups {
     /// None today: a port that fails means "not a human".
     pub(crate) async fn asker<'a>(&self, me: &'a PersonRef) -> Result<Asker<'a>> {
         let human = matches!(self.facts.is_agent(me).await, Ok(Some(false)));
-        Ok(Asker::new(me, human, self.clock.now(), self.depth))
+        Ok(Asker::new(
+            me,
+            human,
+            self.clock.now(),
+            self.depth,
+            self.invitation_lifetime,
+        ))
     }
 }
 

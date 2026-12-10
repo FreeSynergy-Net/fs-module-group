@@ -1,0 +1,83 @@
+//! Answering an invitation: `answer_invitation`.
+//!
+//! Pattern: Transaction script over the pending base. Only the invited person answers (she is the asker the door made, never a
+//! parameter). Accepting is ONE transaction: the state change, the membership with `from_invitation` and both log entries stand or
+//! fall together. The time is passed in; an invitation past its end cannot be answered and nothing is stored for that.
+
+use fs_group_directory::groups::shared::{ObjectId, Revision};
+use fs_group_directory::groups::{
+    Error, InvitationAnswer, InvitationOutcome, InvitationState, Result,
+};
+
+use crate::asker::Asker;
+use crate::invitation_status;
+use crate::invite_write::close;
+use crate::ops_invite::known;
+use crate::ops_member::{Joining, Ports, check_joiner, join};
+use crate::ops_member_check::{already_there, by_id, cas_revision, group_name};
+use crate::roles::{Grant, grantable};
+use crate::tx::Tx;
+
+/// Answer an invitation as the invited person: accept (she joins) or decline.
+///
+/// # Errors
+/// `NotFound`, `NotInvitee`, `Changed`, `InvitationClosed`, `Expired`, and (accepting) the errors of joining: `AiNotMember`,
+/// `AiStatusUnknown`, `NotFound(Person)`, `Unavailable(People)`.
+pub async fn answer(
+    c: Tx<'_>,
+    ports: &Ports<'_>,
+    a: &Asker<'_>,
+    id: ObjectId,
+    expected: Revision,
+    answer: InvitationAnswer,
+) -> Result<InvitationOutcome> {
+    let r = answer_in(&c, ports, a, id, expected, answer).await;
+    c.finish(r).await
+}
+
+async fn answer_in(
+    c: &Tx<'_>,
+    ports: &Ports<'_>,
+    a: &Asker<'_>,
+    id: ObjectId,
+    expected: Revision,
+    answer: InvitationAnswer,
+) -> Result<InvitationOutcome> {
+    let inv = known(c, a, id).await?;
+    if inv.invitee != *a.actor() {
+        return Err(Error::NotInvitee);
+    }
+    cas_revision(inv.revision, expected)?;
+    invitation_status::of(inv.state).ensure_open_at(inv.expires, a.now())?;
+    if answer == InvitationAnswer::Decline {
+        let done = close(c, a.now(), a.actor(), &inv, InvitationState::Declined).await?;
+        return Ok(InvitationOutcome::Declined(done));
+    }
+    // The same checks as a direct add, again now: the world may have changed since the invitation was sent.
+    if grantable(inv.role.as_ref())? == Grant::Never {
+        return Err(Error::Forbidden {
+            group: inv.group,
+            right: fs_group_directory::groups::Right::Manage,
+        });
+    }
+    check_joiner(ports, inv.group, &inv.invitee).await?;
+    let membership = match already_there(c, inv.group, &inv.invitee, inv.role.as_ref()).await {
+        Err(Error::AlreadyThere(held)) => by_id(c, held).await?.membership,
+        Err(e) => return Err(e),
+        Ok(()) => {
+            let name = group_name(c, inv.group).await?;
+            let joining = Joining {
+                group: inv.group,
+                name: &name,
+                person: &inv.invitee,
+                role: inv.role.as_ref(),
+                by: &inv.invited_by,
+                actor: a.actor(),
+                from_invitation: Some(inv.id),
+            };
+            join(c, a.now(), &joining).await?
+        }
+    };
+    close(c, a.now(), a.actor(), &inv, InvitationState::Accepted).await?;
+    Ok(InvitationOutcome::Joined(membership))
+}
