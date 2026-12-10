@@ -2,7 +2,8 @@
 //!
 //! Pattern: Transaction script over the pending base. Only the invited person answers (she is the asker the door made, never a
 //! parameter). Accepting is ONE transaction: the state change, the membership with `from_invitation` and both log entries stand or
-//! fall together. The time is passed in; an invitation past its end cannot be answered and nothing is stored for that.
+//! fall together. The time is passed in; an invitation past its end cannot be answered: the answer stores it as expired (with its log
+//! entry) and commits that, then says `Expired`.
 
 use fs_group_directory::groups::shared::{ObjectId, Revision};
 use fs_group_directory::groups::{
@@ -32,7 +33,7 @@ pub async fn answer(
     answer: InvitationAnswer,
 ) -> Result<InvitationOutcome> {
     let r = answer_in(&c, ports, a, id, expected, answer).await;
-    c.finish(r).await
+    c.finish_kept(r).await
 }
 
 async fn answer_in(
@@ -42,16 +43,23 @@ async fn answer_in(
     id: ObjectId,
     expected: Revision,
     answer: InvitationAnswer,
-) -> Result<InvitationOutcome> {
+) -> Result<Result<InvitationOutcome>> {
     let inv = known(c, a, id).await?;
     if inv.invitee != *a.actor() {
         return Err(Error::NotInvitee);
     }
     cas_revision(inv.revision, expected)?;
-    invitation_status::of(inv.state).ensure_open_at(inv.expires, a.now())?;
+    if let Err(e) = invitation_status::of(inv.state).ensure_open_at(inv.expires, a.now()) {
+        // Too late: the expiry is stored once, with its log entry, and the asker is told after the commit.
+        if matches!(e, Error::Expired { .. }) {
+            close(c, a.now(), a.actor(), &inv, InvitationState::Expired).await?;
+            return Ok(Err(e));
+        }
+        return Err(e);
+    }
     if answer == InvitationAnswer::Decline {
         let done = close(c, a.now(), a.actor(), &inv, InvitationState::Declined).await?;
-        return Ok(InvitationOutcome::Declined(done));
+        return Ok(Ok(InvitationOutcome::Declined(done)));
     }
     // The same checks as a direct add, again now: the world may have changed since the invitation was sent.
     if grantable(inv.role.as_ref())? == Grant::Never {
@@ -79,5 +87,5 @@ async fn answer_in(
         }
     };
     close(c, a.now(), a.actor(), &inv, InvitationState::Accepted).await?;
-    Ok(InvitationOutcome::Joined(membership))
+    Ok(Ok(InvitationOutcome::Joined(membership)))
 }

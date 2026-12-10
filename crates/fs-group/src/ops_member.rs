@@ -59,11 +59,15 @@ async fn add_in(
 ) -> Result<Membership> {
     let name = group_name(c, group).await?;
     need(c, group, actor, Right::AddMembers).await?;
-    if grantable(role)? == Grant::Never {
-        return Err(Error::Forbidden {
-            group,
-            right: Right::Manage,
-        });
+    match grantable(role)? {
+        Grant::Plain => {}
+        Grant::NeedsManage => need(c, group, actor, Right::Manage).await?,
+        Grant::Never => {
+            return Err(Error::Forbidden {
+                group,
+                right: Right::Manage,
+            });
+        }
     }
     check_joiner(ports, group, person).await?;
     already_there(c, group, person, role).await?;

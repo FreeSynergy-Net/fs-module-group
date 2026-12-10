@@ -68,4 +68,13 @@ impl Tx<'_> {
             }
         }
     }
+
+    /// End the unit of work for an answer that is an error AND must be kept (an invitation that ran out is stored as expired, then the
+    /// asker is told so): the outer result decides commit or rollback, the inner one is what the caller gets after the commit.
+    ///
+    /// # Errors
+    /// The error of the outer result or of the commit, else the inner result.
+    pub async fn finish_kept<T>(self, r: Result<Result<T>>) -> Result<T> {
+        self.finish(r).await?
+    }
 }

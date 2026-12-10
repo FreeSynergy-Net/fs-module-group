@@ -51,7 +51,7 @@ async fn without_a_profile_lifetime_an_invitation_does_not_run_out() {
 }
 
 #[tokio::test]
-async fn an_expired_invitation_is_read_as_expired_and_nothing_is_stored_for_it() {
+async fn an_answer_too_late_stores_the_expiry_with_its_log_entry_and_still_says_expired() {
     let fx = Fx::new().await;
     let g = fx.groups.create(draft("Chor")).await.unwrap();
     let guest = fx.people.human("Gus Guest");
@@ -68,6 +68,25 @@ async fn an_expired_invitation_is_read_as_expired_and_nothing_is_stored_for_it()
         .await;
     assert!(matches!(r, Err(Error::Expired { at }) if at == end));
     assert_eq!(me.my_invitations().await.unwrap().len(), 0);
+    // the failed answer was committed: the state is stored and the log says so
+    let stored = fx.groups.invitations(g.id).await.unwrap();
+    assert_eq!(stored[0].state, InvitationState::Expired);
+    assert!(stored[0].answered.is_some());
+    let log = fx.groups.history(g.id, None, 20).await.unwrap().items;
+    assert!(matches!(
+        log.last().unwrap().kind,
+        HistoryKind::InvitationClosed {
+            state: InvitationState::Expired,
+            ..
+        }
+    ));
+    let again = me
+        .answer_invitation(inv.id, stored[0].revision, InvitationAnswer::Accept)
+        .await;
+    assert!(matches!(
+        again,
+        Err(Error::InvitationClosed(InvitationState::Expired))
+    ));
     let members = fx
         .groups
         .members(g.id, MemberFilter::Current, None, 10)
@@ -175,4 +194,32 @@ async fn the_invitations_of_a_trashed_group_are_hidden_until_it_is_restored() {
     assert_eq!(gone.id, g.id);
     fx.groups.restore(g.id).await.unwrap();
     assert_eq!(me.my_invitations().await.unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn giving_the_manager_role_needs_manage_for_a_direct_add_as_for_an_invitation() {
+    use fs_group_directory::groups::{GroupRights, Right, role_manager};
+    let fx = Fx::new().await;
+    let g = fx.groups.create(draft("Chor")).await.unwrap();
+    let helper = fx.people.human("Hal Helper");
+    fx.groups
+        .grant(g.id, &helper, Right::AddMembers)
+        .await
+        .unwrap();
+    let guest = fx.people.human("Gus Guest");
+    let h = fx.groups.as_actor(helper);
+    let role = role_manager();
+    for r in [
+        h.add_member(g.id, &guest, Some(&role)).await.map(|_| ()),
+        h.invite(g.id, &guest, Some(&role), None).await.map(|_| ()),
+    ] {
+        assert!(matches!(
+            r,
+            Err(Error::Forbidden {
+                right: Right::Manage,
+                ..
+            })
+        ));
+    }
+    h.add_member(g.id, &guest, None).await.unwrap();
 }
