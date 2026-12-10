@@ -7,65 +7,31 @@
 //! `Unavailable(People)`. Deviation: the capnp client is bound to one thread, the port is `Send + Sync`, so every question runs on a
 //! thread and runtime of its own (as `PersonServiceOwner` does); a group has human-sized member lists.
 
-use std::ffi::OsStr;
-use std::path::{Path, PathBuf};
-
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::{BasicValue as _, PersonRef};
 use fs_group_directory::groups::{Error, PersonDirectory, Result, Unreachable};
 use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
-use fs_rpc::{CommandStarter, Expected, SingleTimes, ensure_single};
 
-use crate::no_people::NoPeople;
+use crate::person_place::{PersonPlace, ask_blocking};
 
-const SERVICE_PROGRAM: &str = "fs-person-service";
 /// The form of one profile (`catalog/forms.json` of the module person declares it as `1.2.0`); its scope is the id of the profile.
 const FORM_RECORD: &str = "single-record@1.2.0";
 
 /// The names of people, asked from the service of the module person.
 pub struct PersonNames {
-    socket: PathBuf,
-    program: PathBuf,
+    place: PersonPlace,
 }
 
 impl PersonNames {
-    /// The service on `socket`, started from the program file `program` if none runs.
+    /// The names over the service at `place`.
     #[must_use]
-    pub fn new(socket: impl Into<PathBuf>, program: impl Into<PathBuf>) -> Self {
-        Self {
-            socket: socket.into(),
-            program: program.into(),
-        }
-    }
-
-    /// The usual place (as for the owner): the socket of the module person and its program next to `running` or in `/usr/bin`.
-    /// `None` if the system has no place for the socket or `running` is not an absolute path.
-    #[must_use]
-    pub fn standard(running: &Path) -> Option<Self> {
-        Some(Self::new(
-            fs_rpc::default_socket(fs_person_service::PROGRAM)?,
-            fs_person_service::service_program(running)?,
-        ))
+    pub fn new(place: PersonPlace) -> Self {
+        Self { place }
     }
 
     async fn ask(&self, id: &str) -> std::result::Result<Option<String>, String> {
-        let args: Vec<&OsStr> = vec![
-            "serve".as_ref(),
-            "--socket".as_ref(),
-            self.socket.as_os_str(),
-        ];
-        let starter = CommandStarter::new(&self.program, args);
-        let expected = Expected::new("").with_program(SERVICE_PROGRAM);
-        let single = ensure_single::<form_source::Client>(
-            &self.socket,
-            &expected,
-            &starter,
-            &SingleTimes::default(),
-            Some(&self.program),
-        )
-        .await
-        .map_err(|e| format!("{e:?}"))?;
+        let single = self.place.connect().await?;
         let mut request = single.connection.client.page_request();
         {
             let mut p = request.get();
@@ -90,20 +56,6 @@ impl PersonNames {
         }
         Ok(None)
     }
-
-    fn display_blocking(&self, id: &str) -> std::result::Result<Option<String>, String> {
-        std::thread::scope(|s| {
-            s.spawn(|| {
-                let runtime = tokio::runtime::Builder::new_current_thread()
-                    .enable_all()
-                    .build()
-                    .map_err(|e| format!("runtime: {e}"))?;
-                tokio::task::LocalSet::new().block_on(&runtime, self.ask(id))
-            })
-            .join()
-            .unwrap_or_else(|_| Err("the reading thread panicked".to_owned()))
-        })
-    }
 }
 
 #[async_trait]
@@ -119,10 +71,8 @@ impl PersonDirectory for PersonNames {
     /// The label of the profile; `None` where the module person does not know it. The address is not part of the label: `None`.
     async fn display(&self, person: &PersonRef) -> Result<Option<(String, Option<String>)>> {
         let id = person.id.canonical();
-        let (socket, program) = (self.socket.clone(), self.program.clone());
-        let found =
-            tokio::task::spawn_blocking(move || Self::new(socket, program).display_blocking(&id))
-                .await;
+        let names = Self::new(self.place.clone());
+        let found = tokio::task::spawn_blocking(move || ask_blocking(|| names.ask(&id))).await;
         match found {
             Ok(Ok(name)) => Ok(name.map(|n| (n, None))),
             _ => Err(Error::Unavailable(Unreachable::People)),
@@ -130,13 +80,8 @@ impl PersonDirectory for PersonNames {
     }
 }
 
-/// The names source of the shipped program that runs as `running` (an absolute path): the service of the module person on its
-/// usual socket. Where the program cannot tell where that service is, every question is `Unavailable(People)`: nobody can be added
-/// as a member then, and nothing is made up (the same as the owner).
+/// The names source over the service of the module person at `place`.
 #[must_use]
-pub fn person_names(running: &Path) -> std::sync::Arc<dyn PersonDirectory> {
-    match PersonNames::standard(running) {
-        Some(names) => std::sync::Arc::new(names),
-        None => std::sync::Arc::new(NoPeople),
-    }
+pub fn person_names(place: &PersonPlace) -> std::sync::Arc<dyn PersonDirectory> {
+    std::sync::Arc::new(PersonNames::new(place.clone()))
 }
