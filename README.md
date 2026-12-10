@@ -29,27 +29,3 @@ This repository is written with the help of Claude (Anthropic), an AI (Claude So
 Every change is checked by tests and by a second review before it lands on `main`.
 
 Licence: MIT OR Apache-2.0.
-
-## Auf Deutsch
-
-FreeSynergy-Modul `group`: die eine Quelle der Wahrheit für Gruppen von Menschen und wer ihnen angehört (seit wann, mit welcher Rolle).
-Das Crate `fs-group` enthält `LocalGroups`, den Anbieter des Vertrags `groups` (Crate `fs-group-directory` aus fs-interfaces) über
-typisierte fs-objects-v5-Tabellen `group_group` und `group_membership`. Innen ist eine Gruppe ein ActivityStreams-2-`Group`, eine
-Mitgliedschaft eine `Relationship` in der Form von W3C `org:Membership`.
-
-**Stand: 0.3.0, Stufe 1.** Was geht: Gruppen (anlegen, umbenennen, ändern, in den Papierkorb, wiederherstellen; eine
-Gruppe hat Art, Beschreibung, Sichtbarkeit und Modus) und ihre Mitglieder (eine Person oder ein Profil als `member` oder `manager`
-aufnehmen, Rolle ändern, austreten; ein ehemaliges Mitglied bleibt als solches aufgelistet), lesend und schreibend über den Dienst
-`fs-group-service` mit 11 Befehlen und den Formen `rows` und `single-record`; der Anzeigename eines Mitglieds wird aus dem Modul person
-gelesen und nie gespeichert. Der Anbieter `LocalGroups` besteht die Konformitätsregeln von `GroupRecords` und `GroupMemberships`. Was
-NOCH NICHT geht: Verschachtelung von Gruppen (Gruppe in Gruppe), Einladungen, Rechte über die Stufen der eigenen Mitgliedschaften hinaus
-(keine Rechtevergabe über Grants), die Regeln für KI-Helfer (sie brauchen Fakten des Moduls person), die Anbindung an Kanidm, ein Dialog,
-der eine Person auswählt (der Parameter ist vorerst einfacher Text). Der Ende-zu-Ende-Lauf über den Socket gegen den echten Person-Dienst
-ist `tests/end_to_end.rs`; aus diesem Repository wurde noch kein Release gebaut.
-
-**Was NICHT hierher gehört:** Personen und Kontaktdaten (Modul person), die Anschrift einer Organisation (Personenprofil der Art `org`),
-Verträge und Gehalt (späteres Modul), Konten und Anmeldung (Kanidm, fs-access), die Felder der Rolle eines Mitglieds (deren Besitzer),
-Ressourcen.
-
-Mit Hilfe von Claude (KI, Anthropic; Claude Sonnet 5.5) gebaut. Die Commits nennen das (`Co-Authored-By`). Jede Änderung wird durch Tests
-und eine zweite Prüfung geprüft, bevor sie auf `main` landet. Lizenz MIT OR Apache-2.0.
