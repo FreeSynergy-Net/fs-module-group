@@ -60,7 +60,7 @@ fs-kernel-registry = { version = "0.6.1", registry = "freesynergy" }
 fs-rpc = { version = "0.6.0", registry = "freesynergy" }
 fs-types = { version = "0.1.5", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as the module event does).
-fs-person-service = { version = "0.5", registry = "freesynergy", features = ["client"], optional = true }
+fs-person-service = { version = "0.6", registry = "freesynergy", features = ["client"], optional = true }
 form_urlencoded = "1"
 capnp = "0.27"
 capnp-rpc = "0.27"
