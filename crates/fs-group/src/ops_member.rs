@@ -22,7 +22,6 @@ use crate::ops_member_check::{
 use crate::registry::MEMBERSHIP;
 use crate::roles::Grant;
 use crate::rows_member::{New, values};
-use crate::standing::need;
 use crate::tx::Tx;
 
 /// The ports `add` asks: the people (names; optional) and the facts (who is a human; always there).
@@ -59,10 +58,10 @@ async fn add_in(
     a.not_hidden(group)?;
     let (actor, now) = (a.actor(), a.now());
     let name = group_name(c, group).await?;
-    need(c, group, actor, Right::AddMembers).await?;
+    a.need_write(c, group, Right::AddMembers).await?;
     match a.grantable(role).await? {
         Grant::Plain => {}
-        Grant::NeedsManage => need(c, group, actor, Right::Manage).await?,
+        Grant::NeedsManage => a.need_write(c, group, Right::Manage).await?,
         Grant::Never => {
             return Err(Error::Forbidden {
                 group,
@@ -184,7 +183,7 @@ async fn set_role_in(
     let (actor, now) = (a.actor(), a.now());
     let mut m = by_id(c, id).await?.membership;
     known_membership(a, &m)?;
-    need(c, m.group, actor, Right::Manage).await?;
+    a.need_write(c, m.group, Right::Manage).await?;
     guard_owner(c, actor, &m).await?;
     cas(&m, expected)?;
     if a.grantable(role).await? == Grant::Never {
@@ -232,7 +231,7 @@ async fn remove_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) 
     let m = by_id(c, id).await?.membership;
     known_membership(a, &m)?;
     if m.person != *actor {
-        need(c, m.group, actor, Right::RemoveMembers).await?;
+        a.need_write(c, m.group, Right::RemoveMembers).await?;
     }
     guard_owner(c, actor, &m).await?;
     cas(&m, expected)?;

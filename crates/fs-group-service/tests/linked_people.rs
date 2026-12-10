@@ -88,10 +88,9 @@ async fn a_linked_group_adds_nobody_and_does_not_offer_it() {
             let before = rows(&source, &members).await;
             let (kind, status, _) =
                 invoke(&source, "group.member.add", &group, ("person", "me")).await;
-            assert_eq!(
-                (kind.as_str(), status),
-                ("form-source-people-unavailable", 503)
-            );
+            // A linked program has no facts port either, so its owner is not a known human: the add is refused as forbidden (the
+            // direct writes need a human asker, K4) before the people port is asked. Fail closed; nothing is written.
+            assert_eq!((kind.as_str(), status), ("form-source-forbidden", 403));
             assert_eq!(rows(&source, &members).await, before, "nothing is written");
 
             assert_eq!(before.len(), 1);

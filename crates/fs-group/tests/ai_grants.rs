@@ -9,7 +9,9 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::{Error, GroupInvitations, GroupRecords, GroupRights, Right};
+use fs_group_directory::groups::{
+    Error, GroupInvitations, GroupMemberships, GroupRecords, GroupRights, Right, role_manager,
+};
 
 #[tokio::test]
 async fn a_person_of_unknown_status_gets_no_manage_grant_and_no_grant_at_a_sensitive_group() {
@@ -89,4 +91,68 @@ async fn an_asker_not_named_a_human_is_refused_to_invite_and_to_revoke_an_invita
     );
     // The human can revoke it (the same call, the same rights).
     h.revoke_invitation(kept.id, kept.revision).await.unwrap();
+}
+
+/// The direct writes of members (add, set role, remove) need an asker the facts port names a human, even for a manager (K4).
+#[tokio::test]
+async fn a_manager_the_facts_port_no_longer_names_a_human_is_refused_every_direct_member_write() {
+    for status in [None, Some(true)] {
+        let fx = Fx::new().await;
+        let g = fx.groups.create(draft("Chor")).await.unwrap();
+        let hal = fx.people.human("Hal Manager");
+        let gus = fx.people.human("Gus Guest");
+        let olga = fx.people.human("Olga Other");
+        let manager = role_manager();
+        fx.groups
+            .add_member(g.id, &hal, Some(&manager))
+            .await
+            .unwrap();
+        let target = fx.groups.add_member(g.id, &gus, None).await.unwrap();
+        // The control: as a human she manages (adds, changes a role, removes).
+        let h = fx.groups.as_actor(hal.clone());
+        let mine = h.add_member(g.id, &olga, None).await.unwrap();
+        h.set_role(mine.id, mine.revision, Some(&manager))
+            .await
+            .unwrap();
+        // The status turns: unknown, or an agent. The rights she holds do not change; her standing as an asker does.
+        assert!(fx.people.mark(&hal, status));
+        let cases = [
+            (
+                "add",
+                h.add_member(g.id, &fx.people.human("Ida New"), None)
+                    .await
+                    .map(|_| ()),
+            ),
+            (
+                "set_role",
+                h.set_role(target.id, target.revision, Some(&manager))
+                    .await
+                    .map(|_| ()),
+            ),
+            ("remove", h.remove_member(target.id, target.revision).await),
+        ];
+        for (what, r) in cases {
+            assert!(
+                matches!(r, Err(Error::Forbidden { .. })),
+                "{what} by an asker with status {status:?}: {r:?}"
+            );
+        }
+        // Nothing changed: Gus is still a member, without role.
+        let current = fx
+            .groups
+            .members(
+                g.id,
+                fs_group_directory::groups::MemberFilter::Current,
+                None,
+                20,
+            )
+            .await
+            .unwrap();
+        assert!(
+            current
+                .items
+                .iter()
+                .any(|m| m.id == target.id && m.role.is_none())
+        );
+    }
 }
