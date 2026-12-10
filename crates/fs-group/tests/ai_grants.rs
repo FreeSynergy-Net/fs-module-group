@@ -30,8 +30,8 @@ async fn a_person_of_unknown_status_gets_no_manage_grant_and_no_grant_at_a_sensi
         assert!(matches!(r, Err(Error::AiStatusUnknown)), "{right:?}: {r:?}");
     }
     // Nothing was written.
-    assert!(fx.groups.grants(plain.id).await.unwrap().is_empty());
-    assert!(fx.groups.grants(sensitive.id).await.unwrap().is_empty());
+    assert_eq!(fx.groups.grants(plain.id).await.unwrap().len(), 0);
+    assert_eq!(fx.groups.grants(sensitive.id).await.unwrap().len(), 0);
 
     // The control: a known human gets both.
     fx.groups

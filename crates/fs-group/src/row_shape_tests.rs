@@ -5,6 +5,9 @@
 //!
 //! Pattern: Table-driven test (given a stored row, when it is read back, then its AS2 shape holds).
 
+// Short names for the group, person, membership and rows of a case read better than long ones.
+#![allow(clippy::many_single_char_names)]
+
 use fs_group_directory::groups::shared::BasicValue;
 use fs_group_directory::groups::{GroupMemberships, GroupRecords, MemberFilter, role_owner};
 use turso::Value;
