@@ -895,6 +895,8 @@ checksum = "9e0bfac0533f711cc67cb94691bfd8b5c1ec3a4203b06bdaa7784a486e7532e6"
 [[package]]
 name = "fs-lib-group-nesting"
 version = "0.0.2"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "d30d55eac08e8587bcc4357b13da841ec61ff1949adabc8a60b01a918b4a3a36"
 dependencies = [
  "fs-kernel-decision",
  "fs-kernel-registry",
