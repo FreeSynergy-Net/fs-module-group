@@ -24,7 +24,8 @@ impl GroupMemberships for LocalGroups {
         size: usize,
     ) -> Result<Page<Membership>> {
         let me = self.actor();
-        query_member::members(&self.store.read().await, &me, group, filter, after, size).await
+        let a = self.asker(&me).await?;
+        query_member::members(&self.store.read().await, &a, group, filter, after, size).await
     }
 
     async fn effective_members(
@@ -44,19 +45,13 @@ impl GroupMemberships for LocalGroups {
         person: &PersonRef,
         role: Option<&RoleRef>,
     ) -> Result<Membership> {
-        ops_member::add(
-            self.store.begin().await?,
-            &Ports {
-                people: self.people.as_deref(),
-                facts: self.facts.as_ref(),
-            },
-            &self.actor(),
-            self.clock.now(),
-            group,
-            person,
-            role,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        let ports = Ports {
+            people: self.people.as_deref(),
+            facts: self.facts.as_ref(),
+        };
+        ops_member::add(self.store.begin().await?, &ports, &a, group, person, role).await
     }
 
     async fn set_role(
@@ -65,26 +60,15 @@ impl GroupMemberships for LocalGroups {
         expected: Revision,
         role: Option<&RoleRef>,
     ) -> Result<Membership> {
-        ops_member::set_role(
-            self.store.begin().await?,
-            &self.actor(),
-            self.clock.now(),
-            membership,
-            expected,
-            role,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_member::set_role(self.store.begin().await?, &a, membership, expected, role).await
     }
 
     async fn remove_member(&self, membership: ObjectId, expected: Revision) -> Result<()> {
-        ops_member::remove(
-            self.store.begin().await?,
-            &self.actor(),
-            self.clock.now(),
-            membership,
-            expected,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_member::remove(self.store.begin().await?, &a, membership, expected).await
     }
 
     async fn groups_of(&self, person: &PersonRef) -> Result<Vec<EffectiveGroup>> {

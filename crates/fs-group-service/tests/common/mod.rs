@@ -43,10 +43,16 @@ impl Fx {
         let people = Arc::new(FakePeople::new());
         let me = people.human("Mia Owner");
         let groups = Arc::new(
-            LocalGroups::open(":memory:", me.clone(), Clock::system(), people.clone())
-                .await
-                .unwrap()
-                .with_people(people.clone()),
+            LocalGroups::open(
+                ":memory:",
+                me.clone(),
+                Clock::system(),
+                people.clone(),
+                people.clone(),
+            )
+            .await
+            .unwrap()
+            .with_people(people.clone()),
         );
         let core = GroupCore::local(groups.clone(), people.clone(), Box::new(AllowAll));
         Self {

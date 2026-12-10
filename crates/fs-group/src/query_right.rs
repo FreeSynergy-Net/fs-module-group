@@ -5,6 +5,7 @@
 
 use fs_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef};
 use fs_group_directory::groups::{Decision, Error, Field, Grant, Reason, Result, Right};
+use fs_group_directory::id_of_reference;
 
 use crate::asker::Asker;
 use crate::grants;
@@ -32,7 +33,16 @@ pub async fn grants_of(c: &Tx<'_>, a: &Asker<'_>, group: ObjectId) -> Result<Vec
             right: Right::Read,
         });
     }
-    grants::of_group(c, group).await
+    Ok(grants::of_group(c, group)
+        .await?
+        .into_iter()
+        .filter(|g| !holder_hidden(a, g))
+        .collect())
+}
+
+/// Whether the holder of a grant is a group hidden from the asker (such a grant is left out of every answer).
+fn holder_hidden(a: &Asker<'_>, g: &Grant) -> bool {
+    g.holder.art == PersonArt::Group && id_of_reference(&g.holder.id).is_some_and(|h| a.hides(h))
 }
 
 /// Whether `who` may `right` at `group`, with the reason; in doubt no. `agent` is what the facts port says of `who`.

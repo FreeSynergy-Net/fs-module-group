@@ -32,6 +32,7 @@ mod handler;
 mod maker;
 mod member_cmds;
 mod no_people;
+mod no_roles;
 mod pages;
 #[cfg(feature = "service")]
 mod person_facts;

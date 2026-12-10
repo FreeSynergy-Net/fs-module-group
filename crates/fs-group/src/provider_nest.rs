@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter (trait to the typed store). The asking person, the clock and the depth limit travel as one `Asker`; whether
 //! the asker is a human comes from the facts port. Limits said once: the mirror is not part of this
-//! step, and the groups an AI may not see are the sensitive ones (the admin-role rule of an AI waits for the `hidden` rules).
+//! step, and which groups an asker may not know of is the one object `Visibility` (built here, once per call).
 
 use async_trait::async_trait;
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
@@ -13,21 +13,26 @@ use fs_group_directory::groups::{
 
 use crate::asker::Asker;
 use crate::provider::LocalGroups;
+use crate::visibility::Visibility;
 use crate::{ops_nest, ops_nest_request, query_nest};
 
 impl LocalGroups {
     /// Who asks for this call, with the clock and the depth limit.
     ///
     /// # Errors
-    /// None today: a port that fails means "not a human".
+    /// `Storage`; `Unavailable(People)` when an asker who is not a human meets a role book that cannot answer (a port that fails for the
+    /// facts means "not a human").
     pub(crate) async fn asker<'a>(&self, me: &'a PersonRef) -> Result<Asker<'a>> {
         let human = matches!(self.facts.is_agent(me).await, Ok(Some(false)));
+        let seen = Visibility::of(&self.store, human, self.roles.as_ref()).await?;
         Ok(Asker::new(
             me,
             human,
             self.clock.now(),
             self.depth,
             self.invitation_lifetime,
+            seen,
+            self.roles.clone(),
         ))
     }
 }

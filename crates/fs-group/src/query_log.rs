@@ -41,11 +41,23 @@ pub async fn history(
         });
     }
     let size = size.max(1);
-    let sql = format!(
-        "{COLUMNS} WHERE a.object = ? AND a.id > ? ORDER BY a.id LIMIT {}",
-        size + 1
-    );
-    let mut found = read(c, &sql, vec![id_value(group), text(&after_of(after))]).await?;
+    let sql = format!("{COLUMNS} WHERE a.object = ? AND a.id > ? ORDER BY a.id LIMIT 200");
+    let mut cursor = after_of(after);
+    let mut found = Vec::new();
+    loop {
+        let batch = read(c, &sql, vec![id_value(group), text(&cursor)]).await?;
+        let last_batch = batch.len() < 200;
+        for logged in batch {
+            cursor.clone_from(&logged.id);
+            // An entry that names a group hidden from the asker (the other end of an edge) is left out.
+            if !logged.other().is_some_and(|o| a.hides(o)) {
+                found.push(logged);
+            }
+        }
+        if found.len() > size || last_batch {
+            break;
+        }
+    }
     let more = found.len() > size;
     found.truncate(size);
     let next = more

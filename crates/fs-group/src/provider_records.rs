@@ -27,6 +27,11 @@ impl GroupRecords for LocalGroups {
     }
 
     async fn get(&self, id: ObjectId) -> Result<Option<Group>> {
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        if a.hides(id) {
+            return Ok(None);
+        }
         query::get(&self.store.read().await, id).await
     }
 
@@ -48,36 +53,20 @@ impl GroupRecords for LocalGroups {
     }
 
     async fn update(&self, id: ObjectId, expected: Revision, patch: GroupPatch) -> Result<Group> {
-        ops_group::update(
-            self.store.begin().await?,
-            &self.actor(),
-            self.clock.now(),
-            id,
-            expected,
-            patch,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_group::update(self.store.begin().await?, &a, id, expected, patch).await
     }
 
     async fn delete(&self, id: ObjectId, expected: Revision) -> Result<Deleted> {
-        ops_trash::delete(
-            self.store.begin().await?,
-            &self.actor(),
-            self.clock.now(),
-            id,
-            expected,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_trash::delete(self.store.begin().await?, &a, id, expected).await
     }
 
     async fn restore(&self, id: ObjectId) -> Result<Group> {
-        ops_trash::restore(
-            self.store.begin().await?,
-            self.depth,
-            &self.actor(),
-            self.clock.now(),
-            id,
-        )
-        .await
+        let me = self.actor();
+        let a = self.asker(&me).await?;
+        ops_trash::restore(self.store.begin().await?, &a, id).await
     }
 }

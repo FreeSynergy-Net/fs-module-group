@@ -7,10 +7,9 @@
 //! The contract 0.6.1 has no "expected red" marker: a part the fixture does not offer makes its rules SKIPPED, never
 //! passed, and the skip message names the missing parts. `LocalGroups` carries `GroupRecords`, `GroupMemberships`,
 //! `GroupNestings` (N-2), `GroupRights` and `GroupLog` (N-2b/N-2c) and `GroupInvitations` (N-4).
-//! The rules `groups`, `nesting`, `deep`, `directions`, `requests`, `leaving` and `rights` run now; the rule `invitations` runs through
-//! its own entry (`run_group_invitations`, fixture `with_invitations`) and passes. The whole run withholds `GroupInvitations` from the
-//! fixture, because the rule `hidden` needs every part and cannot pass yet (see `HIDDEN`); the nesting part of `mirror` and
-//! `single cycle` runs and its mirror part waits for the mirror.
+//! The rules `groups`, `nesting`, `deep`, `directions`, `requests`, `leaving`, `rights`, `invitations` and `hidden` run now (the role
+//! book of the fixture is data: a plain and an admin role; `hidden` keeps only its narrow-view and mirror parts pending); the nesting part of `mirror` and `single cycle` runs and its mirror part
+//! waits for the mirror.
 
 mod common;
 
@@ -24,7 +23,6 @@ use fs_group_directory::conformance::{
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Entry {
     Nestings,
-    Invitations,
     Rights,
     Log,
 }
@@ -37,25 +35,35 @@ struct Pending {
 }
 
 const MIRROR: &str = "the nesting part runs; its mirror part needs Mirroring and a directory: the Kanidm mirror step (KA-5/6/8), not part of N-2";
-const INV: &str = "the rule runs and passes through its own entry (invitations_entry_skips_exactly...); the whole run withholds the part so that `hidden` stays skipped: delete this line together with HIDDEN";
-const HIDDEN: &str = "needs ALL parts and fails today: an asking AI must not see a sensitive group or an admin group in records, members, rights, log and lists, and the admin-role concept (role book) is missing: card N-4b in checklist/fs-module-group.md";
+const NARROW: &str = "the rule `hidden` runs for records, members, rights, log, nesting and invitations and passes; only its narrow-view part (describe, members_of, memberships_of for other programs) is skipped: the module offers no facade yet, card in checklist/fs-module-group.md";
+const HIDDEN_MIRROR: &str = "the rule `hidden` passes; only its mirror part (an asking AI may not read the mirror) is skipped: the fixture has no Mirroring (KA-5/6/8)";
 const RESTORE: &str = "restore answers Changed when the deleted group moved since the deletion: needs the revision stored at the deletion and the fixture mutator touch_deleted, card in checklist/fs-module-group.md";
 /// In the order `run_conformance` lists the rules. Only ever delete a line here, when its rule runs.
-const PENDING: [Pending; 5] = [
+const PENDING: [Pending; 7] = [
     Pending {
         entry: Entry::Log,
         skip: "restore: Changed (the fixture cannot touch a deleted group)",
         reason: RESTORE,
     },
     Pending {
-        entry: Entry::Invitations,
-        skip: "invitations: needs GroupInvitations",
-        reason: INV,
+        entry: Entry::Log,
+        skip: "hidden: the narrow view (the fixture has none)",
+        reason: NARROW,
     },
     Pending {
         entry: Entry::Log,
-        skip: "hidden: needs GroupInvitations",
-        reason: HIDDEN,
+        skip: "hidden: the mirror (the fixture has none)",
+        reason: HIDDEN_MIRROR,
+    },
+    Pending {
+        entry: Entry::Log,
+        skip: "hidden: the narrow view (the fixture has none)",
+        reason: NARROW,
+    },
+    Pending {
+        entry: Entry::Log,
+        skip: "hidden: the mirror (the fixture has none)",
+        reason: HIDDEN_MIRROR,
     },
     Pending {
         entry: Entry::Nestings,
@@ -112,7 +120,7 @@ async fn nestings_entry_skips_exactly_its_pending_rules_and_checks_the_rest() {
 
 #[tokio::test]
 async fn invitations_entry_runs_every_invitation_rule() {
-    let report = run_group_invitations(&Local(Fx::new().await.with_invitations())).await;
+    let report = run_group_invitations(&Local(Fx::new().await)).await;
     assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
     assert!(report.skipped.is_empty(), "{:#?}", report.skipped);
     assert!(

@@ -45,18 +45,12 @@ pub async fn list(
     {
         let q = read(&row)?;
         let asked_here = (q.asked == NestingSide::AsChild) == (q.child == group);
-        if asked_here == (side == RequestSide::Incoming)
-            && !hidden(a, &l, q.child)
-            && !hidden(a, &l, q.parent)
+        if asked_here == (side == RequestSide::Incoming) && !a.hides(q.child) && !a.hides(q.parent)
         {
             out.push(q);
         }
     }
     Ok(out)
-}
-
-fn hidden(a: &Asker<'_>, l: &Loaded, group: ObjectId) -> bool {
-    l.facts.get(&group).is_some_and(|f| a.hides(f))
 }
 
 /// The request `id` whose groups the asker may know of.

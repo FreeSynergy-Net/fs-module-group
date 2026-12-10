@@ -1,13 +1,15 @@
 //! The roles a membership may carry in stage 1: none (a plain member), `member`, `manager` (and `owner` only as the first
 //! owner `create` writes, never through `add_member`).
 //!
-//! Pattern: Specification (one small pure check of a role against the words of the stage). There is no role book yet (it
-//! belongs to the module person), so the stage knows exactly these words; a role of the book is a later, wider rule.
+//! Pattern: Specification (one small pure check of a role against the words of the stage) + Adapter (the consumed port `RoleBook`
+//! of the module person says which other roles exist and which of them are admin roles; this stage knows only these words itself).
+
+use std::collections::BTreeSet;
 
 use fs_group_directory::groups::shared::{BasicValue, Reference, TypeProblem};
 use fs_group_directory::groups::{
-    Error, Field, FieldProblem, ProblemKind, ROLE_BASE, Result, RoleRef, role_manager,
-    role_operator, role_owner,
+    Error, Field, FieldProblem, ProblemKind, ROLE_BASE, Result, RoleBook, RoleRef, Unreachable,
+    role_manager, role_operator, role_owner,
 };
 
 /// The role `member`: the same IRI scheme as `owner` and `manager` (`…/roles/member`), flat, `org:Role`.
@@ -67,4 +69,36 @@ pub enum Grant {
     NeedsManage,
     /// Never over a member path (owner, operator).
     Never,
+}
+
+/// What giving `role` needs: the words of the stage as [`grantable`] says, else any role the role book knows (a plain grant).
+///
+/// # Errors
+/// `Invalid(Role)` for a role neither the stage nor the book knows; `Unavailable(People)` when the book cannot answer.
+pub async fn grantable_in(book: &dyn RoleBook, role: Option<&RoleRef>) -> Result<Grant> {
+    let stage = grantable(role);
+    let Some(r) = role.filter(|_| stage.is_err()) else {
+        return stage;
+    };
+    match book.role(r).await {
+        Ok(Some(_)) => Ok(Grant::Plain),
+        Ok(None) => stage,
+        Err(_) => Err(Error::Unavailable(Unreachable::People)),
+    }
+}
+
+/// The stored texts of the roles the book names as admin roles (the stage words are admin roles only when the book says so).
+///
+/// # Errors
+/// `Unavailable(People)` when the book cannot answer.
+pub async fn admin_texts(book: &dyn RoleBook) -> Result<BTreeSet<String>> {
+    let all = book
+        .roles()
+        .await
+        .map_err(|_| Error::Unavailable(Unreachable::People))?;
+    Ok(all
+        .into_iter()
+        .filter(|r| r.admin)
+        .map(|r| r.role.0.canonical())
+        .collect())
 }

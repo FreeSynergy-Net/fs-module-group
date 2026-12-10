@@ -16,7 +16,7 @@ use crate::invite_write::close;
 use crate::ops_invite::known;
 use crate::ops_member::{Joining, Ports, check_joiner, join};
 use crate::ops_member_check::{already_there, by_id, cas_revision, group_name};
-use crate::roles::{Grant, grantable};
+use crate::roles::Grant;
 use crate::tx::Tx;
 
 /// Answer an invitation as the invited person: accept (she joins) or decline.
@@ -62,7 +62,7 @@ async fn answer_in(
         return Ok(Ok(InvitationOutcome::Declined(done)));
     }
     // The same checks as a direct add, again now: the world may have changed since the invitation was sent.
-    if grantable(inv.role.as_ref())? == Grant::Never {
+    if a.grantable(inv.role.as_ref()).await? == Grant::Never {
         return Err(Error::Forbidden {
             group: inv.group,
             right: fs_group_directory::groups::Right::Manage,

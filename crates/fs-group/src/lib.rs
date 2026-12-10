@@ -61,6 +61,7 @@ pub(crate) mod rows_request;
 pub(crate) mod standing;
 pub mod store;
 pub(crate) mod tx;
+pub(crate) mod visibility;
 
 pub use provider::{Clock, LocalGroups};
 pub use store::Store;

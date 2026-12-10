@@ -17,6 +17,7 @@ use crate::core::GroupCore;
 use crate::errors::refusal_of;
 #[cfg(feature = "maker")]
 use crate::no_people::NoPeople;
+use crate::no_roles::NoRoles;
 use crate::service::GroupService;
 
 /// The name in front of every line of the module.
@@ -63,7 +64,7 @@ async fn parts(
     let path = file
         .to_str()
         .ok_or_else(|| io::Error::other("the data folder has no text name"))?;
-    let store = LocalGroups::open(path, me.clone(), Clock::system(), facts)
+    let store = LocalGroups::open(path, me.clone(), Clock::system(), facts, Arc::new(NoRoles))
         .await
         .map_err(|e| io::Error::other(refusal_of(&e).detail))?
         .with_people(Arc::clone(&names));

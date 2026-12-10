@@ -1,22 +1,24 @@
 //! Who asks, when, and under which depth limit: the one object every nesting call carries.
 //!
-//! Pattern: Parameter Object + Specification (the rights and the "an asking AI sees no sensitive group" rule live here, once).
-//! Only an asker the facts port names as a human holds `Manage` here and sees a sensitive group; for anyone else (an AI, unknown,
-//! a port that fails: fail closed, nobody is labelled) a sensitive group answers `NotFound` first (no `Forbidden`: that would tell that
-//! it exists); the depth limit is the profile value the
-//! provider was given, never a constant.
+//! Pattern: Parameter Object (who asks, when, under which limit; the rights live here, once; which groups the asker may not know of is
+//! the object `Visibility` the asker carries). Only an asker the facts port names as a human holds `Manage` here; for anyone else (an AI,
+//! unknown, a port that fails: fail closed, nobody is labelled) a sensitive group and an admin group answer `NotFound` first (no `Forbidden`:
+//! that would tell that it exists); the depth limit is the profile value the provider was given, never a constant.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::time::Duration;
 
 use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
-use fs_group_directory::groups::{Error, Result, Right};
+use fs_group_directory::groups::{Error, Result, Right, RoleBook, RoleRef};
 use fs_lib_group_nesting::DepthLimit;
 
 use crate::codec::no_group;
-use crate::nest_load::{Facts, Loaded};
+use crate::nest_load::Loaded;
+use crate::roles::{self, Grant};
 use crate::standing;
 use crate::tx::Tx;
+use crate::visibility::Visibility;
 
 /// The asking person for one call.
 pub(crate) struct Asker<'a> {
@@ -27,6 +29,10 @@ pub(crate) struct Asker<'a> {
     limit: DepthLimit,
     /// How long an invitation lives when its sender names no end (profile data; `None` = it does not run out).
     invitation_lifetime: Option<Duration>,
+    /// The groups this asker may not know of.
+    seen: Visibility,
+    /// The role book (which role exists, which one is an admin role).
+    book: Arc<dyn RoleBook>,
 }
 
 impl<'a> Asker<'a> {
@@ -38,6 +44,8 @@ impl<'a> Asker<'a> {
         now: i64,
         limit: DepthLimit,
         invitation_lifetime: Option<Duration>,
+        seen: Visibility,
+        book: Arc<dyn RoleBook>,
     ) -> Self {
         Self {
             actor,
@@ -45,6 +53,8 @@ impl<'a> Asker<'a> {
             now,
             limit,
             invitation_lifetime,
+            seen,
+            book,
         }
     }
 
@@ -77,10 +87,26 @@ impl<'a> Asker<'a> {
 }
 
 impl Asker<'_> {
-    /// Whether this asker may not see a group with these facts at all.
+    /// Whether this asker may not know of the group at all (sensitive or admin group, for an asker who is not a human).
     #[must_use]
-    pub fn hides(&self, f: &Facts) -> bool {
-        !self.human && f.sensitive
+    pub fn hides(&self, group: ObjectId) -> bool {
+        self.seen.hides(group)
+    }
+
+    /// `NotFound` for a group hidden from this asker, asked FIRST by every path that takes a group id, before any other error.
+    ///
+    /// # Errors
+    /// `NotFound`.
+    pub fn not_hidden(&self, group: ObjectId) -> Result<()> {
+        self.seen.check(group)
+    }
+
+    /// What giving `role` needs (the words of the stage, else any role of the book).
+    ///
+    /// # Errors
+    /// `Invalid(Role)`, `Unavailable(People)`.
+    pub async fn grantable(&self, role: Option<&RoleRef>) -> Result<Grant> {
+        roles::grantable_in(self.book.as_ref(), role).await
     }
 
     /// `Ok` for a living group the asker may know of; else the contract's `NotFound`.
@@ -89,7 +115,7 @@ impl Asker<'_> {
     /// `NotFound` for an unknown, trashed or (for an AI) sensitive group.
     pub fn visible(&self, l: &Loaded, id: ObjectId) -> Result<()> {
         match l.facts.get(&id) {
-            Some(f) if f.living && !self.hides(f) => Ok(()),
+            Some(f) if f.living && !self.hides(id) => Ok(()),
             _ => Err(no_group(id)),
         }
     }
@@ -130,7 +156,7 @@ impl Asker<'_> {
     /// `NotFound`, `Storage`.
     pub async fn open(&self, c: &Tx<'_>, group: ObjectId) -> Result<crate::rows::Row> {
         match crate::rows::load(c, group).await? {
-            Some(r) if r.deleted.is_none() && (self.human || !r.group.sensitive) => Ok(r),
+            Some(r) if r.deleted.is_none() && !self.hides(group) => Ok(r),
             _ => Err(no_group(group)),
         }
     }
@@ -142,7 +168,7 @@ impl Asker<'_> {
     /// `Storage`.
     pub async fn can_read(&self, c: &Tx<'_>, group: &crate::rows::Row) -> Result<bool> {
         let g = &group.group;
-        if !self.human && g.sensitive {
+        if self.hides(g.id) {
             return Ok(false);
         }
         if standing::may_see(c, g.id, g.visibility, g.sensitive, self.actor).await? {
@@ -176,7 +202,7 @@ impl Asker<'_> {
         let Some(f) = l.facts.get(&group).filter(|f| f.living) else {
             return Ok(false);
         };
-        if self.hides(f) {
+        if self.hides(group) {
             return Ok(false);
         }
         if !f.sensitive {

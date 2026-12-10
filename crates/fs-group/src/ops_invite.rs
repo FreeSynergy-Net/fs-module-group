@@ -15,7 +15,7 @@ use crate::asker::Asker;
 use crate::invite_write::{Sending, send};
 use crate::ops_member::{Ports, check_joiner};
 use crate::ops_member_check::{already_there, cas_revision};
-use crate::roles::{Grant, grantable};
+use crate::roles::Grant;
 use crate::tx::Tx;
 use crate::{invitation_status, invite_write, rows_invitation};
 
@@ -56,7 +56,7 @@ async fn invite_in(
 ) -> Result<Invitation> {
     let row = a.open(c, group).await?;
     a.need_write(c, group, Right::AddMembers).await?;
-    match grantable(role)? {
+    match a.grantable(role).await? {
         Grant::Plain => {}
         Grant::NeedsManage => a.need_write(c, group, Right::Manage).await?,
         Grant::Never => {

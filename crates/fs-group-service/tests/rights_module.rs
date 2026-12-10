@@ -116,6 +116,7 @@ async fn without_the_people_nobody_is_added() {
             fx.me.clone(),
             fs_group::Clock::system(),
             fx.people.clone(),
+            fx.people.clone(),
         )
         .await
         .unwrap(),

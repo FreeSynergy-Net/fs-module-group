@@ -12,7 +12,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
 use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{PersonDirectory, PersonFacts, Result};
+use fs_group_directory::groups::{PersonDirectory, PersonFacts, Result, RoleBook};
 use fs_lib_group_nesting::DepthLimit;
 pub use fs_objects::v5::Clock;
 
@@ -25,6 +25,7 @@ pub struct LocalGroups {
     pub(crate) clock: Clock,
     pub(crate) people: Option<Arc<dyn PersonDirectory>>,
     pub(crate) facts: Arc<dyn PersonFacts>,
+    pub(crate) roles: Arc<dyn RoleBook>,
     pub(crate) depth: DepthLimit,
     pub(crate) invitation_lifetime: Option<Duration>,
 }
@@ -32,7 +33,9 @@ pub struct LocalGroups {
 impl LocalGroups {
     /// Open the store at `path` (`:memory:` is volatile) and register the `group_` domain. `facts` says who is a human: an answer
     /// other than "human" (an AI, unknown, or the port failing) means "may not" (no approval, no sensitive group seen, no joining). Without a people port nobody
-    /// can be added as a member (`Unavailable(People)`); see [`LocalGroups::with_people`].
+    /// can be added as a member (`Unavailable(People)`); see [`LocalGroups::with_people`]. `roles` is the role book of the module
+    /// person (the consumed port `RoleBook`): it says which roles exist and which of them are admin roles, and a group in which an admin
+    /// role is held is not seen by an AI (the book is asked only for a non-human asker).
     ///
     /// # Errors
     /// `Storage` when the engine cannot open the file or a step fails.
@@ -41,6 +44,7 @@ impl LocalGroups {
         actor: PersonRef,
         clock: Clock,
         facts: Arc<dyn PersonFacts>,
+        roles: Arc<dyn RoleBook>,
     ) -> Result<Self> {
         let store = Arc::new(Store::open(path, clock.now()).await?);
         Ok(Self {
@@ -49,6 +53,7 @@ impl LocalGroups {
             clock,
             people: None,
             facts,
+            roles,
             depth: DepthLimit::default(),
             invitation_lifetime: None,
         })
@@ -104,6 +109,7 @@ impl LocalGroups {
             clock: self.clock.clone(),
             people: self.people.clone(),
             facts: self.facts.clone(),
+            roles: self.roles.clone(),
             depth: self.depth,
             invitation_lifetime: self.invitation_lifetime,
         }

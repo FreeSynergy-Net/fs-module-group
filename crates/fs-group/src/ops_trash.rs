@@ -5,12 +5,12 @@
 //! aggregate goes as one). The period is the layer's `trash_days` (30 days unless the person sets another), the same
 //! length as `TRASH_MS` of the contract.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_group_directory::groups::shared::{ObjectId, Revision, Utc};
 use fs_group_directory::groups::{Deleted, Error, Group, HistoryKind, Level, Result, Right};
-use fs_lib_group_nesting::DepthLimit;
 use fs_objects::v5::envelope;
 use fs_objects::v5::error::Error as LayerError;
 
+use crate::asker::Asker;
 use crate::codec::{adapt, no_group};
 use crate::rows::load;
 use crate::standing::{self, need};
@@ -21,24 +21,14 @@ use crate::{history, restore_edges};
 ///
 /// # Errors
 /// `NotFound` (unknown, or in the trash already), `Forbidden(Manage)`, `Changed`.
-pub async fn delete(
-    c: Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
-    id: ObjectId,
-    expected: Revision,
-) -> Result<Deleted> {
-    let r = delete_in(&c, actor, now, id, expected).await;
+pub async fn delete(c: Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) -> Result<Deleted> {
+    let r = delete_in(&c, a, id, expected).await;
     c.finish(r).await
 }
 
-async fn delete_in(
-    c: &Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
-    id: ObjectId,
-    expected: Revision,
-) -> Result<Deleted> {
+async fn delete_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) -> Result<Deleted> {
+    a.not_hidden(id)?;
+    let (actor, now) = (a.actor(), a.now());
     match load(c, id).await? {
         Some(row) if row.deleted.is_none() => {}
         _ => return Err(no_group(id)),
@@ -73,24 +63,14 @@ async fn delete_in(
 ///
 /// # Errors
 /// `NotRestorable` (unknown, not in the trash, or the period is over), `Forbidden(Manage)`.
-pub async fn restore(
-    c: Tx<'_>,
-    limit: DepthLimit,
-    actor: &PersonRef,
-    now: i64,
-    id: ObjectId,
-) -> Result<Group> {
-    let r = restore_in(&c, limit, actor, now, id).await;
+pub async fn restore(c: Tx<'_>, a: &Asker<'_>, id: ObjectId) -> Result<Group> {
+    let r = restore_in(&c, a, id).await;
     c.finish(r).await
 }
 
-async fn restore_in(
-    c: &Tx<'_>,
-    limit: DepthLimit,
-    actor: &PersonRef,
-    now: i64,
-    id: ObjectId,
-) -> Result<Group> {
+async fn restore_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId) -> Result<Group> {
+    a.not_hidden(id)?;
+    let (actor, now, limit) = (a.actor(), a.now(), a.limit());
     match load(c, id).await? {
         Some(row) if row.deleted.is_some() => {}
         _ => return Err(Error::NotRestorable(id)),

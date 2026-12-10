@@ -27,6 +27,7 @@ async fn an_invitation_without_an_end_follows_the_lifetime_of_the_profile() {
         me,
         Clock::from_counter(now.clone()),
         people.clone(),
+        people.clone(),
     )
     .await
     .unwrap()

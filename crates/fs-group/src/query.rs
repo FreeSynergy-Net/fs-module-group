@@ -108,7 +108,8 @@ pub async fn list(
         let row = read(&r)?;
         let id = row.group.id;
         let parents = seen.iter().filter(|e| e.child == id).count();
-        if !matches(&row, &needle)
+        if a.hides(id)
+            || !matches(&row, &needle)
             || children_of.as_ref().is_some_and(|set| !set.contains(&id))
             || (q.parent == ParentFilter::Roots && parents > 0)
         {

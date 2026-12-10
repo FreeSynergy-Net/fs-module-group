@@ -13,13 +13,14 @@ use fs_group_directory::groups::{
 use fs_objects::v5::envelope;
 
 use crate::as2::MEMBERSHIP_TYPE;
+use crate::asker::Asker;
 use crate::codec::{adapt, id_value, int};
 use crate::history;
 use crate::ops_member_check::{
     already_there, by_id, cas, check_shape, group_name, guard_owner, keep_a_manager, next_sequence,
 };
 use crate::registry::MEMBERSHIP;
-use crate::roles::{Grant, grantable};
+use crate::roles::Grant;
 use crate::rows_member::{New, values};
 use crate::standing::need;
 use crate::tx::Tx;
@@ -38,28 +39,28 @@ pub struct Ports<'a> {
 pub async fn add(
     c: Tx<'_>,
     ports: &Ports<'_>,
-    actor: &PersonRef,
-    now: i64,
+    a: &Asker<'_>,
     group: ObjectId,
     person: &PersonRef,
     role: Option<&RoleRef>,
 ) -> Result<Membership> {
-    let r = add_in(&c, ports, actor, now, group, person, role).await;
+    let r = add_in(&c, ports, a, group, person, role).await;
     c.finish(r).await
 }
 
 async fn add_in(
     c: &Tx<'_>,
     ports: &Ports<'_>,
-    actor: &PersonRef,
-    now: i64,
+    a: &Asker<'_>,
     group: ObjectId,
     person: &PersonRef,
     role: Option<&RoleRef>,
 ) -> Result<Membership> {
+    a.not_hidden(group)?;
+    let (actor, now) = (a.actor(), a.now());
     let name = group_name(c, group).await?;
     need(c, group, actor, Right::AddMembers).await?;
-    match grantable(role)? {
+    match a.grantable(role).await? {
         Grant::Plain => {}
         Grant::NeedsManage => need(c, group, actor, Right::Manage).await?,
         Grant::Never => {
@@ -164,29 +165,29 @@ pub async fn join(c: &Tx<'_>, now: i64, j: &Joining<'_>) -> Result<Membership> {
 /// `NotFound`, `Forbidden`, `Changed`, `Invalid` (role), `LastManager`.
 pub async fn set_role(
     c: Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
+    a: &Asker<'_>,
     id: ObjectId,
     expected: Revision,
     role: Option<&RoleRef>,
 ) -> Result<Membership> {
-    let r = set_role_in(&c, actor, now, id, expected, role).await;
+    let r = set_role_in(&c, a, id, expected, role).await;
     c.finish(r).await
 }
 
 async fn set_role_in(
     c: &Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
+    a: &Asker<'_>,
     id: ObjectId,
     expected: Revision,
     role: Option<&RoleRef>,
 ) -> Result<Membership> {
+    let (actor, now) = (a.actor(), a.now());
     let mut m = by_id(c, id).await?.membership;
+    known_membership(a, &m)?;
     need(c, m.group, actor, Right::Manage).await?;
     guard_owner(c, actor, &m).await?;
     cas(&m, expected)?;
-    if grantable(role)? == Grant::Never {
+    if a.grantable(role).await? == Grant::Never {
         return Err(Error::Forbidden {
             group: m.group,
             right: Right::Manage,
@@ -221,25 +222,15 @@ async fn set_role_in(
 ///
 /// # Errors
 /// `NotFound` (unknown, trashed group, or already ended), `Forbidden`, `Changed`, `LastManager`.
-pub async fn remove(
-    c: Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
-    id: ObjectId,
-    expected: Revision,
-) -> Result<()> {
-    let r = remove_in(&c, actor, now, id, expected).await;
+pub async fn remove(c: Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) -> Result<()> {
+    let r = remove_in(&c, a, id, expected).await;
     c.finish(r).await
 }
 
-async fn remove_in(
-    c: &Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
-    id: ObjectId,
-    expected: Revision,
-) -> Result<()> {
+async fn remove_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) -> Result<()> {
+    let (actor, now) = (a.actor(), a.now());
     let m = by_id(c, id).await?.membership;
+    known_membership(a, &m)?;
     if m.person != *actor {
         need(c, m.group, actor, Right::RemoveMembers).await?;
     }
@@ -258,4 +249,10 @@ async fn remove_in(
         person: m.person.clone(),
     };
     history::append(c, m.group, actor, now, &entry).await
+}
+
+/// A membership of a group hidden from the asker is `NotFound` of its own kind, the word for a membership that does not exist.
+fn known_membership(a: &Asker<'_>, m: &Membership) -> Result<()> {
+    a.not_hidden(m.group)
+        .map_err(|_| Error::NotFound(Missing::Membership(m.id)))
 }

@@ -44,6 +44,7 @@ async fn an_unmarked_person_cannot_approve_a_nesting_request_but_a_human_can() {
         me.clone(),
         Clock::from_counter(now),
         Arc::new(facts),
+        people.clone(),
     )
     .await
     .unwrap()

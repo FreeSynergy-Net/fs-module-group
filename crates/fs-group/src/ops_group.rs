@@ -12,6 +12,7 @@ use fs_group_directory::reference_of;
 use fs_objects::v5::envelope;
 
 use crate::as2::GROUP_TYPE;
+use crate::asker::Asker;
 use crate::check;
 use crate::codec::adapt;
 use crate::history;
@@ -69,24 +70,24 @@ async fn create_in(c: &Tx<'_>, actor: &PersonRef, now: i64, d: GroupDraft) -> Re
 /// `NotFound` (unknown or in the trash), `Forbidden(Manage)`, `Changed`, `Invalid`.
 pub async fn update(
     c: Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
+    a: &Asker<'_>,
     id: ObjectId,
     expected: Revision,
     p: GroupPatch,
 ) -> Result<Group> {
-    let r = update_in(&c, actor, now, id, expected, p).await;
+    let r = update_in(&c, a, id, expected, p).await;
     c.finish(r).await
 }
 
 async fn update_in(
     c: &Tx<'_>,
-    actor: &PersonRef,
-    now: i64,
+    a: &Asker<'_>,
     id: ObjectId,
     expected: Revision,
     p: GroupPatch,
 ) -> Result<Group> {
+    a.not_hidden(id)?;
+    let (actor, now) = (a.actor(), a.now());
     let old = match load(c, id).await? {
         Some(row) if row.deleted.is_none() => row.group,
         _ => return Err(crate::codec::no_group(id)),

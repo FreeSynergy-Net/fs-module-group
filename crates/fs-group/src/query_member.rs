@@ -43,13 +43,14 @@ async fn open(c: &Tx<'_>, group: ObjectId, actor: &PersonRef) -> Result<()> {
 /// `NotFound` (unknown or trashed group), `Forbidden(Read)`, `Storage`.
 pub async fn members(
     c: &Tx<'_>,
-    actor: &PersonRef,
+    a: &Asker<'_>,
     group: ObjectId,
     filter: MemberFilter,
     after: Option<&Place>,
     size: usize,
 ) -> Result<Page<Membership>> {
-    open(c, group, actor).await?;
+    a.not_hidden(group)?;
+    open(c, group, a.actor()).await?;
     let state = match filter {
         MemberFilter::Current => " AND m.until IS NULL",
         MemberFilter::Former => " AND m.until IS NOT NULL",
@@ -93,6 +94,7 @@ pub async fn effective(
     after: Option<&Place>,
     size: usize,
 ) -> Result<Page<EffectiveMember>> {
+    asker.not_hidden(group)?;
     open(c, group, asker.actor()).await?;
     let l = load_tree(c, asker.limit(), true).await?;
     let mut found: Vec<(i64, EffectiveMember)> = Vec::new();
@@ -169,7 +171,11 @@ pub async fn groups_of(
     let l = load_tree(c, asker.limit(), true).await?;
     let key = WhoKey::of(person);
     let mut out: Vec<(String, EffectiveGroup)> = Vec::new();
-    for (id, facts) in l.facts.iter().filter(|(_, f)| f.living) {
+    for (id, facts) in l
+        .facts
+        .iter()
+        .filter(|(id, f)| f.living && !asker.hides(**id))
+    {
         let direct = l.direct.get(&(*id, key.clone()));
         let found = if l.edges.is_empty() {
             direct.map(|_| Vec::new())

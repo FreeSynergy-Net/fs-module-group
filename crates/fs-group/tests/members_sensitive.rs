@@ -1,7 +1,8 @@
 //! A sensitive group with the visibility `everyone` shows its members only to members, as the contract answers
 //! (`fs-group-directory`, `(Everyone, sensitive)`): the list, the effective list, the number and the groups of a person.
 //!
-//! Pattern: Test fixture cases (same provider and store, one handle per asking person via `as_actor`).
+//! Pattern: Test fixture cases (same provider and store, one handle per asking person via `as_actor`). The stranger is a HUMAN the
+//! facts port knows: an asker the port does not know is not a human and does not see a sensitive group at all (`NotFound`, see `hidden`).
 
 mod common;
 
@@ -11,7 +12,6 @@ use fs_group_directory::groups::shared::{ObjectId, PersonRef};
 use fs_group_directory::groups::{
     Error, GroupMemberships, GroupQuery, GroupRecords, MemberFilter, ParentFilter, Right,
 };
-use fs_group_directory::person;
 
 /// A group with the visibility `everyone` and one plain member; returns the group and that member.
 async fn group(fx: &Fx, sensitive: bool) -> (ObjectId, PersonRef) {
@@ -47,7 +47,7 @@ fn forbidden<T: std::fmt::Debug>(r: &Result<T, Error>) -> bool {
 async fn a_stranger_gets_no_member_list_of_a_sensitive_group() {
     let fx = Fx::new().await;
     let (g, _) = group(&fx, true).await;
-    let stranger = fx.groups.as_actor(person(2));
+    let stranger = fx.groups.as_actor(fx.people.human("Sam Stranger"));
     for filter in [
         MemberFilter::Current,
         MemberFilter::Former,
@@ -62,14 +62,17 @@ async fn a_stranger_gets_no_member_list_of_a_sensitive_group() {
 async fn a_stranger_gets_no_member_count_of_a_sensitive_group() {
     let fx = Fx::new().await;
     group(&fx, true).await;
-    assert_eq!(count(&fx.groups.as_actor(person(2))).await, None);
+    assert_eq!(
+        count(&fx.groups.as_actor(fx.people.human("Sam Stranger"))).await,
+        None
+    );
 }
 
 #[tokio::test]
 async fn a_stranger_does_not_learn_from_groups_of_that_a_person_is_in_a_sensitive_group() {
     let fx = Fx::new().await;
     let (_, plain) = group(&fx, true).await;
-    let stranger = fx.groups.as_actor(person(2));
+    let stranger = fx.groups.as_actor(fx.people.human("Sam Stranger"));
     assert_eq!(stranger.groups_of(&plain).await.unwrap().len(), 0);
 }
 
@@ -93,7 +96,7 @@ async fn a_member_sees_list_count_and_groups_of_a_sensitive_group() {
 async fn a_group_that_is_not_sensitive_stays_open_with_everyone() {
     let fx = Fx::new().await;
     let (g, plain) = group(&fx, false).await;
-    let stranger = fx.groups.as_actor(person(2));
+    let stranger = fx.groups.as_actor(fx.people.human("Sam Stranger"));
     let list = stranger
         .members(g, MemberFilter::Current, None, 5)
         .await

@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use fs_group::{Clock, LocalGroups};
 use fs_group_directory::FakePeople;
 use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{GroupDraft, NestingMode, Visibility};
+use fs_group_directory::groups::{GroupDraft, NestingMode, RoleRef, Visibility};
 
 /// 2023-11-14 22:13:20 UTC, a fixed start.
 pub const START: i64 = 1_700_000_000_000;
@@ -20,8 +20,8 @@ pub struct Fx {
     pub people: Arc<FakePeople>,
     pub now: Arc<AtomicI64>,
     pub me: PersonRef,
-    /// Whether the conformance fixture offers `GroupInvitations` (the whole run withholds it while the rule `hidden` cannot run).
-    pub invitations: bool,
+    /// The roles of the role book of the fixture: a plain one and an admin one (the people fake is the book).
+    pub roles: (RoleRef, RoleRef),
 }
 
 impl Fx {
@@ -29,10 +29,15 @@ impl Fx {
         let now = Arc::new(AtomicI64::new(START));
         let people = Arc::new(FakePeople::new());
         let me = people.human("Mia Owner");
+        let roles = (
+            people.add_role("Zzconf plain", false),
+            people.add_role("Zzconf admin", true),
+        );
         let groups = LocalGroups::open(
             ":memory:",
             me.clone(),
             Clock::from_counter(now.clone()),
+            people.clone(),
             people.clone(),
         )
         .await
@@ -43,14 +48,8 @@ impl Fx {
             people,
             now,
             me,
-            invitations: false,
+            roles,
         }
-    }
-
-    /// The same, with the invitation part offered to the conformance fixture.
-    pub fn with_invitations(mut self) -> Self {
-        self.invitations = true;
-        self
     }
 
     pub fn advance(&self, ms: i64) {
