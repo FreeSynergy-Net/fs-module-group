@@ -15,6 +15,8 @@ use std::time::{Duration, Instant};
 
 use fs_interfaces::common_capnp::cursor;
 use fs_interfaces::formsource_capnp::form_source;
+pub mod fake_person;
+
 use fs_rpc::{OsUserIsPerson, ServerIdentity, Serving, Start, run_until_signal_serving};
 
 const GROUP_BIN: &str = env!("CARGO_BIN_EXE_fs-group-service");
