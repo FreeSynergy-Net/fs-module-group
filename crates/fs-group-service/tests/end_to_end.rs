@@ -19,7 +19,7 @@ fn dir() -> tempfile::TempDir {
 }
 
 #[test]
-#[ignore = "the shipped service has no source for the human mark yet (facts port of the module person): fail closed, nobody is added; enable when it has one"]
+#[ignore = "the shipped service now asks the command person.facts, but the real person service used here does not serve it yet (card N-2s of the person module, C3): its answer is unknown-command, so fail closed and nobody is added; enable when the person module with person.facts is pinned"]
 fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
     let d = dir();
     let runtime = tokio::runtime::Builder::new_current_thread()

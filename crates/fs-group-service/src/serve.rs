@@ -10,7 +10,7 @@ use std::io::{self, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
-use fs_group_directory::groups::PersonDirectory;
+use fs_group_directory::groups::{PersonDirectory, PersonFacts};
 use fs_interfaces::owner::LocalOwner;
 use fs_rpc::{
     FixedPerson, OsUserIsPerson, Ports, ServerIdentity, ServerOptions, Serving, Start,
@@ -60,15 +60,16 @@ fn take_sample(args: Vec<OsString>) -> (bool, Vec<OsString>) {
     )
 }
 
-/// Run the server with `args` for the person `owner` names, showing names from `names`; the exit code: 0 after a signal or
+/// Run the server with `args` for the person `owner` names, showing names from `names` and asking the human mark from `facts` (both required: there is no default); the exit code: 0 after a signal or
 /// `--help`, 2 for a mistake in the words, 1 when there is no owner or serving failed.
 #[must_use]
 pub fn serve_command(
     args: impl IntoIterator<Item = OsString>,
     owner: &dyn LocalOwner,
     names: &Arc<dyn PersonDirectory>,
+    facts: &Arc<dyn PersonFacts>,
 ) -> i32 {
-    serve_with(args, owner, names, &mut io::stderr())
+    serve_with(args, owner, names, facts, &mut io::stderr())
 }
 
 /// [`serve_command`] with the words for the person written to `err` (a test reads them).
@@ -77,12 +78,14 @@ pub fn serve_with(
     args: impl IntoIterator<Item = OsString>,
     owner: &dyn LocalOwner,
     names: &Arc<dyn PersonDirectory>,
+    facts: &Arc<dyn PersonFacts>,
     err: &mut dyn Write,
 ) -> i32 {
     serve_waiting(
         args,
         owner,
         names,
+        facts,
         err,
         (OWNER_RETRY_EVERY, OWNER_RETRY_FOR),
     )
@@ -94,6 +97,7 @@ pub fn serve_waiting(
     args: impl IntoIterator<Item = OsString>,
     owner: &dyn LocalOwner,
     names: &Arc<dyn PersonDirectory>,
+    facts: &Arc<dyn PersonFacts>,
     err: &mut dyn Write,
     (every, within): (Duration, Duration),
 ) -> i32 {
@@ -135,11 +139,10 @@ pub fn serve_waiting(
                 return 1;
             }
         };
-        let names = Arc::clone(names);
+        let (names, facts) = (Arc::clone(names), Arc::clone(facts));
         let start = Start::new(data, OsUserIsPerson).with_owner(me);
         run_until_signal_serving(&socket, serving, || async move {
-            // No facts source of the module person yet: nobody counts as a human here (fail closed, a card).
-            build(&start, names, Arc::new(crate::no_people::NoPeople)).await
+            build(&start, names, facts).await
         })
     };
     match served {
