@@ -6,13 +6,11 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::shared::BasicValue;
 use fs_group_directory::groups::shared::{Place, Revision};
 use fs_group_directory::groups::{
     Error, Field, GroupPatch, GroupQuery, GroupRecords, ParentFilter, ProblemKind,
 };
 use fs_group_directory::validate::TRASH_MS;
-use turso::Value;
 
 fn query(text: &str) -> GroupQuery {
     GroupQuery {
