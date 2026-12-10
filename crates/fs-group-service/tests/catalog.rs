@@ -90,22 +90,27 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
         "the topic `groups` is the capability of this module"
     );
     assert_eq!(json(COMMANDS)["provides"][0], "groups");
-    // Card: the keys of the commands are not on the list of fs-interfaces yet (a change of THAT repo); red when they are known.
+    // Since fs-interfaces 0.6.13 the 11 keys of the groups, memberships and reads are on the list; the keys of nesting and
+    // invitations are not yet (a change of THAT repo); red when they are known.
+    for k in [
+        "group.create",
+        "group.update",
+        "group.delete",
+        "group.restore",
+        "group.member.add",
+        "group.member.role",
+        "group.member.remove",
+        "group.get",
+        "group.list",
+        "group.search",
+        "group.member.list",
+    ] {
+        assert!(is_known(k), "`{k}` is on the list of fs-interfaces 0.6.13");
+    }
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
     assert_eq!(
         unknown,
         [
-            "group.create",
-            "group.update",
-            "group.delete",
-            "group.restore",
-            "group.member.add",
-            "group.member.role",
-            "group.member.remove",
-            "group.get",
-            "group.list",
-            "group.search",
-            "group.member.list",
             "nesting.request",
             "nesting.effect",
             "nesting.list",

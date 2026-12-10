@@ -52,7 +52,7 @@ required-features = ["service"]
 fs-group = { path = "../fs-group", version = "0.3.0", registry = "freesynergy" }
 # The contract: the traits `GroupRecords` and `GroupMemberships`, the port `PersonDirectory`, the sample data (FakeGroups).
 fs-group-directory = { version = "0.6.1", registry = "freesynergy" }
-fs-interfaces = { version = "0.6.1", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.13", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks.
 fs-module = { version = "0.6.1", registry = "freesynergy" }
 # The registry of the command handlers (the contract's `Keyed` and `Registry`, a leaf crate without dependencies).
@@ -74,7 +74,7 @@ fs-module = { version = "0.6.1", registry = "freesynergy", features = ["conforma
 fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
 fs-components-mf2 = { version = "0.4", registry = "freesynergy", default-features = false }
 fs-components-words = { version = "0.4", registry = "freesynergy" }
-fs-interfaces = { version = "0.6.1", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.6.13", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

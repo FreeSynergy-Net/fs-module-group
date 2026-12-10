@@ -17,6 +17,8 @@ Read before use (release notes of 0.3.0, written with AI help, Claude Sonnet 5.5
 
 - (e) Security, closed before the first tag of 0.3.0: the direct writes `add_member`, `set_role` and `remove_member` (removing somebody else) now need an asker the facts port names a human, as invitations already did. Before, a person of unknown or AI status who held the right (a grant of `AddMembers` or `RemoveMembers`, or an old manager membership) could add or remove members directly through the library; the service was never affected (only the owner calls it). Leaving a group yourself still works for everybody.
 
+- (f) The module needs `fs-interfaces` 0.6.13: its capability list names the 11 `group.*` keys of the groups, memberships and reads (the keys of nesting and invitations are still not on it).
+
 Internal (K1): the raw store API (`Store::begin`, `Store::read` and every function of the unit of work) is `pub(crate)`; only `Store::open` is public, so no crate that links `fs-group` can write rows past the rights and the facts check. `tests/public_surface.rs` pins this. New tests hold three cases that no test held before (an unknown agent gets no `Manage` grant, the last `Manage` grant of a group without managers cannot be revoked, a non-human asker cannot invite or revoke an invitation even when she holds the right).
 
 ## 0.2.1
