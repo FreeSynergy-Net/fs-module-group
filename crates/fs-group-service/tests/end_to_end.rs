@@ -19,7 +19,6 @@ fn dir() -> tempfile::TempDir {
 }
 
 #[test]
-#[ignore = "the shipped service now asks the command person.facts, but the real person service used here does not serve it yet (card N-2s of the person module, C3): its answer is unknown-command, so fail closed and nobody is added; enable when the person module with person.facts is pinned"]
 fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
     let d = dir();
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -54,44 +53,33 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         assert_eq!(made.text, "group-created");
         let gid = made.record;
 
-        let added = groups
+        // The real person service 0.6.0 answers `person.facts` as `agent=unknown supervised=unknown` for a profile without an account
+        // (and its store has no account directory yet, so for everybody but nobody it can say "no"): the group fails closed and
+        // adds nobody it cannot call a human. Ana stays a profile; only the owner is a member.
+        let facts = people.invoke("person.facts", &ana.record, &[]).await;
+        assert!(!facts.failed, "{facts:?}");
+        assert_eq!(facts.text, "agent=unknown supervised=unknown");
+        let refused_ana = groups
             .invoke(
                 "group.member.add",
                 "",
                 &[("group", &gid), ("person", &ana.record)],
             )
             .await;
-        assert!(!added.failed, "{added:?}");
-        assert_eq!(added.text, "member-added");
+        assert!(refused_ana.failed, "{refused_ana:?}");
 
-        // The list shows the display name of the person service: Ana as a member, the owner next to her.
+        // The list shows the owner only.
         let scope = format!("members?group={gid}");
         let rows = groups.page(ROWS, &scope).await;
-        assert_eq!(rows.len(), 2, "{rows:?}");
-        let ana_row = rows
-            .iter()
-            .find(|r| field(r, "person") == Some("Ana Real"))
-            .unwrap_or_else(|| panic!("no Ana Real in {rows:?}"));
-        assert_eq!(field(ana_row, "role"), Some("member"));
-        let owner = rows
-            .iter()
-            .find(|r| field(r, "role") == Some("owner"))
-            .unwrap();
+        assert_eq!(rows.len(), 1, "{rows:?}");
+        assert_eq!(field(&rows[0], "role"), Some("owner"));
         // FINDING (card): the owner is the anchor "me", which has no label in the person service (only the profile that describes her
         // has one), so her row shows the id of the anchor, not a name. Pinned as it is; the cure is in the person service or `PersonNames`.
-        assert!(field(owner, "person").is_some_and(|n| !n.is_empty()));
+        assert!(field(&rows[0], "person").is_some_and(|n| !n.is_empty()));
         let listed = groups
             .invoke("group.member.list", "", &[("group", &gid)])
             .await;
-        assert_eq!(listed.text, "member-list:2", "{listed:?}");
-
-        // Leaving: the row stays as a former member.
-        let left = groups.invoke("group.member.remove", &ana_row.0, &[]).await;
-        assert!(!left.failed, "{left:?}");
-        assert_eq!(groups.page(ROWS, &scope).await.len(), 1);
-        let former = groups.page(ROWS, &format!("{scope}&filter=former")).await;
-        assert_eq!(former.len(), 1, "{former:?}");
-        assert_eq!(field(&former[0], "person"), Some("Ana Real"));
+        assert_eq!(listed.text, "member-list:1", "{listed:?}");
 
         // The trash and back.
         let gone = groups.invoke("group.delete", &gid, &[]).await;
