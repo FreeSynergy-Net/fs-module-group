@@ -5,67 +5,12 @@
 //!
 //! Pattern: Table-driven test (given a stored row, when it is read back, then its AS2 shape holds).
 
-#![allow(clippy::many_single_char_names)]
-
-use std::sync::Arc;
-use std::sync::atomic::AtomicI64;
-
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::{BasicValue, PersonRef};
-use fs_group_directory::groups::{
-    GroupDraft, GroupMemberships, GroupRecords, MemberFilter, NestingMode, Visibility, role_owner,
-};
+use fs_group_directory::groups::shared::BasicValue;
+use fs_group_directory::groups::{GroupMemberships, GroupRecords, MemberFilter, role_owner};
 use turso::Value;
 
 use crate::codec::id_value;
-use crate::{Clock, LocalGroups};
-
-struct Fx {
-    groups: LocalGroups,
-    people: Arc<FakePeople>,
-    now: Arc<AtomicI64>,
-    me: PersonRef,
-}
-
-impl Fx {
-    async fn new() -> Self {
-        let now = Arc::new(AtomicI64::new(1_700_000_000_000));
-        let people = Arc::new(FakePeople::new());
-        let me = people.human("Mia Owner");
-        let groups = LocalGroups::open(
-            ":memory:",
-            me.clone(),
-            Clock::from_counter(now.clone()),
-            people.clone(),
-            people.clone(),
-        )
-        .await
-        .expect("open the store")
-        .with_people(people.clone());
-        Self {
-            groups,
-            people,
-            now,
-            me,
-        }
-    }
-
-    fn advance(&self, ms: i64) {
-        self.now.fetch_add(ms, std::sync::atomic::Ordering::SeqCst);
-    }
-}
-
-fn draft(name: &str) -> GroupDraft {
-    GroupDraft {
-        name: name.to_owned(),
-        kind: None,
-        description: None,
-        default_mode: NestingMode::BottomUp,
-        visibility: Visibility::Everyone,
-        sensitive: false,
-        mirror: false,
-    }
-}
+use crate::test_fx::{Fx, draft};
 
 #[test]
 fn the_constants_name_the_org_membership_form() {

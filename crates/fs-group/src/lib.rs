@@ -35,6 +35,8 @@ pub(crate) mod ops_member_check;
 pub(crate) mod ops_nest;
 pub(crate) mod ops_nest_request;
 pub(crate) mod ops_right;
+#[cfg(test)]
+mod ops_right_tests;
 pub(crate) mod ops_trash;
 pub(crate) mod owner;
 pub(crate) mod pending;
@@ -62,6 +64,8 @@ pub(crate) mod rows_nesting;
 pub(crate) mod rows_request;
 pub(crate) mod standing;
 pub mod store;
+#[cfg(test)]
+mod test_fx;
 pub(crate) mod tx;
 pub(crate) mod visibility;
 
