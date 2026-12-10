@@ -34,9 +34,13 @@ mod member_cmds;
 mod no_people;
 mod pages;
 #[cfg(feature = "service")]
+mod person_facts;
+#[cfg(feature = "service")]
 mod person_names;
 #[cfg(feature = "service")]
 mod person_owner;
+#[cfg(feature = "service")]
+mod person_place;
 mod read_cmds;
 mod reads;
 mod rows;
@@ -61,9 +65,14 @@ pub use forms::{
 #[cfg(feature = "maker")]
 pub use maker::{GroupMaker, maker};
 #[cfg(feature = "service")]
+#[cfg(feature = "service")]
+pub use person_facts::{COMMAND_FACTS, Fact, Facts, PersonFactsClient};
+#[cfg(feature = "service")]
 pub use person_names::{PersonNames, person_names};
 #[cfg(feature = "service")]
 pub use person_owner::person_owner;
+#[cfg(feature = "service")]
+pub use person_place::{PLACE_SETTING, PersonPlace};
 pub use rows::{STATE_TRASH, group_row, group_whole, member_row, role_word};
 pub use rules::{GroupRules, NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER};
 pub use serve::{

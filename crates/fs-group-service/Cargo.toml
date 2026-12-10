@@ -41,6 +41,10 @@ name = "end_to_end"
 required-features = ["service"]
 
 [[test]]
+name = "facts_port"
+required-features = ["service"]
+
+[[test]]
 name = "sample_start"
 required-features = ["service"]
 

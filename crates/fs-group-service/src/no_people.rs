@@ -1,4 +1,5 @@
-//! The port to the people where the module cannot ask anybody.
+//! The port to the people where the module cannot ask anybody. TEST DOUBLE and linked-program root only: the shipped service never
+//! falls back to it (it refuses to start without the place of the module person, see `PersonPlace::required`).
 //!
 //! Pattern: Null Object (`PersonDirectory`) - every question is `Unavailable(People)`: no name is shown, nobody can be added as a
 //! member, nothing is made up. For a program that links the module in (the start value of `fs-rpc` carries no way to ask another
