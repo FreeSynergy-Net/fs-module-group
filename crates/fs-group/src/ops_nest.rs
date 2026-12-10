@@ -87,7 +87,7 @@ async fn request_in(
     parent: ObjectId,
     mode: NestingMode,
 ) -> Result<NestOutcome> {
-    let mut l = load(c, a.limit, false).await?;
+    let mut l = load(c, a.limit(), false).await?;
     a.visible(&l, child)?;
     a.visible(&l, parent)?;
     let (mc, mp) = sides(c, a, child, parent).await?;
@@ -102,14 +102,23 @@ async fn request_in(
         .map_err(contract)?;
     let name = name_of(&l, child);
     if mc && mp {
-        let e = write::edge(c, a.now, &name, Pair { child, parent }, mode, a.actor, None).await?;
+        let e = write::edge(
+            c,
+            a.now(),
+            &name,
+            Pair { child, parent },
+            mode,
+            a.actor(),
+            None,
+        )
+        .await?;
         return Ok(NestOutcome::Linked(e));
     }
     let q = write::request(
         c,
-        a.now,
+        a.now(),
         &name,
-        a.actor,
+        a.actor(),
         Pair { child, parent },
         NestingRequestKind::Link { mode },
         asked(mc),
@@ -140,7 +149,7 @@ async fn change_mode_in(
     expected: Revision,
     mode: NestingMode,
 ) -> Result<NestOutcome> {
-    let mut loaded = load(c, a.limit, false).await?;
+    let mut loaded = load(c, a.limit(), false).await?;
     let edge = known_edge(c, a, &loaded, id).await?;
     let (mc, mp) = sides(c, a, edge.child, edge.parent).await?;
     cas_revision(edge.revision, expected)?;
@@ -157,7 +166,7 @@ async fn change_mode_in(
         .map_err(contract)?;
     if !to.needs_both_sides() || (mc && mp) {
         return Ok(NestOutcome::Linked(
-            write::mode(c, a.now, &edge, mode).await?,
+            write::mode(c, a.now(), &edge, mode).await?,
         ));
     }
     let kind = NestingRequestKind::ChangeMode {
@@ -168,9 +177,9 @@ async fn change_mode_in(
     let name = name_of(&loaded, edge.child);
     let q = write::request(
         c,
-        a.now,
+        a.now(),
         &name,
-        a.actor,
+        a.actor(),
         Pair {
             child: edge.child,
             parent: edge.parent,
@@ -193,14 +202,14 @@ pub async fn remove(c: Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) 
 }
 
 async fn remove_in(c: &Tx<'_>, a: &Asker<'_>, id: ObjectId, expected: Revision) -> Result<()> {
-    let l = load(c, a.limit, false).await?;
+    let l = load(c, a.limit(), false).await?;
     let e = known_edge(c, a, &l, id).await?;
     sides(c, a, e.child, e.parent).await?;
     cas_revision(e.revision, expected)?;
-    write::end(c, a.now, &e).await?;
+    write::end(c, a.now(), &e).await?;
     write::withdraw_open(
         c,
-        a.now,
+        a.now(),
         "child = ? AND parent = ?",
         vec![id_value(e.child), id_value(e.parent)],
     )
@@ -218,7 +227,7 @@ pub async fn effect(
     parent: ObjectId,
     mode: NestingMode,
 ) -> Result<NestingEffect> {
-    let loaded = load(tx, asker.limit, true).await?;
+    let loaded = load(tx, asker.limit(), true).await?;
     asker.visible(&loaded, child)?;
     asker.visible(&loaded, parent)?;
     sides(tx, asker, child, parent).await?;

@@ -23,7 +23,7 @@ pub async fn nestings(
     group: ObjectId,
     side: NestingSide,
 ) -> Result<Vec<Nesting>> {
-    let l = load(c, a.limit, false).await?;
+    let l = load(c, a.limit(), false).await?;
     a.visible(&l, group)?;
     Ok(l.edges
         .iter()
@@ -40,7 +40,7 @@ pub async fn nestings(
 /// # Errors
 /// `NotFound`.
 pub async fn reach(c: &Tx<'_>, a: &Asker<'_>, start: ObjectId, up: bool) -> Result<Vec<ObjectId>> {
-    let l = load(c, a.limit, false).await?;
+    let l = load(c, a.limit(), false).await?;
     a.visible(&l, start)?;
     let readable = a.readable_set(c, &l, l.facts.keys().copied()).await?;
     Ok(walk(&l, start, up, &|g| {

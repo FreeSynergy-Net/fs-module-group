@@ -30,7 +30,7 @@ pub async fn list(
     group: ObjectId,
     side: RequestSide,
 ) -> Result<Vec<NestingRequest>> {
-    let l = load(c, a.limit, false).await?;
+    let l = load(c, a.limit(), false).await?;
     a.visible(&l, group)?;
     a.need_manage(c, group).await?;
     // Requests of a group that went to the trash stay listed (as withdrawn); only a request that names a hidden group is left out.
@@ -98,13 +98,13 @@ async fn answer_in(
     expected: Revision,
     answer: RequestAnswer,
 ) -> Result<NestingRequest> {
-    let mut l = load(c, a.limit, false).await?;
+    let mut l = load(c, a.limit(), false).await?;
     let q = known(c, a, &l, id).await?;
     a.need_manage(c, asked_group(&q)).await?;
     cas_revision(q.revision, expected)?;
     pending::of(q.state).ensure_open()?;
     if answer == RequestAnswer::Decline {
-        return write::close(c, a.now, &q, RequestState::Declined, Some(a.actor)).await;
+        return write::close(c, a.now(), &q, RequestState::Declined, Some(a.actor())).await;
     }
     let name = l
         .facts
@@ -121,7 +121,7 @@ async fn answer_in(
                 .map_err(contract)?;
             write::edge(
                 c,
-                a.now,
+                a.now(),
                 &name,
                 Pair {
                     child: q.child,
@@ -129,7 +129,7 @@ async fn answer_in(
                 },
                 mode,
                 &q.requested_by,
-                Some(a.actor.clone()),
+                Some(a.actor().clone()),
             )
             .await?;
         }
@@ -148,10 +148,10 @@ async fn answer_in(
             l.tree
                 .change_mode(&q.child, &q.parent, edge_mode::of(to).rule())
                 .map_err(contract)?;
-            write::mode(c, a.now, &edge, to).await?;
+            write::mode(c, a.now(), &edge, to).await?;
         }
     }
-    write::close(c, a.now, &q, RequestState::Approved, Some(a.actor)).await
+    write::close(c, a.now(), &q, RequestState::Approved, Some(a.actor())).await
 }
 
 /// Withdraw a request: who asked, or a manager of the asking side.
@@ -174,13 +174,13 @@ async fn withdraw_in(
     id: ObjectId,
     expected: Revision,
 ) -> Result<NestingRequest> {
-    let l = load(c, a.limit, false).await?;
+    let l = load(c, a.limit(), false).await?;
     let q = known(c, a, &l, id).await?;
     let asking = match q.asked {
         NestingSide::AsChild => q.parent,
         NestingSide::AsParent => q.child,
     };
-    if q.requested_by != *a.actor && !a.manages(c, asking).await? {
+    if q.requested_by != *a.actor() && !a.manages(c, asking).await? {
         return Err(Error::Forbidden {
             group: asking,
             right: Right::Manage,
@@ -188,5 +188,5 @@ async fn withdraw_in(
     }
     cas_revision(q.revision, expected)?;
     pending::of(q.state).ensure_open()?;
-    write::close(c, a.now, &q, RequestState::Withdrawn, None).await
+    write::close(c, a.now(), &q, RequestState::Withdrawn, None).await
 }

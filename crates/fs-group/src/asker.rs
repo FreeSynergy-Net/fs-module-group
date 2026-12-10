@@ -18,12 +18,43 @@ use crate::standing;
 use crate::tx::Tx;
 
 /// The asking person for one call.
-pub struct Asker<'a> {
-    pub actor: &'a PersonRef,
+pub(crate) struct Asker<'a> {
+    actor: &'a PersonRef,
     /// Whether the facts port names the asker as a human. Anything else (an AI, unknown, a port that fails) is "may not".
-    pub human: bool,
-    pub now: i64,
-    pub limit: DepthLimit,
+    human: bool,
+    now: i64,
+    limit: DepthLimit,
+}
+
+impl<'a> Asker<'a> {
+    /// The ONE way to make an asker, for the door of the provider (`LocalGroups::asker`, which asks the facts port): nobody
+    /// outside the crate can build one, so nobody can claim to be a human or choose the actor.
+    pub(crate) fn new(actor: &'a PersonRef, human: bool, now: i64, limit: DepthLimit) -> Self {
+        Self {
+            actor,
+            human,
+            now,
+            limit,
+        }
+    }
+
+    /// The asking person.
+    #[must_use]
+    pub fn actor(&self) -> &'a PersonRef {
+        self.actor
+    }
+
+    /// The time of this call.
+    #[must_use]
+    pub fn now(&self) -> i64 {
+        self.now
+    }
+
+    /// The depth limit of this call (the value of the profile).
+    #[must_use]
+    pub fn limit(&self) -> DepthLimit {
+        self.limit
+    }
 }
 
 impl Asker<'_> {

@@ -93,8 +93,8 @@ pub async fn effective(
     after: Option<&Place>,
     size: usize,
 ) -> Result<Page<EffectiveMember>> {
-    open(c, group, asker.actor).await?;
-    let l = load_tree(c, asker.limit, true).await?;
+    open(c, group, asker.actor()).await?;
+    let l = load_tree(c, asker.limit(), true).await?;
     let mut found: Vec<(i64, EffectiveMember)> = Vec::new();
     for m in l.tree.effective_members(&group) {
         let Some(person) = l.persons.get(&m.person).cloned() else {
@@ -165,8 +165,8 @@ pub async fn groups_of(
             got: person.art,
         });
     }
-    let actor = asker.actor;
-    let l = load_tree(c, asker.limit, true).await?;
+    let actor = asker.actor();
+    let l = load_tree(c, asker.limit(), true).await?;
     let key = WhoKey::of(person);
     let mut out: Vec<(String, EffectiveGroup)> = Vec::new();
     for (id, facts) in l.facts.iter().filter(|(_, f)| f.living) {

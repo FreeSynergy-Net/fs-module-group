@@ -22,12 +22,7 @@ impl LocalGroups {
     /// None today: a port that fails means "not a human".
     pub(crate) async fn asker<'a>(&self, me: &'a PersonRef) -> Result<Asker<'a>> {
         let human = matches!(self.facts.is_agent(me).await, Ok(Some(false)));
-        Ok(Asker {
-            actor: me,
-            human,
-            now: self.clock.now(),
-            limit: self.depth,
-        })
+        Ok(Asker::new(me, human, self.clock.now(), self.depth))
     }
 }
 
