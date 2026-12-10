@@ -59,10 +59,19 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         let gid = made.record;
 
         // The real person service 0.6.1 answers `person.facts` from the kind a record states: the owner's `me` says `core.human`
-        // from its birth (`agent=no`), every other profile stays `agent=unknown` until the owner marks it. The group fails closed.
-        let rows0 = groups.page(ROWS, &format!("members?group={gid}")).await;
+        // from its birth (`agent=no`), every other account stays `agent=unknown` until the owner marks it. The group takes the
+        // NAME and the existence of a member from the person route (the account), the human mark from `person.facts`, with the
+        // same account; it fails closed.
+        let scope = format!("members?group={gid}");
+        let rows0 = groups.page(ROWS, &scope).await;
         assert_eq!(rows0.len(), 1, "{rows0:?}");
-        let owner = field(&rows0[0], "person").unwrap().to_owned();
+        let owner = field(&rows0[0], "who").unwrap().to_owned();
+        // (a) the member list shows the REAL name of the owner (from `people.get`'s route), not her reference
+        assert_eq!(
+            field(&rows0[0], "person"),
+            Some("Mia Owner"),
+            "(a) {rows0:?}"
+        );
         let add = |group: String, person: String| {
             let groups = &groups;
             async move {
@@ -77,33 +86,45 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         };
 
         // THE PERSON SERVICE 0.6.1, over its real socket. `person.facts` is asked about an ACCOUNT (a profile id is no person).
-        // The owner's `me` says `core.human` from its birth; Ana has no mark.
         let facts = people.invoke("person.facts", &owner, &[]).await;
         assert_eq!(facts.text, "agent=no supervised=unknown", "{facts:?}");
         let facts = people.invoke("person.facts", ANA, &[]).await;
         assert_eq!(facts.text, "agent=unknown supervised=unknown", "{facts:?}");
-        let facts = people.invoke("person.facts", &ana_profile, &[]).await;
-        assert_eq!(facts.text, "agent=unknown supervised=unknown", "{facts:?}");
-
-        // THE GROUP. (a) the owner's `me`, (b) Ana without a mark, (b2) the id of Ana's profile: refused. FINDING (blocker for the
-        // release of the group 0.3.1): the group service asks the person service for a person's NAME with the form
-        // `single-record@1.2.0` and the id as scope, i.e. as a PROFILE id. The owner's account has no label there, and Ana's account
-        // has no row there; only the profile id has one, but `person.facts` knows no profile id. So the name step ends with
-        // `form-source-unknown-record` BEFORE the human gate is asked, for a human too. Pinned as it is (not weakened): when the
-        // names come from the person route (`people.get`), these assertions must change to "added".
-        for (step, person, kind) in [
-            ("a", owner.clone(), "form-source-unknown-record"),
-            ("b", ANA.to_owned(), "form-source-unknown-record"),
-            // the profile id has a name, so the name step passes and the human gate refuses: `person.facts` knows no profile id
-            ("b2", ana_profile.clone(), "form-source-rejected"),
-        ] {
-            let answer = add(gid.clone(), person).await;
-            assert!(answer.failed, "({step}) {answer:?}");
-            assert_eq!(answer.kind, kind, "({step}) {answer:?}");
+        // `people.get` knows both accounts (the same reference the group uses), and no profile id
+        for account in [owner.as_str(), ANA] {
+            let known = people.invoke("people.get", account, &[]).await;
+            assert!(!known.failed && known.record == account, "{known:?}");
         }
+        assert!(people.invoke("people.get", &ana_profile, &[]).await.failed);
 
-        // (c) The owner marks Ana human through the real person service (`actor.kind.change`, with the revision she saw); the
-        // facts say `no`. Adding her is still refused by the name step (see the finding).
+        // (a) the owner's `me` account is added: it passes the name step (the person route knows it) and the human gate (`agent=no`).
+        // The lib lets the owner also hold a plain membership; it leaves again at once so that the rest counts one member.
+        let again = add(gid.clone(), owner.clone()).await;
+        assert!(!again.failed, "(a) {again:?}");
+        assert_eq!(again.text, "member-added", "(a) {again:?}");
+        let left = groups
+            .invoke("group.member.remove", &again.record, &[])
+            .await;
+        assert!(!left.failed, "(a) leave {left:?}");
+
+        // (b) another account without a mark is unknown: refused by the human gate (not by the name step: she has a name).
+        let answer = add(gid.clone(), ANA.to_owned()).await;
+        assert!(answer.failed, "(b) {answer:?}");
+        assert_eq!(answer.kind, "form-source-rejected", "(b) {answer:?}");
+        // the id of her PROFILE is no person: unknown at the name step
+        let answer = add(gid.clone(), ana_profile.clone()).await;
+        assert!(answer.failed, "(b2) {answer:?}");
+        assert_eq!(answer.kind, "form-source-unknown-record", "(b2) {answer:?}");
+        let current =
+            |rows: &[wire::Row]| rows.iter().filter(|r| field(r, "until").is_none()).count();
+        assert_eq!(
+            current(&groups.page(ROWS, &scope).await),
+            1,
+            "only the owner"
+        );
+
+        // (c) the owner marks Ana human through the real person service (`actor.kind.change`, with the revision she saw): the
+        // facts say `no` and now she is added; the list shows her real name.
         let rev = people.revision_of(PERSON_RECORD, &ana_profile).await;
         let marked = people
             .invoke_if(
@@ -116,11 +137,22 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         assert!(!marked.failed, "(c) mark {marked:?}");
         let facts = people.invoke("person.facts", ANA, &[]).await;
         assert_eq!(facts.text, "agent=no supervised=unknown", "(c) {facts:?}");
-        let answer = add(gid.clone(), ANA.to_owned()).await;
-        assert!(answer.failed, "(c) {answer:?}");
-        assert_eq!(answer.kind, "form-source-unknown-record", "(c) {answer:?}");
+        let added = add(gid.clone(), ANA.to_owned()).await;
+        assert!(!added.failed, "(c) {added:?}");
+        let rows = groups.page(ROWS, &scope).await;
+        assert_eq!(current(&rows), 2, "(c) {rows:?}");
+        let ana_row = rows
+            .iter()
+            .find(|r| field(r, "who") == Some(ANA))
+            .expect("Ana is a member");
+        assert_eq!(field(ana_row, "person"), Some("Ana Real"), "(c) {rows:?}");
+        assert_eq!(field(ana_row, "role"), Some("member"));
+        let membership = ana_row.0.clone();
 
-        // (d) human -> ai is allowed (the facts say `yes`), the group refuses; ai -> human is refused by the person service.
+        // (d) she leaves; human -> ai is allowed (the facts say `yes`) and she is NOT added again; ai -> human is refused by the
+        // person service.
+        let left = groups.invoke("group.member.remove", &membership, &[]).await;
+        assert!(!left.failed, "(d) leave {left:?}");
         let rev = people.revision_of(PERSON_RECORD, &ana_profile).await;
         let to_ai = people
             .invoke_if(
@@ -135,6 +167,7 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         assert_eq!(facts.text, "agent=yes supervised=unknown", "(d) {facts:?}");
         let answer = add(gid.clone(), ANA.to_owned()).await;
         assert!(answer.failed, "(d) {answer:?}");
+        assert_eq!(answer.kind, "form-source-rejected", "(d) {answer:?}");
         let rev = people.revision_of(PERSON_RECORD, &ana_profile).await;
         let back_to_human = people
             .invoke_if(
@@ -147,16 +180,17 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         assert!(back_to_human.failed, "(d) ai -> human {back_to_human:?}");
         let facts = people.invoke("person.facts", ANA, &[]).await;
         assert_eq!(facts.text, "agent=yes supervised=unknown", "(d) {facts:?}");
+        let answer = add(gid.clone(), ANA.to_owned()).await;
+        assert!(answer.failed, "(d) {answer:?}");
 
-        // The list shows the owner only.
-        let scope = format!("members?group={gid}");
+        // The list shows the owner only (Ana is a former member).
         let rows = groups.page(ROWS, &scope).await;
-        assert_eq!(rows.len(), 1, "{rows:?}");
-        assert_eq!(field(&rows[0], "role"), Some("owner"));
-        let listed = groups
-            .invoke("group.member.list", "", &[("group", &gid)])
-            .await;
-        assert_eq!(listed.text, "member-list:1", "{listed:?}");
+        let current: Vec<_> = rows
+            .iter()
+            .filter(|r| field(r, "until").is_none())
+            .collect();
+        assert_eq!(current.len(), 1, "{rows:?}");
+        assert_eq!(field(current[0], "role"), Some("owner"));
 
         // The trash and back.
         let gone = groups.invoke("group.delete", &gid, &[]).await;
@@ -180,7 +214,14 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
             )
             .await;
         assert!(refused.failed, "{refused:?}");
-        assert_eq!(groups.page(ROWS, &scope).await.len(), 1, "only the owner");
+        // unknown to the person route: "no such person", never the human gate and never a made-up name
+        assert_eq!(refused.kind, "form-source-unknown-record", "{refused:?}");
+        let rows = groups.page(ROWS, &scope).await;
+        assert_eq!(
+            rows.iter().filter(|r| field(r, "until").is_none()).count(),
+            1,
+            "only the owner"
+        );
 
         drop((people, groups));
         services.stop().await;

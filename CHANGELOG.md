@@ -4,7 +4,7 @@ Version = tag.
 
 ## 0.3.1 (not released)
 
-The group service needs the module person 0.6.1 (`fs-person-service` floor 0.6.1, `at_least` 0.6.1 in both catalog copies; written with AI help, Claude Sonnet 5.5): with it `person.facts` answers `agent=no` for the owner (`me`) and for humans the owner marked with `actor.kind.change`. Known gap, pinned by the end-to-end test: the group service still asks the person service for names by profile id (`single-record@1.2.0`), so adding an account (the owner, or a marked human) ends in `unknown-record` before the human gate; the names must come from the person route (`people.get`) before a human can be added.
+The group service needs the module person 0.6.1 (`fs-person-service` floor 0.6.1, `at_least` 0.6.1 in both catalog copies; written with AI help, Claude Sonnet 5.5): with it `person.facts` answers `agent=no` for the owner (`me`) and for humans the owner marked with `actor.kind.change`. The names and the existence of a member now come from the person route: `PersonNames` asks the form `single-record@1.3.0` of the type `Person` (the record `people.get` reads) with the id of the ACCOUNT, takes the `name`, and checks the echoed type and the id of the record; the same account reference goes to `person.facts`. A profile id, an unknown account, a person without a name, a service that does not echo the type `Person` and every error stay refused (never a default name); the human gate is unchanged. A human is added with person 0.6.1 (end-to-end test over the real person service: the owner, an unmarked account refused, a marked human added with her real name, an AI refused).
 
 ## 0.3.0
 
