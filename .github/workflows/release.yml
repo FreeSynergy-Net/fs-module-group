@@ -10,16 +10,16 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@b11171d4e8252ffbd38ffddbd04cc2cdf1ba182a
     with:
       kind: module
       # `name` is the HOST module name (RPM = fs-module-group), not the repo name; `binaries` is exactly the one service.
       name: group
       binaries: fs-group-service
       cargo-package: fs-group-service
-      # One binary only (the sample data is the flag `--sample` of the one service). Linux only for now (see README).
+      # One binary only (the sample data is the flag `--sample` of the one service). Windows is always on (CLAUDE.md section 4): the smoke test starts the binary there.
       macos: false
-      windows-targets: ""
+      windows-targets: "x86_64"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
