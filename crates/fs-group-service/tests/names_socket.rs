@@ -85,12 +85,15 @@ impl PersonFacts for OpenIsHuman {
 async fn yes_is_an_agent_no_is_a_human_and_supervised_is_never_known() {
     let people = people();
     let (ai, human) = (people.human("Ai Bot"), people.human("Hu Man"));
-    put(&ai, "Ai Bot", "agent=yes\nsupervised=yes");
-    put(&human, "Hu Man", "agent=no\nsupervised=yes");
+    put(&ai, "Ai Bot", "agent=yes");
+    put(&human, "Hu Man", "agent=no");
     let facts = facts();
     assert_eq!(facts.is_agent(&ai).await.unwrap(), Some(true));
     assert_eq!(facts.is_agent(&human).await.unwrap(), Some(false));
-    // a `supervised` word in the answer is never read
+    // `supervised` is never asked or read: the answer has no such key, and one that carries it is outside the shared grammar (refused)
+    let sneaky = people.human("Su Pervised");
+    put(&sneaky, "Su Pervised", "agent=no\nsupervised=yes");
+    assert_eq!(facts.is_agent(&sneaky).await.unwrap(), None);
     assert_eq!(facts.is_supervised(&human).await.unwrap(), None);
     assert_eq!(facts.is_supervised(&ai).await.unwrap(), None);
     let names = PersonNames::over(std::sync::Arc::new(NamesRoute::new(place())));

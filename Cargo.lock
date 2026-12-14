@@ -768,18 +768,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-actor-kinds"
-version = "0.6.16"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "868f81186f670b2bc22e5549180594e63e523eb5a546b362a98cd7327612aacd"
-dependencies = [
- "fs-kernel-decision 0.6.16",
- "fs-kernel-registry 0.6.16",
- "fs-types",
- "semver",
-]
-
-[[package]]
 name = "fs-components-mf2"
 version = "0.4.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -844,20 +832,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-interfaces"
-version = "0.6.16"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6014901a67b23320bcd264351015a68225b93b7ae59888ce85aec780fcca8223"
-dependencies = [
- "capnp",
- "fs-kernel-decision 0.6.16",
- "fs-kernel-formats 0.6.16",
- "fs-kernel-registry 0.6.16",
- "fs-types",
- "semver",
-]
-
-[[package]]
 name = "fs-jscalendar"
 version = "0.1.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -877,7 +851,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-actor-kinds"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "fs-kernel-decision 0.7.0",
  "fs-kernel-registry 0.7.0",
@@ -898,7 +872,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-decision"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "fs-kernel-registry 0.7.0",
  "fs-types",
@@ -907,24 +881,15 @@ dependencies = [
 [[package]]
 name = "fs-kernel-fixture-kit"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "async-trait",
 ]
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.16"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "cbd56917b506bab686ac378cc722238632991ebd1d38f4dfaf53a34662661898"
-dependencies = [
- "fs-kernel-registry 0.6.16",
-]
-
-[[package]]
-name = "fs-kernel-formats"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "fs-kernel-registry 0.7.0",
  "fs-types",
@@ -933,7 +898,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-group-directory"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "async-trait",
  "fs-kernel-actor-kinds",
@@ -945,11 +910,11 @@ dependencies = [
 [[package]]
 name = "fs-kernel-interfaces"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "capnp",
  "fs-kernel-decision 0.7.0",
- "fs-kernel-formats 0.7.0",
+ "fs-kernel-formats",
  "fs-kernel-registry 0.7.0",
  "fs-types",
  "semver",
@@ -958,7 +923,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-module"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -974,7 +939,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-person-directory"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 dependencies = [
  "async-trait",
  "fs-kernel-actor-kinds",
@@ -993,12 +958,12 @@ checksum = "47a1feb64c1b4a5ced7c1d6e592e129d53cd755a0a0c06a758038c3db7f15ee8"
 [[package]]
 name = "fs-kernel-registry"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git?rev=8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634#8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634"
 
 [[package]]
 name = "fs-kernel-rights"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=ed02d1b614747968065f7dcbbef44d53fc7dd6ca#ed02d1b614747968065f7dcbbef44d53fc7dd6ca"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"
 dependencies = [
  "fs-kernel-interfaces",
  "fs-types",
@@ -1007,11 +972,10 @@ dependencies = [
 [[package]]
 name = "fs-kernel-service-kit"
 version = "0.6.7"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "a4b69c0466f95ad133f9c513cfcca704d19cfd8bab7d9591aa523cbe2a1a3359"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"
 dependencies = [
  "capnp",
- "fs-interfaces",
+ "fs-kernel-interfaces",
  "fs-objects",
  "fs-rpc",
  "fs-types",
@@ -1038,17 +1002,6 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
-]
-
-[[package]]
-name = "fs-module"
-version = "0.6.16"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "84ade1aeb4d5046d5ff1a3595314a2ce50268b2feec28c2f14f7eb64edc00053"
-dependencies = [
- "fs-interfaces",
- "fs-types",
- "serde_json",
 ]
 
 [[package]]
@@ -1087,44 +1040,32 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.6.6"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "443d7d44659adf72d0cd180f2471ea51028655f972ce4bf3c591cb4196c16b77"
+version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-person.git?rev=72172d8b9d272d0075fc6cdb2a2d008c77266389#72172d8b9d272d0075fc6cdb2a2d008c77266389"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-interfaces",
+ "fs-kernel-interfaces",
+ "fs-kernel-person-directory",
  "fs-lib-jscontact",
  "fs-objects",
- "fs-person-directory",
  "fs-types",
  "serde_json",
  "tokio",
 ]
 
 [[package]]
-name = "fs-person-directory"
-version = "0.6.16"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c4bb882024cd32ca613d4a58efd0331f3821471bf02a12515f2afccda5b6546d"
-dependencies = [
- "async-trait",
- "fs-actor-kinds",
- "fs-types",
-]
-
-[[package]]
 name = "fs-person-service"
-version = "0.6.6"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "15f9e6f0dea7053e17940afac88434f60ccdeed11cfd9e5f297369b2c6a406d3"
+version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-person.git?rev=72172d8b9d272d0075fc6cdb2a2d008c77266389#72172d8b9d272d0075fc6cdb2a2d008c77266389"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
+ "fs-kernel-interfaces",
+ "fs-kernel-module",
+ "fs-kernel-person-directory",
  "fs-kernel-rights",
  "fs-kernel-service-kit",
- "fs-module",
  "fs-objects",
  "fs-person",
  "fs-rpc",
@@ -1138,7 +1079,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=ed02d1b614747968065f7dcbbef44d53fc7dd6ca#ed02d1b614747968065f7dcbbef44d53fc7dd6ca"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -1185,7 +1126,7 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=ed02d1b614747968065f7dcbbef44d53fc7dd6ca#ed02d1b614747968065f7dcbbef44d53fc7dd6ca"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"
 dependencies = [
  "rustix 1.1.6",
  "same-file",
@@ -4277,3 +4218,18 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[patch.unused]]
+name = "fs-kernel-providers"
+version = "0.6.7"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"
+
+[[patch.unused]]
+name = "fs-kernel-service-shell"
+version = "0.6.7"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"
+
+[[patch.unused]]
+name = "fs-settings-rpc"
+version = "0.6.7"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc.git?rev=b88a9ca10985d664a7658538e4fc1c20da244f03#b88a9ca10985d664a7658538e4fc1c20da244f03"

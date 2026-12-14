@@ -24,7 +24,10 @@ async fn the_binary_ports_ask_only_the_names_commands() {
             format!("person={id}\nname={name}\nagent={mark}\n"),
         );
     }
-    assert_eq!(names.display(&human).await.unwrap().unwrap().0, "Hu Man");
+    assert_eq!(
+        names.display(&human).await.unwrap().unwrap().name(),
+        "Hu Man"
+    );
     assert_eq!(facts.is_agent(&human).await.unwrap(), Some(false));
     assert_eq!(facts.is_agent(&ai).await.unwrap(), Some(true));
     assert_eq!(facts.is_supervised(&human).await.unwrap(), None);
