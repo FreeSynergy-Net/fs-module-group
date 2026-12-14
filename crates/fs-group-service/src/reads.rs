@@ -10,11 +10,11 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_group_directory::groups::shared::{ObjectId, Place};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Place};
+use fs_kernel_group_directory::groups::{
     GroupQuery, GroupSummary, MemberFilter, Membership, ParentFilter,
 };
-use fs_interfaces::module::Refusal;
+use fs_kernel_interfaces::module::Refusal;
 
 use crate::args::{bad, filter_of, id_of, record_id, trash_of};
 use crate::contract::GroupContract;

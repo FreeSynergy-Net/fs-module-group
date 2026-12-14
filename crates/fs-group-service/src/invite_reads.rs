@@ -8,7 +8,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_interfaces::module::Refusal;
+use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_registry::Keyed;
 
 use crate::contract::GroupContract;

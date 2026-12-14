@@ -3,9 +3,9 @@
 //! Pattern: Factory (one function builds the row of the first membership; the other ways to join come with `GroupMemberships`).
 //! The membership is an object of its own (envelope, type `Relationship`) in the same transaction as the group.
 
-use fs_group_directory::groups::role_owner;
-use fs_group_directory::groups::shared::{BasicValue, ObjectId, PersonRef};
-use fs_group_directory::groups::{HistoryKind, Result};
+use fs_kernel_group_directory::groups::role_owner;
+use fs_kernel_group_directory::groups::shared::{BasicValue, ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{HistoryKind, Result};
 use fs_objects::v5::envelope;
 
 use crate::as2::MEMBERSHIP_TYPE;

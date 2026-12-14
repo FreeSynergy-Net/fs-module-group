@@ -8,8 +8,8 @@
 //! (counting former members, so a number is never used twice, also not after leaving and joining again). It is the stable
 //! order of the lists and their cursor, because `since` can be the same millisecond for two rows.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
-use fs_group_directory::groups::{Membership, Result, RoleRef};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
+use fs_kernel_group_directory::groups::{Membership, Result, RoleRef};
 use turso::Value;
 
 use crate::codec::{
@@ -50,7 +50,7 @@ pub fn read(r: &crate::codec::Row) -> Result<Row> {
     );
     m.role = roles::of_text(get_opt_text(r, 5)?)?;
     m.until =
-        crate::codec::get_opt_int(r, 7)?.map(fs_group_directory::groups::shared::Utc::from_millis);
+        crate::codec::get_opt_int(r, 7)?.map(fs_kernel_group_directory::groups::shared::Utc::from_millis);
     m.from_invitation = match r.get(11) {
         Some(Value::Null) | None => None,
         _ => Some(get_id(r, 11)?),
@@ -90,4 +90,4 @@ pub fn values(m: &New<'_>) -> Result<Vec<Value>> {
     ])
 }
 
-use fs_group_directory::groups::shared::BasicValue as _;
+use fs_kernel_group_directory::groups::shared::BasicValue as _;

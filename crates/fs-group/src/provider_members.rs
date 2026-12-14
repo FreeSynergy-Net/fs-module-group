@@ -5,8 +5,8 @@
 //! the `PersonDirectory` port displays her.
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::{ObjectId, Page, PersonRef, Place, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Page, PersonRef, Place, Revision};
+use fs_kernel_group_directory::groups::{
     EffectiveGroup, EffectiveMember, GroupMemberships, MemberFilter, Membership, Result, RoleRef,
 };
 

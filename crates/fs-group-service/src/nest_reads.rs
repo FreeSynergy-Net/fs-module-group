@@ -9,9 +9,9 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::shared::{ObjectId, Place};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Place};
 
-use fs_interfaces::module::Refusal;
+use fs_kernel_interfaces::module::Refusal;
 use fs_kernel_registry::Keyed;
 
 use crate::contract::GroupContract;

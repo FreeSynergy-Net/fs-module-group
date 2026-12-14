@@ -4,8 +4,8 @@
 //! row, see `rows_member`). The effective members and the groups of a person are computed by the rule crate over the loaded
 //! tree (`nest_load`); a cursor of the effective list is the number of items already given.
 
-use fs_group_directory::groups::shared::{ObjectId, Page, PersonArt, PersonRef, Place};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Page, PersonArt, PersonRef, Place};
+use fs_kernel_group_directory::groups::{
     EffectiveGroup, EffectiveMember, Error, Field, Inherited, MemberFilter, Membership, Result,
 };
 

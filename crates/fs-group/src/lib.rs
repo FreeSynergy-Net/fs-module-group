@@ -1,4 +1,4 @@
-//! `LocalGroups`: the provider of the `groups` contract (crate `fs-group-directory` of fs-interfaces) over typed v5 tables.
+//! `LocalGroups`: the provider of the `groups` contract (crate `fs-kernel-group-directory` of fs-kernel-interfaces) over typed v5 tables.
 //!
 //! Pattern: Repository (the group is the aggregate root, its memberships live and die with it; one provider over a small
 //! typed store) + Interface Segregation (the contract is cut into narrow traits; this crate implements them step by step).

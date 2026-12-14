@@ -6,7 +6,7 @@
 mod common;
 
 use common::{Fx, invoke, invoke_expect, mail, rows_of, text, who};
-use fs_group_directory::groups::Visibility;
+use fs_kernel_group_directory::groups::Visibility;
 use fs_group_service::record_id;
 
 #[tokio::test]
@@ -147,7 +147,7 @@ async fn a_decline_and_a_revoke_close_the_invitation() {
     )
     .await
     .unwrap();
-    let rev = |rows: &[fs_interfaces::module::RecordView], id: &str| {
+    let rev = |rows: &[fs_kernel_interfaces::module::RecordView], id: &str| {
         let row = rows.iter().find(|r| r.id == id).unwrap();
         text(row, "revision").unwrap().to_owned()
     };

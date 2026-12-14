@@ -6,7 +6,7 @@
 //!
 //! Pattern: Scenario test (given a group whose only way to manage is one `Manage` grant, when that grant is revoked, then `LastManager`).
 
-use fs_group_directory::groups::{Error, GroupRecords, GroupRights, Right};
+use fs_kernel_group_directory::groups::{Error, GroupRecords, GroupRights, Right};
 
 use crate::codec::id_value;
 use crate::test_fx::{Fx, draft};

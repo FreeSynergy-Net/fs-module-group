@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 
 use crate::args::{GET_ARGS, LIST_ARGS, SEARCH_ARGS, bad, collect, limit_of, record_id, target};

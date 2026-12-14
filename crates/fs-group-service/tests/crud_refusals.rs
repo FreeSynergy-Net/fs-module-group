@@ -8,9 +8,9 @@ mod common;
 use std::sync::Arc;
 
 use common::{Fx, invoke, page, text};
-use fs_group_directory::groups::Visibility;
+use fs_kernel_group_directory::groups::Visibility;
 use fs_group_service::{GroupCore, SCOPE_GROUPS};
-use fs_interfaces::module::ModuleCore as _;
+use fs_kernel_interfaces::module::ModuleCore as _;
 
 const ROWS: &str = "rows@1.0.0";
 
@@ -24,9 +24,9 @@ async fn names(fx: &Fx) -> Vec<String> {
 
 #[tokio::test]
 async fn the_sample_data_refuses_every_write_and_offers_none() {
-    let sample = fs_group_directory::sample();
+    let sample = fs_kernel_group_directory::sample();
     let me = sample.groups.asker();
-    let names: Arc<dyn fs_group_directory::groups::PersonDirectory> = sample.people.clone();
+    let names: Arc<dyn fs_kernel_group_directory::groups::PersonDirectory> = sample.people.clone();
     let core = GroupCore::sample(Arc::new(sample.groups), names, Box::new(common::AllowAll));
     for (command, args) in [
         ("group.create", vec![("name", "X")]),
@@ -107,8 +107,8 @@ async fn a_bad_word_is_named_with_its_field_and_changes_nothing() {
     .await
     .unwrap_err();
     assert_eq!(on_a_record.kind, "bad-arguments");
-    let mut expecting = fs_interfaces::object::Command::new("Group", "Create", "group.create");
-    expecting.what.args = vec![fs_interfaces::module::Value::new("name", "A")];
+    let mut expecting = fs_kernel_interfaces::object::Command::new("Group", "Create", "group.create");
+    expecting.what.args = vec![fs_kernel_interfaces::module::Value::new("name", "A")];
     expecting.what.expect = Some(String::default());
     let sent = expecting.stamped_by_connection(common::ctx(&fx.me), fs_types::Utc::from_millis(0));
     let said = fx.core.apply(&sent).await.unwrap_err();

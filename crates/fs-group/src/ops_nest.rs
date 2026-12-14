@@ -5,8 +5,8 @@
 //! on both makes the edge at once; weakening to the mode that carries nothing and removing need one side. Who may do what with a
 //! mode is asked of the mode object. Every write appends to the log of both groups (`history`). Not here: the mirror (own step of the module).
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{
     Error, HistoryKind, Missing, NestOutcome, Nesting, NestingEffect, NestingMode,
     NestingRequestKind, NestingSide, Result,
 };
@@ -35,7 +35,7 @@ async fn sides(
     } else {
         Err(Error::Forbidden {
             group: child,
-            right: fs_group_directory::groups::Right::Manage,
+            right: fs_kernel_group_directory::groups::Right::Manage,
         })
     }
 }

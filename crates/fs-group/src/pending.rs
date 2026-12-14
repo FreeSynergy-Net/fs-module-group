@@ -6,7 +6,7 @@
 //! not a branch). The base also says when a deadline has passed ([`lapsed`]); the time is passed in, no clock or job is in here.
 //! The transitions return the contract's errors until the decision standard is released.
 
-use fs_group_directory::groups::{Error, RequestState, Result, StorageKind};
+use fs_kernel_group_directory::groups::{Error, RequestState, Result, StorageKind};
 
 /// A state of a waiting thing.
 pub trait Status: Sync {

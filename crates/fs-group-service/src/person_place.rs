@@ -9,7 +9,7 @@ use std::ffi::OsStr;
 use std::future::Future;
 use std::path::{Path, PathBuf};
 
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::{CommandStarter, Expected, Single, SingleTimes, ensure_single};
 
 const SERVICE_PROGRAM: &str = "fs-person-service";

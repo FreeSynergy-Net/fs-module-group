@@ -5,8 +5,8 @@
 mod common;
 
 use common::{Fx, page};
-use fs_group_directory::groups::Visibility;
-use fs_group_directory::groups::shared::BasicValue as _;
+use fs_kernel_group_directory::groups::Visibility;
+use fs_kernel_group_directory::groups::shared::BasicValue as _;
 use fs_group_service::{GroupCore, SCOPE_GROUPS};
 
 const ROWS: &str = "rows@1.0.0";
@@ -37,9 +37,9 @@ async fn the_members_page_of_a_group_offers_adding_a_member() {
 
 #[tokio::test]
 async fn the_sample_data_offers_nothing_on_its_members_page() {
-    let sample = fs_group_directory::sample();
+    let sample = fs_kernel_group_directory::sample();
     let me = sample.groups.asker();
-    let names: std::sync::Arc<dyn fs_group_directory::groups::PersonDirectory> =
+    let names: std::sync::Arc<dyn fs_kernel_group_directory::groups::PersonDirectory> =
         sample.people.clone();
     let core = GroupCore::sample(
         std::sync::Arc::new(sample.groups),

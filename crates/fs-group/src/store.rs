@@ -3,7 +3,7 @@
 //! Pattern: Adapter (the layer speaks `fs-types`; the contract speaks its own error, so every call maps it). `Conn` is the
 //! guard of one unit of work (drop guard, `finish`).
 
-use fs_group_directory::groups::Error;
+use fs_kernel_group_directory::groups::Error;
 use fs_objects::v5;
 
 use crate::codec::adapt;

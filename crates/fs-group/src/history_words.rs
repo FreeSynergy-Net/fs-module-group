@@ -2,7 +2,7 @@
 //!
 //! Pattern: Registry (one table per enum, the stored word and its value side by side; each enum is mapped in exactly this place).
 
-use fs_group_directory::groups::{Error, GroupField, InvitationState, Result, StorageKind};
+use fs_kernel_group_directory::groups::{Error, GroupField, InvitationState, Result, StorageKind};
 
 const FIELDS: [(GroupField, &str); 8] = [
     (GroupField::Name, "name"),

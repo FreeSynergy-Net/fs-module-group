@@ -3,11 +3,11 @@
 //! Pattern: Transaction script (check in the order of the contract, then write; compare-and-set on the revision of the grant's
 //! envelope). `Manage` of the group is needed for both. The rules of AI holders ask the facts of the holder, handed in by the door.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{
     Error, Field, Grant, HistoryKind, InForce, Missing, Result, Right,
 };
-use fs_group_directory::id_of_reference;
+use fs_kernel_group_directory::id_of_reference;
 use fs_objects::v5::envelope;
 
 use crate::ai_rule::ensure_may_hold;

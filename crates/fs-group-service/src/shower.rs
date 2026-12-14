@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use fs_group_directory::groups::shared::PersonRef;
-use fs_person_directory::PersonLookup;
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_person_directory::PersonLookup;
 
 /// Who says the names for the rows of one request.
 #[derive(Clone)]

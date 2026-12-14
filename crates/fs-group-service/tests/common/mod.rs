@@ -8,15 +8,15 @@
 use std::sync::Arc;
 
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
 use fs_group_service::GroupCore;
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Actor, Applied, Ask, Caller, Context, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery,
     Refusal, RightsRules, Value, Verdict,
 };
-use fs_interfaces::object::Command;
+use fs_kernel_interfaces::object::Command;
 use fs_types::Utc;
 
 /// Rights that allow everybody: the provider's own rights then decide (what the per-request actor is for).
@@ -68,7 +68,7 @@ impl Fx {
         &self,
         name: &str,
         visibility: Visibility,
-    ) -> fs_group_directory::groups::Group {
+    ) -> fs_kernel_group_directory::groups::Group {
         let draft = GroupDraft {
             name: name.to_owned(),
             kind: Some("Team".to_owned()),
@@ -149,7 +149,7 @@ pub async fn rows_of<G>(
     core: &GroupCore<G>,
     who: &PersonRef,
     scope: &str,
-) -> Result<Vec<fs_interfaces::module::RecordView>, Refusal>
+) -> Result<Vec<fs_kernel_interfaces::module::RecordView>, Refusal>
 where
     G: fs_group_service::GroupContract,
 {
@@ -159,7 +159,7 @@ where
 }
 
 /// A group of `owner`'s own making (she becomes its owner), visible to everyone.
-pub async fn made_by(fx: &Fx, owner: &PersonRef, name: &str) -> fs_group_directory::groups::Group {
+pub async fn made_by(fx: &Fx, owner: &PersonRef, name: &str) -> fs_kernel_group_directory::groups::Group {
     let draft = GroupDraft {
         name: name.to_owned(),
         kind: Some("Team".to_owned()),
@@ -176,7 +176,7 @@ pub async fn made_by(fx: &Fx, owner: &PersonRef, name: &str) -> fs_group_directo
         .unwrap()
 }
 
-pub fn text<'a>(r: &'a fs_interfaces::module::RecordView, path: &str) -> Option<&'a str> {
+pub fn text<'a>(r: &'a fs_kernel_interfaces::module::RecordView, path: &str) -> Option<&'a str> {
     r.values
         .iter()
         .find(|v| v.path == path)
@@ -185,7 +185,7 @@ pub fn text<'a>(r: &'a fs_interfaces::module::RecordView, path: &str) -> Option<
 
 /// The reference of a person as the text a command takes.
 pub fn who(p: &PersonRef) -> String {
-    use fs_group_directory::groups::shared::BasicValue as _;
+    use fs_kernel_group_directory::groups::shared::BasicValue as _;
     p.id.canonical()
 }
 

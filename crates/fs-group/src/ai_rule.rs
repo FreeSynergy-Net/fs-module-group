@@ -5,7 +5,7 @@
 //! holds a right that changes who is in a group or who manages it (`AddMembers`, `RemoveMembers`, `Manage`); an AI or a person of unknown
 //! status (fail closed, nobody is labelled) holds none of them, and no right at all at a sensitive group. Reading a plain group stays open.
 
-use fs_group_directory::groups::{Error, Result, Right};
+use fs_kernel_group_directory::groups::{Error, Result, Right};
 
 /// What the facts port said of a person: `Some(false)` a human, `Some(true)` an AI, `None` not known (also a failing port).
 pub type Agent = Option<bool>;

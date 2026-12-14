@@ -8,14 +8,14 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::shared::{
+use fs_kernel_group_directory::groups::shared::{
     BasicValue as _, ObjectId, PersonArt, PersonRef, Reference,
 };
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{
     GroupDraft, GroupPatch, GroupQuery, GroupRecords, NestingMode, ParentFilter, RoleRef,
     Visibility, role_manager,
 };
-use fs_interfaces::module::{Context, Refusal};
+use fs_kernel_interfaces::module::{Context, Refusal};
 
 use crate::args::{bad, id_of};
 use crate::errors::refusal_of;

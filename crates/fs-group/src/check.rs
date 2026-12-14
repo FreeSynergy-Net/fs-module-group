@@ -1,10 +1,10 @@
-//! The input checks of a group's fields: the contract's own checks (`fs_group_directory::validate`), put together per field.
+//! The input checks of a group's fields: the contract's own checks (`fs_kernel_group_directory::validate`), put together per field.
 //!
 //! Pattern: Specification (small pure checks; the contract owns them, this module only chooses which fields to run them on,
 //! so there is no copy of a rule).
 
-use fs_group_directory::groups::{Error, Field, FieldProblem, Result};
-use fs_group_directory::validate::{NAME_MAX, TEXT_MAX, mirror, reserved, text};
+use fs_kernel_group_directory::groups::{Error, Field, FieldProblem, Result};
+use fs_kernel_group_directory::validate::{NAME_MAX, TEXT_MAX, mirror, reserved, text};
 
 /// The name: not empty, short, not the reserved name of the operators.
 pub fn name(value: &str, out: &mut Vec<FieldProblem>) {

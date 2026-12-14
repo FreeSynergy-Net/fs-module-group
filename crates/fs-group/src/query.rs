@@ -4,8 +4,8 @@
 //! name (Unicode, from the envelope's `name_sort`), then the id; the cursor is that pair. The text is looked for in name
 //! and kind in Rust (Unicode lower-casing, never SQL `lower()`): the list of groups of one person is small.
 
-use fs_group_directory::groups::shared::{ObjectId, Page, Place};
-use fs_group_directory::groups::{GroupQuery, GroupSummary, ParentFilter, Result};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Page, Place};
+use fs_kernel_group_directory::groups::{GroupQuery, GroupSummary, ParentFilter, Result};
 use turso::Value;
 
 use std::collections::BTreeSet;
@@ -16,7 +16,7 @@ use crate::nest_load::load as load_tree;
 use crate::rows::{Row, SELECT, load, read, summary};
 use crate::standing;
 use crate::tx::Tx;
-use fs_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::shared::PersonRef;
 
 /// The cursor key of a row: lower-cased name, a NUL, the id text. The name is lower-cased with
 /// `to_lowercase`, exactly what the envelope stores in `name_sort` (NOT `fs_objects::sort_key`).
@@ -154,7 +154,7 @@ pub async fn list(
 ///
 /// # Errors
 /// `Storage` for the engine or a damaged row.
-pub async fn get(c: &Tx<'_>, id: ObjectId) -> Result<Option<fs_group_directory::groups::Group>> {
+pub async fn get(c: &Tx<'_>, id: ObjectId) -> Result<Option<fs_kernel_group_directory::groups::Group>> {
     Ok(load(c, id)
         .await?
         .filter(|r| r.deleted.is_none())

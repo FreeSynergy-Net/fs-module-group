@@ -10,8 +10,8 @@ use std::io::{self, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
-use fs_group_directory::groups::{PersonDirectory, PersonFacts};
-use fs_interfaces::owner::LocalOwner;
+use fs_kernel_group_directory::groups::{PersonDirectory, PersonFacts};
+use fs_kernel_interfaces::owner::LocalOwner;
 use fs_rpc::{
     FixedPerson, OsUserIsPerson, Ports, ServerIdentity, ServerOptions, Serving, Start,
     default_data_dir, run_until_signal_serving,
@@ -119,7 +119,7 @@ pub fn serve_waiting(
         Serving::new(ServerIdentity::new(NAME, env!("CARGO_PKG_VERSION"))).with_heartbeat();
     let served = if sample {
         run_until_signal_serving(&socket, serving, || async move {
-            let sample = fs_group_directory::sample();
+            let sample = fs_kernel_group_directory::sample();
             let me = sample.groups.asker();
             let people: Arc<dyn PersonDirectory> = sample.people.clone();
             let ports = Ports::new(OsUserIsPerson, FixedPerson(me.clone()));

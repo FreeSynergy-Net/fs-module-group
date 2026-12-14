@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 use std::future::Future;
 use std::pin::Pin;
 
-use fs_group_directory::groups::shared::ObjectId;
-use fs_interfaces::module::{Applied, Context, Invocation, Page, PageQuery, RecordView, Refusal};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Page, PageQuery, RecordView, Refusal};
 use fs_kernel_registry::{Keyed, Registry};
 
 use crate::args::{bad, collect, id_of, limit_of, record_id};

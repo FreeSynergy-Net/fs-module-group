@@ -9,8 +9,8 @@
 
 use std::collections::BTreeSet;
 
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Result, RoleBook};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{Result, RoleBook};
 
 use crate::codec::{get_bool, get_id, get_opt_text, no_group};
 use crate::roles;

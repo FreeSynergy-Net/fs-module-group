@@ -8,8 +8,8 @@
 // Short names for the group, person, membership and rows of a case read better than long ones.
 #![allow(clippy::many_single_char_names)]
 
-use fs_group_directory::groups::shared::BasicValue;
-use fs_group_directory::groups::{GroupMemberships, GroupRecords, MemberFilter, role_owner};
+use fs_kernel_group_directory::groups::shared::BasicValue;
+use fs_kernel_group_directory::groups::{GroupMemberships, GroupRecords, MemberFilter, role_owner};
 use turso::Value;
 
 use crate::codec::id_value;
@@ -41,8 +41,8 @@ async fn every_membership_is_a_relationship_object_with_its_own_envelope() {
 
 async fn first(
     fx: &Fx,
-    g: fs_group_directory::groups::shared::ObjectId,
-) -> fs_group_directory::groups::shared::ObjectId {
+    g: fs_kernel_group_directory::groups::shared::ObjectId,
+) -> fs_kernel_group_directory::groups::shared::ObjectId {
     fx.groups
         .members(g, MemberFilter::Current, None, 5)
         .await

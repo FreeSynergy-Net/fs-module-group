@@ -6,7 +6,7 @@
 mod common;
 
 use common::{Fx, invoke, page, text};
-use fs_group_directory::groups::{GroupRecords, Visibility};
+use fs_kernel_group_directory::groups::{GroupRecords, Visibility};
 
 const ROWS: &str = "rows@1.0.0";
 const RECORD: &str = "single-record@1.2.0";
@@ -96,7 +96,7 @@ async fn the_trash_is_out_by_default_and_in_with_include_or_only() {
     let keep = fx.make("Keep", Visibility::Everyone).await;
     let gone = fx.make("Gone", Visibility::Everyone).await;
     fx.groups.delete(gone.id, gone.revision).await.unwrap();
-    let names = |p: fs_interfaces::module::Page| -> Vec<String> {
+    let names = |p: fs_kernel_interfaces::module::Page| -> Vec<String> {
         p.records
             .iter()
             .map(|r| text(r, "name").unwrap().to_owned())
@@ -180,7 +180,7 @@ async fn members_show_the_name_of_the_person_read_now_and_never_stored() {
         .groups
         .members(
             g.id,
-            fs_group_directory::groups::MemberFilter::Current,
+            fs_kernel_group_directory::groups::MemberFilter::Current,
             None,
             10,
         )
@@ -200,7 +200,7 @@ async fn members_show_the_name_of_the_person_read_now_and_never_stored() {
     assert!(text(&former[0], "until").is_some());
 }
 
-use fs_group_directory::groups::GroupMemberships;
+use fs_kernel_group_directory::groups::GroupMemberships;
 
 #[tokio::test]
 async fn every_request_is_asked_as_its_own_person_even_when_they_meet() {

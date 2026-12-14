@@ -3,8 +3,8 @@
 //! Pattern: Data Mapper (one place knows the column order of `group_nesting`; the rest of the module speaks `Nesting`).
 //! An edge is in force while `until` is empty and both of its groups live; the mode word is read through the mode objects.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
-use fs_group_directory::groups::{Nesting, Result};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
+use fs_kernel_group_directory::groups::{Nesting, Result};
 use turso::Value;
 
 use crate::codec::{

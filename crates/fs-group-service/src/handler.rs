@@ -1,7 +1,7 @@
 //! One command of the group module as an object, and the ONE place where the commands are registered.
 //!
 //! Pattern: Command (handler) in a Registry, "Replace Conditional with Polymorphism" - `apply` is a lookup by key, a new command is
-//! a new object and one line of [`handlers`]. Deviation from the contract `fs_interfaces::object::Handler`: a command here takes the
+//! a new object and one line of [`handlers`]. Deviation from the contract `fs_kernel_interfaces::object::Handler`: a command here takes the
 //! context and the invocation of the `Stamped` (and the provider asked as that person) until the generic core (OM-4) replaces this.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
@@ -11,7 +11,7 @@ use std::pin::Pin;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::{Keyed, Registry};
 
 use crate::commands::{Create, Delete, Restore, Update};
@@ -29,7 +29,7 @@ use crate::nest_cmds;
 use crate::read_cmds::{Get, List, Search};
 use crate::scope::{OpenReading, Readings};
 use crate::shower::Shower;
-use fs_person_directory::PersonLookup;
+use fs_kernel_person_directory::PersonLookup;
 
 /// What a command works on: the provider asked as the person of this request, and whether it is the sample data.
 pub(crate) struct Unit<G> {

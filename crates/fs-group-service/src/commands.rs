@@ -7,9 +7,9 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
 
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 
 use crate::args::{collect, record_id};

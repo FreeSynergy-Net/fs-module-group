@@ -10,14 +10,14 @@ mod wire;
 
 use std::time::Duration;
 
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::{BasicValue as _, PersonRef};
-use fs_group_directory::groups::{PersonDirectory as _, PersonFacts};
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef};
+use fs_kernel_group_directory::groups::{PersonDirectory as _, PersonFacts};
 use fs_group_service::{
     NamesRoute, PersonFactsClient, PersonNames, PersonPlace, made_without_link,
 };
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::Actor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::Actor;
 use fs_rpc::{Caller, SingleTimes, Start};
 use tokio::task::LocalSet;
 use wire::fake_person::{GARBAGE, REFUSED, commands_seen, fake, names_table, people, person};
@@ -66,13 +66,13 @@ struct OpenIsHuman(PersonFactsClient);
 
 #[async_trait::async_trait]
 impl PersonFacts for OpenIsHuman {
-    async fn is_agent(&self, p: &PersonRef) -> fs_group_directory::groups::Result<Option<bool>> {
+    async fn is_agent(&self, p: &PersonRef) -> fs_kernel_group_directory::groups::Result<Option<bool>> {
         Ok(Some(self.0.is_agent(p).await?.unwrap_or(false)))
     }
     async fn is_supervised(
         &self,
         p: &PersonRef,
-    ) -> fs_group_directory::groups::Result<Option<bool>> {
+    ) -> fs_kernel_group_directory::groups::Result<Option<bool>> {
         self.0.is_supervised(p).await
     }
 }
@@ -128,7 +128,7 @@ async fn a_person_service_that_is_down_is_never_a_human() {
 
 /// The `may` of the page of the members of `group`.
 async fn members_may(source: &form_source::Client, group: &str) -> Vec<String> {
-    use fs_interfaces::common_capnp::cursor;
+    use fs_kernel_interfaces::common_capnp::cursor;
     let mut request = source.page_request();
     {
         let mut p = request.get();

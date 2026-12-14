@@ -13,8 +13,8 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{PersonFacts, Result};
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{PersonFacts, Result};
 
 use crate::person_route::PersonRoute;
 

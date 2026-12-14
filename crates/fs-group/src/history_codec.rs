@@ -4,8 +4,8 @@
 //! row per entry; reading a row gives the same `HistoryKind`). An edge entry also carries `child` and `parent`, so the change
 //! stream can tell which group is the child. The two `match` blocks stand over the closed contract enum in exactly this file.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{Error, HistoryKind, Result, RoleRef, StorageKind};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{Error, HistoryKind, Result, RoleRef, StorageKind};
 use fs_objects::v5::log::{FieldChange, Kind};
 use fs_objects::v5::log_codec::LogValue;
 
@@ -190,7 +190,7 @@ impl Fields<'_> {
             _ => None,
         })
     }
-    fn mode(&self, name: &str) -> Result<fs_group_directory::groups::NestingMode> {
+    fn mode(&self, name: &str) -> Result<fs_kernel_group_directory::groups::NestingMode> {
         codec::mode_of(&self.text(name)?)
     }
 }

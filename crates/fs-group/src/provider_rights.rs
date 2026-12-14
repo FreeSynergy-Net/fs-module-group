@@ -4,8 +4,8 @@
 //! fails means "not known" (in doubt no). The log is written by the writes themselves (`history`), here it is only read.
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::{ObjectId, Page, PersonRef, Place, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Page, PersonRef, Place, Revision};
+use fs_kernel_group_directory::groups::{
     Change, Decision, Grant, GroupLog, GroupRights, HistoryEntry, Result, Right,
 };
 

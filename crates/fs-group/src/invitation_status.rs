@@ -4,8 +4,8 @@
 //! how a stored state reads at a given time). Only the open state looks at the deadline: past it, it reads as expired. Nothing is
 //! stored for that and no job runs; the time is passed in. The one `match` over the small closed contract enum stands in [`of`].
 
-use fs_group_directory::groups::shared::Utc;
-use fs_group_directory::groups::{Error, InvitationState, Result, StorageKind};
+use fs_kernel_group_directory::groups::shared::Utc;
+use fs_kernel_group_directory::groups::{Error, InvitationState, Result, StorageKind};
 
 use crate::pending::{Status, lapsed};
 

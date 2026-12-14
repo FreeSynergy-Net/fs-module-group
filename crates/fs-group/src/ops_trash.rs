@@ -5,8 +5,8 @@
 //! aggregate goes as one). The period is the layer's `trash_days` (30 days unless the person sets another), the same
 //! length as `TRASH_MS` of the contract.
 
-use fs_group_directory::groups::shared::{ObjectId, Revision, Utc};
-use fs_group_directory::groups::{Deleted, Error, Group, HistoryKind, Level, Result, Right};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision, Utc};
+use fs_kernel_group_directory::groups::{Deleted, Error, Group, HistoryKind, Level, Result, Right};
 use fs_objects::v5::envelope;
 use fs_objects::v5::error::Error as LayerError;
 

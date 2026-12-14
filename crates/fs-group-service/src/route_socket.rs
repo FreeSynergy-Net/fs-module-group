@@ -7,9 +7,9 @@
 //! `Send + Sync`, so every question runs on a thread and runtime of its own (`ask_blocking`); a group has human-sized member lists.
 
 use async_trait::async_trait;
-use fs_interfaces::common_capnp::cursor;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{Page, RecordView, Value};
+use fs_kernel_interfaces::common_capnp::cursor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{Page, RecordView, Value};
 use fs_types::{BasicValue as _, Reference};
 
 use crate::person_facts::{COMMAND_FACTS, Facts};

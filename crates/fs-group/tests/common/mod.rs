@@ -8,9 +8,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{GroupDraft, NestingMode, RoleRef, Visibility};
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{GroupDraft, NestingMode, RoleRef, Visibility};
 
 /// 2023-11-14 22:13:20 UTC, a fixed start.
 pub const START: i64 = 1_700_000_000_000;
@@ -71,8 +71,8 @@ pub fn draft(name: &str) -> GroupDraft {
 }
 
 /// A group made by the asking person, plain, with this name.
-pub async fn made(fx: &Fx, name: &str) -> fs_group_directory::groups::shared::ObjectId {
-    use fs_group_directory::groups::GroupRecords as _;
+pub async fn made(fx: &Fx, name: &str) -> fs_kernel_group_directory::groups::shared::ObjectId {
+    use fs_kernel_group_directory::groups::GroupRecords as _;
     fx.groups.create(draft(name)).await.unwrap().id
 }
 

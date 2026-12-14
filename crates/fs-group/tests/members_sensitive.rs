@@ -1,5 +1,5 @@
 //! A sensitive group with the visibility `everyone` shows its members only to members, as the contract answers
-//! (`fs-group-directory`, `(Everyone, sensitive)`): the list, the effective list, the number and the groups of a person.
+//! (`fs-kernel-group-directory`, `(Everyone, sensitive)`): the list, the effective list, the number and the groups of a person.
 //!
 //! Pattern: Test fixture cases (same provider and store, one handle per asking person via `as_actor`). The stranger is a HUMAN the
 //! facts port knows: an asker the port does not know is not a human and does not see a sensitive group at all (`NotFound`, see `hidden`).
@@ -8,8 +8,8 @@ mod common;
 
 use common::{Fx, draft};
 use fs_group::LocalGroups;
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{
     Error, GroupMemberships, GroupQuery, GroupRecords, MemberFilter, ParentFilter, Right,
 };
 
@@ -114,6 +114,6 @@ async fn create_with_sensitive_and_everyone_still_succeeds() {
     assert!(stored.sensitive);
     assert_eq!(
         stored.visibility,
-        fs_group_directory::groups::Visibility::Everyone
+        fs_kernel_group_directory::groups::Visibility::Everyone
     );
 }

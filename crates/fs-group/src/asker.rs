@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
-use fs_group_directory::groups::{Error, PersonFacts, Result, Right, RoleBook, RoleRef};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
+use fs_kernel_group_directory::groups::{Error, PersonFacts, Result, Right, RoleBook, RoleRef};
 use fs_lib_group_nesting::DepthLimit;
 
 use crate::ai_rule::{Agent, may_hold};

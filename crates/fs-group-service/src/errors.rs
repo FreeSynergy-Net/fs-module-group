@@ -5,8 +5,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_group_directory::groups::{Error, Missing, Unreachable};
-use fs_interfaces::module::{Invocation, Refusal};
+use fs_kernel_group_directory::groups::{Error, Missing, Unreachable};
+use fs_kernel_interfaces::module::{Invocation, Refusal};
 
 use crate::forms::refuse;
 
@@ -75,8 +75,8 @@ pub fn refusal_of(e: &Error) -> Refusal {
 /// An error of the role `PersonLookup` as the refusal of the module contract: a person line that is down is a known limit, an
 /// address of several holders is a conflict, nothing else is passed on in words.
 #[must_use]
-pub fn refusal_of_lookup(e: &fs_person_directory::Error) -> Refusal {
-    use fs_person_directory::Error as Lookup;
+pub fn refusal_of_lookup(e: &fs_kernel_person_directory::Error) -> Refusal {
+    use fs_kernel_person_directory::Error as Lookup;
     match e {
         Lookup::Unavailable(_) => refuse(
             "people-unavailable",

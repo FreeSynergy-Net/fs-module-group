@@ -6,8 +6,8 @@
 
 use std::collections::BTreeSet;
 
-use fs_group_directory::groups::shared::{BasicValue, Reference, TypeProblem};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{BasicValue, Reference, TypeProblem};
+use fs_kernel_group_directory::groups::{
     Error, Field, FieldProblem, ProblemKind, ROLE_BASE, Result, RoleBook, RoleRef, Unreachable,
     role_manager, role_operator, role_owner,
 };
@@ -32,7 +32,7 @@ pub fn of_text(text: Option<String>) -> Result<Option<RoleRef>> {
     text.map(|t| {
         Reference::parse(&t)
             .map(RoleRef)
-            .map_err(|_| Error::Storage(fs_group_directory::groups::StorageKind::Corrupt))
+            .map_err(|_| Error::Storage(fs_kernel_group_directory::groups::StorageKind::Corrupt))
     })
     .transpose()
 }

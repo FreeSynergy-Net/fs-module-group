@@ -5,9 +5,9 @@
 //! The rights of a role or a grant live here and nowhere else; the writes only ask. Rights AT a group never travel over an edge
 //! to another group; only the members of a holder group travel (the effective members of the rule crate).
 
-use fs_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef};
-use fs_group_directory::groups::{Decision, Reason, Result, Right};
-use fs_group_directory::id_of_reference;
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef};
+use fs_kernel_group_directory::groups::{Decision, Reason, Result, Right};
+use fs_kernel_group_directory::id_of_reference;
 use fs_lib_group_nesting::DepthLimit;
 
 use crate::grants;

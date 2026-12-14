@@ -6,8 +6,8 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Error, GroupMemberships, GroupRecords, MemberFilter, Missing};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{Error, GroupMemberships, GroupRecords, MemberFilter, Missing};
 
 fn not_found_group<T: std::fmt::Debug>(r: &Result<T, Error>, id: ObjectId) -> bool {
     matches!(r, Err(Error::NotFound(Missing::Group(g))) if *g == id)
@@ -23,7 +23,7 @@ async fn an_ai_does_not_know_an_admin_group_and_gets_the_answer_for_a_missing_id
         .await
         .unwrap();
     let bot = fx.groups.as_actor(fx.people.agent("Bot"));
-    let missing = fs_group_directory::object_id(8_888_801);
+    let missing = fs_kernel_group_directory::object_id(8_888_801);
     let hidden = bot.members(g.id, MemberFilter::Current, None, 5).await;
     let unknown = bot.members(missing, MemberFilter::Current, None, 5).await;
     assert!(not_found_group(&hidden, g.id), "{hidden:?}");

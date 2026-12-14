@@ -1,7 +1,7 @@
 # FreeSynergy module group
 
 FreeSynergy module `group`: the one source of truth for groups of people and who belongs to them (since when, with which role).
-Crate `fs-group` holds `LocalGroups`, the provider of the `groups` contract (crate `fs-group-directory` of fs-interfaces) over
+Crate `fs-group` holds `LocalGroups`, the provider of the `groups` contract (crate `fs-kernel-group-directory` of fs-kernel-interfaces) over
 typed fs-objects v5 tables `group_group` and `group_membership`. Inside, a group is an ActivityStreams 2 `Group` and a membership
 a `Relationship` in the form of W3C `org:Membership`.
 

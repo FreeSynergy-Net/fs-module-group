@@ -4,11 +4,11 @@
 //! so `AgentNotAdmin` is not enforced; the conformance rules for it are skipped), nesting does not exist yet (`ChildrenOf` is empty).
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::{ObjectId, Page, Place, Reference, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Page, Place, Reference, Revision};
+use fs_kernel_group_directory::groups::{
     Deleted, Group, GroupDraft, GroupPatch, GroupQuery, GroupRecords, GroupSummary, Result,
 };
-use fs_group_directory::id_of_reference;
+use fs_kernel_group_directory::id_of_reference;
 
 use crate::provider::LocalGroups;
 use crate::{ops_group, ops_trash, query};

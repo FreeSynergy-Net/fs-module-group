@@ -4,8 +4,8 @@
 //! the door; the ports are the people book and the facts, as for a direct add.
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{
     GroupInvitations, Invitation, InvitationAnswer, InvitationOutcome, Result, RoleRef,
 };
 

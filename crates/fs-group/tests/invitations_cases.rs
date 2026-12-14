@@ -8,9 +8,9 @@ use std::time::Duration;
 
 use common::{Fx, START, draft};
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::Utc;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::shared::Utc;
+use fs_kernel_group_directory::groups::{
     Error, GroupInvitations, GroupLog, GroupMemberships, GroupRecords, HistoryKind,
     InvitationAnswer, InvitationOutcome, InvitationState, MemberFilter,
 };
@@ -199,7 +199,7 @@ async fn the_invitations_of_a_trashed_group_are_hidden_until_it_is_restored() {
 
 #[tokio::test]
 async fn giving_the_manager_role_needs_manage_for_a_direct_add_as_for_an_invitation() {
-    use fs_group_directory::groups::{GroupRights, Right, role_manager};
+    use fs_kernel_group_directory::groups::{GroupRights, Right, role_manager};
     let fx = Fx::new().await;
     let g = fx.groups.create(draft("Chor")).await.unwrap();
     let helper = fx.people.human("Hal Helper");

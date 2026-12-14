@@ -9,9 +9,9 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{InvitationAnswer, NestingSide, RequestAnswer, RequestSide};
-use fs_interfaces::module::{Invocation, Refusal};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{InvitationAnswer, NestingSide, RequestAnswer, RequestSide};
+use fs_kernel_interfaces::module::{Invocation, Refusal};
 
 use crate::args::{bad, id_of};
 

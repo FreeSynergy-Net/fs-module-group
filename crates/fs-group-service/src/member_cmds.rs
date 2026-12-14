@@ -10,9 +10,9 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{GroupQuery, MemberFilter, Membership, ParentFilter};
-use fs_interfaces::module::{Applied, Context, Invocation, Refusal};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{GroupQuery, MemberFilter, Membership, ParentFilter};
+use fs_kernel_interfaces::module::{Applied, Context, Invocation, Refusal};
 use fs_kernel_registry::Keyed;
 
 use crate::args::{MEMBER_LIST_ARGS, bad, collect, filter_of, id_of, limit_of};

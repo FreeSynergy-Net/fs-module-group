@@ -8,7 +8,7 @@ mod common;
 use common::Fx;
 use common::fixture::Local;
 
-use fs_group_directory::conformance::run_group_records;
+use fs_kernel_group_directory::conformance::run_group_records;
 
 #[tokio::test]
 async fn local_groups_pass_the_records_rules_without_a_skip() {

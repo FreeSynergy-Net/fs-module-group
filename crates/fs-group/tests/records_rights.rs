@@ -6,11 +6,11 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{
     Error, GroupMemberships, GroupPatch, GroupQuery, GroupRecords, ParentFilter, Right,
     role_manager,
 };
-use fs_group_directory::person;
+use fs_kernel_group_directory::person;
 
 fn forbidden<T: std::fmt::Debug>(r: &Result<T, Error>) -> bool {
     matches!(

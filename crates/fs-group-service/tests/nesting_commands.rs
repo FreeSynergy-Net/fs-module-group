@@ -7,10 +7,10 @@
 mod common;
 
 use common::{Fx, invoke, made_by, rows_of, text};
-use fs_group_directory::groups::{GroupRecords as _, Visibility};
+use fs_kernel_group_directory::groups::{GroupRecords as _, Visibility};
 use fs_group_service::record_id;
 
-fn id(g: &fs_group_directory::groups::Group) -> String {
+fn id(g: &fs_kernel_group_directory::groups::Group) -> String {
     record_id(g.id)
 }
 
@@ -124,11 +124,11 @@ async fn nesting_request_is_forbidden_without_the_right_and_a_hidden_group_is_no
     // a sensitive group does not exist for an AI: every call that names it answers as for an id that is not there
     let secret = fx
         .groups
-        .create(fs_group_directory::groups::GroupDraft {
+        .create(fs_kernel_group_directory::groups::GroupDraft {
             name: "Secret".into(),
             kind: None,
             description: None,
-            default_mode: fs_group_directory::groups::NestingMode::BottomUp,
+            default_mode: fs_kernel_group_directory::groups::NestingMode::BottomUp,
             visibility: Visibility::Members,
             sensitive: true,
             mirror: false,
@@ -249,7 +249,7 @@ async fn ancestors_and_descendants_and_the_effective_members_follow_the_edges() 
     assert_eq!(text(joe_row, "person"), Some("Joe Member"));
 }
 
-fn record_id_of(p: &fs_group_directory::groups::shared::PersonRef) -> String {
-    use fs_group_directory::groups::shared::BasicValue as _;
+fn record_id_of(p: &fs_kernel_group_directory::groups::shared::PersonRef) -> String {
+    use fs_kernel_group_directory::groups::shared::BasicValue as _;
     p.id.canonical()
 }
