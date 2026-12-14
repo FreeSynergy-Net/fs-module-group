@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.3.5
+
+Written with AI help (Claude Sonnet 5.5). The members page of a group now offers `group.member.add`: its page-level `may` was empty, so the Member > add menu line stayed greyed in the fs-groups window. The page lists it for current members only (not for the former-members filter). Nothing else changed. No breaking change, no change of the contract.
+
 ## 0.3.4
 
 Written with AI help (Claude Sonnet 5.5). The command set shipped with 0.3.3 and 0.3.1 was refused by the starter 0.0.25 (`module-refused`, cause `command-help`) because 16 of its 27 commands (`nesting.*`, `group.ancestors`, `group.descendants`, `member.effective`, `invitation.*`) had no German help text; the starter refuses the whole set when one command lacks `help.topic`, `help.text.en` or `help.text.de`. Now every command has them (German texts are first drafts, proofreading follows). A new test reads `catalog/commands.json` with the starter's rule and demands 0 bad commands, and that the embedded copy equals the file. No change of code or of the contract.
