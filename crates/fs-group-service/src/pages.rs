@@ -16,7 +16,8 @@ use crate::contract::GroupContract;
 use crate::core::GroupCore;
 use crate::errors::refusal_of;
 use crate::forms::{
-    COMMAND_MEMBER_ADD, MAY_GROUP, MAY_MEMBER, MAY_SET, MAY_TRASHED, PAGE_MAX, SCOPE_GROUPS, refuse,
+    COMMAND_MEMBER_ADD, MAY_GROUP, MAY_MEMBER, MAY_MEMBERS_PAGE, MAY_SET, MAY_TRASHED, PAGE_MAX,
+    SCOPE_GROUPS, refuse,
 };
 use crate::reads::{GroupReading, MemberReading};
 use crate::rows::{STATE_TRASH, group_row, group_whole, member_row};
@@ -97,7 +98,13 @@ impl<G: GroupContract> GroupCore<G> {
             page.records.push(member_row(m, shown.as_deref()));
         }
         page.next = next.map(|n| n.0).unwrap_or_default();
-        self.offer(&mut page, &[], member_may);
+        // Adding a member belongs to the members of a group as they are now, not to the former ones.
+        let set: &[&str] = if matches!(reading.filter, MemberFilter::Former) {
+            &[]
+        } else {
+            &MAY_MEMBERS_PAGE
+        };
+        self.offer(&mut page, set, member_may);
         Ok(page)
     }
 
@@ -150,5 +157,74 @@ impl<G: GroupContract> GroupCore<G> {
             }
         }
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The members page offers adding a member only while the module has a way to the people.
+    use std::sync::Arc;
+
+    use fs_group::{Clock, LocalGroups};
+    use fs_group_directory::FakePeople;
+    use fs_group_directory::groups::shared::BasicValue as _;
+    use fs_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
+    use fs_interfaces::module::{
+        Actor, Ask, Caller, Context, HiddenReason, ModuleRead, PageQuery, RightsRules, Verdict,
+    };
+
+    use crate::core::GroupCore;
+
+    struct AllowAll;
+
+    impl RightsRules for AllowAll {
+        fn may(&self, _ask: &Ask<'_>) -> Verdict {
+            Verdict::Allow
+        }
+        fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
+            None
+        }
+    }
+
+    #[tokio::test]
+    async fn a_module_without_a_way_to_the_people_offers_no_member_add_on_the_members_page() {
+        let people = Arc::new(FakePeople::new());
+        let me = people.human("Mia Owner");
+        let groups = Arc::new(
+            LocalGroups::open(
+                ":memory:",
+                me.clone(),
+                Clock::system(),
+                people.clone(),
+                people.clone(),
+            )
+            .await
+            .unwrap()
+            .with_people(people.clone()),
+        );
+        let draft = GroupDraft {
+            name: "Garden club".to_owned(),
+            kind: Some("Team".to_owned()),
+            description: None,
+            default_mode: NestingMode::BottomUp,
+            visibility: Visibility::Everyone,
+            sensitive: false,
+            mirror: false,
+        };
+        let group = groups.create(draft).await.unwrap();
+        let core = GroupCore::local(groups, people, Box::new(AllowAll)).without_people();
+        let cx = Context::from_connection(
+            Caller::Connection {
+                system_id: "1000".into(),
+                system_name: None,
+            },
+            Actor::Person,
+            me,
+        );
+        let mut q = PageQuery::default();
+        q.form = "rows@1.0.0".into();
+        q.scope = format!("members?group={}", group.id.canonical());
+        let page = core.page(&cx, q).await.unwrap();
+        assert_eq!(page.may, Vec::<String>::new());
     }
 }

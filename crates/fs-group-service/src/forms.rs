@@ -77,6 +77,9 @@ pub(crate) fn refuse(kind: &str, status: u16, detail: impl Into<String>) -> Refu
 
 /// What the module offers on the SET of groups (a new group): the write commands it serves.
 pub const MAY_SET: [&str; 1] = [COMMAND_CREATE];
+/// What the module offers on the PAGE of the current members of ONE group: adding a member. The door and the provider still
+/// decide each call; the page of former members offers nothing.
+pub const MAY_MEMBERS_PAGE: [&str; 1] = [COMMAND_MEMBER_ADD];
 /// What the module offers on every living GROUP row: rename, trash, and a new member.
 pub const MAY_GROUP: [&str; 3] = [COMMAND_UPDATE, COMMAND_DELETE, COMMAND_MEMBER_ADD];
 /// What the module offers on a GROUP row in the trash: the way back.
