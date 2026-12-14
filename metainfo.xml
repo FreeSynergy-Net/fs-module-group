@@ -6,6 +6,9 @@
   <summary>FreeSynergy module group: groups of people and their memberships as a service</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
+  <description>
+    <p>Groups of people and their memberships. It asks the module person for display names and the human/AI mark only (read only, nothing stored here). Any local program of this OS user may look up person references, display names and the human/AI mark of the module person.</p>
+  </description>
   <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-group</url>
   <custom>
     <value key="fs:provides">group@0.1.1</value>

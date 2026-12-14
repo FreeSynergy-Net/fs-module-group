@@ -28,6 +28,9 @@ pub fn no_expect(c: &Invocation) -> Result<(), Refusal> {
     Ok(())
 }
 
+/// The one sentence of the refusal when the module person does not say clearly that a contact is a human (an open or missing mark).
+pub const MARK_AS_PERSON: &str = "mark this contact as a person first";
+
 /// An error of the contract as the refusal of the module contract, with its reason.
 #[must_use]
 pub fn refusal_of(e: &Error) -> Refusal {
@@ -57,6 +60,8 @@ pub fn refusal_of(e: &Error) -> Refusal {
             503,
             "no way to the people: the person module is not linked or does not answer, so nobody can be added",
         ),
+        // the module person did not say clearly that this contact is a human: nothing is guessed, nobody is added
+        Error::AiStatusUnknown => refuse("rejected", 422, MARK_AS_PERSON),
         Error::Unavailable(why) => refuse(
             "internal",
             500,
@@ -85,5 +90,20 @@ pub fn refusal_of_lookup(e: &fs_person_directory::Error) -> Refusal {
         ),
         Lookup::Forbidden { .. } => refuse("forbidden", 403, "not allowed"),
         _ => refuse("rejected", 422, "the module person refused the address"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_open_human_mark_is_refused_with_the_one_plain_sentence() {
+        let said = refusal_of(&Error::AiStatusUnknown);
+        assert_eq!(said.detail, "mark this contact as a person first");
+        assert_eq!(said.status, 422);
+        // the no-route case keeps its own sentence
+        let down = refusal_of(&Error::Unavailable(Unreachable::People));
+        assert!(down.detail.starts_with("no way to the people"));
     }
 }
