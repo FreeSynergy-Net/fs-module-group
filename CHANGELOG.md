@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.3.4
+
+Written with AI help (Claude Sonnet 5.5). The command set shipped with 0.3.3 and 0.3.1 was refused by the starter 0.0.25 (`module-refused`, cause `command-help`) because 16 of its 27 commands (`nesting.*`, `group.ancestors`, `group.descendants`, `member.effective`, `invitation.*`) had no German help text; the starter refuses the whole set when one command lacks `help.topic`, `help.text.en` or `help.text.de`. Now every command has them (German texts are first drafts, proofreading follows). A new test reads `catalog/commands.json` with the starter's rule and demands 0 bad commands, and that the embedded copy equals the file. No change of code or of the contract.
+
 ## 0.3.3
 
 Needs the module person 0.6.3 (`at_least` 0.6.3 in both catalog copies; written with AI help, Claude Sonnet 5.5). 0.3.2 was never tagged: its notes below ship with this version, together with the security notes under "Security, stricter only" here.
