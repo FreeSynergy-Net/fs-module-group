@@ -237,3 +237,22 @@ fn without_a_place_the_maker_starts_without_people() {
         assert!(created.failed, "{created:?}");
     });
 }
+
+/// G1: the person service answers for ANOTHER person than the one asked (a wrong or malicious answer): the route says nothing, so
+/// no name is shown and the mark is never read as a human.
+#[tokio::test]
+async fn an_answer_about_another_person_is_no_answer() {
+    let people = people();
+    let (asked, other) = (people.human("Asked"), people.human("Other"));
+    let text = format!(
+        "person={}\nname=Other Person\nagent=no",
+        other.id.canonical()
+    );
+    names_table()
+        .lock()
+        .unwrap()
+        .insert(asked.id.canonical(), text);
+    assert_eq!(facts().is_agent(&asked).await.unwrap(), None);
+    let names = PersonNames::over(std::sync::Arc::new(NamesRoute::new(place())));
+    assert!(names.display(&asked).await.unwrap().is_none());
+}
