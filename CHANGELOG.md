@@ -4,6 +4,8 @@ Version = tag.
 
 ## 0.4.0
 
+Honest limit (0.7.0): group asks the person module for names as the owner of the installation, not yet as its own module seat (`seat.group`); the seat narrowing of the person module is proven in that module, not end to end here.
+
 Breaking: `PersonFactsClient::new`, `PersonNames::new` and `person_names()` are removed from the public API; the standalone binary and the starter-hosted path use the narrow names route (`socket_ports`); group in socket mode gets no person facts yet.
 
 The shipped binary no longer asks `person.facts` over the person socket: both ports (names and the human/AI mark) come from the one narrow names route over the required person place. Honest limit: group in socket mode gets no person facts yet: names and the human/AI mark only; adding a member needs a clear human mark.
