@@ -147,6 +147,12 @@ async fn without_the_people_nobody_is_added() {
         (said.kind.as_str(), said.status),
         ("people-unavailable", 503)
     );
+    assert!(
+        said.detail
+            .starts_with("no way to the people: the person module is not linked"),
+        "the refusal names the cause: {}",
+        said.detail
+    );
 }
 
 /// Every command of the catalog has a rule, and a command that is not in it has none: the rules are fail closed.

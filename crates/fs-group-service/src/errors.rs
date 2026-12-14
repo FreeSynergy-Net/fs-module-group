@@ -55,7 +55,7 @@ pub fn refusal_of(e: &Error) -> Refusal {
         Error::Unavailable(Unreachable::People) => refuse(
             "people-unavailable",
             503,
-            "the module person cannot be asked, so nobody can be added",
+            "no way to the people: the person module is not linked or does not answer, so nobody can be added",
         ),
         Error::Unavailable(why) => refuse(
             "internal",
@@ -76,7 +76,7 @@ pub fn refusal_of_lookup(e: &fs_person_directory::Error) -> Refusal {
         Lookup::Unavailable(_) => refuse(
             "people-unavailable",
             503,
-            "the module person cannot be asked, so nobody can be added",
+            "no way to the people: the person module is not linked or does not answer, so nobody can be added",
         ),
         Lookup::AmbiguousAddress(_) => refuse(
             "rejected",
