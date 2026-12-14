@@ -211,7 +211,12 @@ impl<G: GroupContract> ModuleCore for GroupCore<G> {
                 format!("no command {:?}", c.command),
             ));
         };
-        handler.run(&unit, cx, c).await
+        let done = handler.run(&unit, cx, c).await;
+        if let Err(why) = &done {
+            // The host line names only the kind and status; the reason of a refusal goes to the log of the service (no personal data).
+            eprintln!("{}", crate::errors::log_line(&c.command, why));
+        }
+        done
     }
 
     /// No change of this module is recorded yet. The door gets no further than `command_of`, which names nothing.

@@ -7,6 +7,7 @@
 
 use fs_kernel_group_directory::groups::{Error, Missing, Unreachable};
 use fs_kernel_interfaces::module::{Invocation, Refusal};
+use fs_kernel_interfaces::object::Keyed as _;
 
 use crate::forms::refuse;
 
@@ -31,6 +32,27 @@ pub fn no_expect(c: &Invocation) -> Result<(), Refusal> {
 /// The one sentence of the refusal when the module person does not say clearly that a contact is a human (an open or missing mark).
 pub const MARK_AS_PERSON: &str = "mark this contact as a person first";
 
+/// The two causes of a `Forbidden` of the provider (rule `provider-right`): the asker is not named a human by the module person
+/// (a mark that is unknown, a names route that refuses or is down, or an AI), or the asker does not hold the right.
+pub const HUMAN_OR_RIGHT: &str = "the person module did not name the asker a human (no name, unreadable mark or an AI), or the right is not held";
+
+/// The one log line of a refused command: the command, the rule (the kind of the refusal), its status and its reason. The reasons
+/// of this module hold no name, id or address of a person.
+#[must_use]
+pub fn log_line(command: &str, why: &Refusal) -> String {
+    format!(
+        "{}: refused command={command} rule={} status={} reason={}",
+        crate::build::NAME,
+        why.kind().key(),
+        status_code(why),
+        why.detail()
+    )
+}
+
+fn status_code(why: &Refusal) -> String {
+    format!("{:?}", why.status())
+}
+
 /// An error of the contract as the refusal of the module contract, with its reason.
 #[must_use]
 pub fn refusal_of(e: &Error) -> Refusal {
@@ -50,9 +72,11 @@ pub fn refusal_of(e: &Error) -> Refusal {
             409,
             format!("changed by someone else (revision {})", current.0),
         ),
-        Error::Forbidden { right, .. } => {
-            refuse("forbidden", 403, format!("not allowed: {right:?}"))
-        }
+        Error::Forbidden { right, .. } => refuse(
+            "forbidden",
+            403,
+            format!("not allowed: {right:?} ({HUMAN_OR_RIGHT})"),
+        ),
         Error::Withheld { .. } => refuse("forbidden", 403, "the group is withheld from you"),
         // a known limit (no way to the module person, or it does not answer), not a fault of this module
         Error::Unavailable(Unreachable::People) => refuse(
@@ -96,6 +120,27 @@ pub fn refusal_of_lookup(e: &fs_kernel_person_directory::Error) -> Refusal {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_refused_create_says_rule_status_and_reason_in_one_line_without_a_person() {
+        let why = refuse(
+            "forbidden",
+            403,
+            format!("not allowed: Manage ({HUMAN_OR_RIGHT})"),
+        );
+        let line = log_line("group.create", &why);
+        assert!(
+            line.starts_with("fs-group-service: refused command=group.create rule=forbidden"),
+            "{line}"
+        );
+        assert!(
+            line.contains("Status(403)")
+                && line.contains("Manage")
+                && line.contains("did not name the asker a human"),
+            "{line}"
+        );
+        assert_eq!(line.lines().count(), 1);
+    }
 
     #[test]
     fn an_open_human_mark_is_refused_with_the_one_plain_sentence() {
