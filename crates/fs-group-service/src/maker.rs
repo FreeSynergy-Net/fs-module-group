@@ -3,9 +3,9 @@
 //! Pattern: Abstract Factory (`fs_rpc::Maker`, key = provider id) over the one [`build`]. It needs the module `person` made
 //! first (the root learns the owner there) and DECLARES what it reads of it (`reads()`: the kinds `Person` and `PersonFacts`);
 //! the module person lists `group` as a reader (`readable_by`), and only then does the root give the start value the read link.
-//! With the link the names and the human mark come through it ([`LinkedRoute`]); without one (no neighbour wired, or the person
-//! does not answer) no name is shown and nobody can be added as a member or offered to be ([`NoPeople`](crate::no_people::NoPeople),
-//! fail closed). It reads no environment, no user id and no time zone. The catalog is compiled
+//! With the link the names and the human mark come through it ([`LinkedRoute`]); without one the module tries the socket of the module
+//! person with the narrow client (names and the human/AI mark only, `maker_socket.rs`); without that too (no neighbour, no place)
+//! no name is shown and nobody can be added as a member or offered to be ([`NoPeople`](crate::no_people::NoPeople), fail closed). It reads no user id and no time zone; only the place of the module person (socket path from `XDG_RUNTIME_DIR`). The catalog is compiled
 //! in from copies inside the crate (`data/`), each held byte for byte equal to the installed file by a test; the words
 //! (`data/texts/`) are packed from `texts/` as the packaging step packs them, held by `tests/packed_texts.rs`.
 
@@ -19,8 +19,9 @@ use fs_kernel_registry::Keyed;
 use fs_rpc::{CatalogFile, KindSet, Made, Maker, Start};
 use fs_types::{CheckedName as _, KindName};
 
-use crate::build::{build, build_without_people};
+use crate::build::build;
 use crate::forms::PROVIDER;
+use crate::maker_socket::without_link;
 use crate::person_facts::PersonFactsClient;
 use crate::person_names::PersonNames;
 use crate::person_route::{KIND_FACTS, KIND_PERSON, PersonRoute};
@@ -73,21 +74,11 @@ impl Maker for GroupMaker {
                     let facts = Arc::new(PersonFactsClient::over(route));
                     Box::new(build(&start, names, facts).await?)
                 } else {
-                    say_without_people();
-                    Box::new(build_without_people(&start).await?)
+                    return without_link(&start).await;
                 };
             Ok(made)
         })
     }
-}
-
-/// The one line on stderr (as the service logs its other lines) when the module starts without a way to the people; no person data.
-fn say_without_people() {
-    eprintln!(
-        "{PROVIDER}: started WITHOUT a way to the people: no connected person neighbour answered, so adding members is off \
-         (group.member.add is not offered, names are not shown). Start the module person first and link it as a \
-         neighbour of the group module."
-    );
 }
 
 impl Made for GroupService<LocalGroups> {}

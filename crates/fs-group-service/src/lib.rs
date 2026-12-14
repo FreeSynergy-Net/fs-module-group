@@ -39,6 +39,8 @@ mod invitee;
 mod lookup;
 #[cfg(feature = "maker")]
 mod maker;
+#[cfg(feature = "maker")]
+mod maker_socket;
 mod member_cmds;
 mod nest_args;
 mod nest_cmds;
@@ -49,6 +51,7 @@ mod no_roles;
 mod pages;
 mod person_facts;
 mod person_names;
+mod person_names_wire;
 #[cfg(feature = "service")]
 mod person_owner;
 #[cfg(feature = "service")]
@@ -57,6 +60,8 @@ mod person_route;
 mod read_cmds;
 mod reads;
 mod route_linked;
+#[cfg(feature = "service")]
+mod route_names;
 #[cfg(feature = "service")]
 mod route_socket;
 mod rows;
@@ -94,6 +99,8 @@ pub use forms::{
 };
 #[cfg(feature = "maker")]
 pub use maker::{GroupMaker, maker};
+#[cfg(all(feature = "maker", feature = "service"))]
+pub use maker_socket::made_without_link;
 pub use nest_args::{
     GROUP_TREE_ARGS, INVITATION_ANSWER_ARGS, INVITATION_ANSWERS, INVITATION_LIST_ARGS,
     INVITATION_MINE_ARGS, INVITATION_REVOKE_ARGS, INVITATION_SEND_ARGS, MEMBER_EFFECTIVE_ARGS,
@@ -109,12 +116,18 @@ pub use person_facts::{COMMAND_FACTS, Fact, Facts, PersonFactsClient};
 pub use person_names::PersonNames;
 #[cfg(feature = "service")]
 pub use person_names::person_names;
+pub use person_names_wire::{
+    COMMAND_NAMES_FIND, COMMAND_NAMES_GET, DisplayName, PageCursor, PersonName, PersonNamesAnswer,
+    PersonNamesPage,
+};
 #[cfg(feature = "service")]
 pub use person_owner::person_owner;
 #[cfg(feature = "service")]
 pub use person_place::{PLACE_SETTING, PersonPlace};
 pub use person_route::{PersonRoute, RouteDown};
 pub use route_linked::LinkedRoute;
+#[cfg(feature = "service")]
+pub use route_names::NamesRoute;
 #[cfg(feature = "service")]
 pub use route_socket::SocketRoute;
 pub use rows::{STATE_TRASH, group_row, group_whole, member_row, role_word};
