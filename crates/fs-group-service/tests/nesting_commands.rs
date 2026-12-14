@@ -7,8 +7,9 @@
 mod common;
 
 use common::{Fx, invoke, made_by, rows_of, text};
-use fs_kernel_group_directory::groups::{GroupRecords as _, Visibility};
 use fs_group_service::record_id;
+use fs_kernel_group_directory::groups::{GroupRecords as _, Visibility};
+use fs_kernel_interfaces::object::Keyed as _;
 
 fn id(g: &fs_kernel_group_directory::groups::Group) -> String {
     record_id(g.id)
@@ -120,7 +121,7 @@ async fn nesting_request_is_forbidden_without_the_right_and_a_hidden_group_is_no
     )
     .await
     .unwrap_err();
-    assert_eq!(none.kind, "forbidden", "no right on either side");
+    assert_eq!(none.kind().key(), "forbidden", "no right on either side");
     // a sensitive group does not exist for an AI: every call that names it answers as for an id that is not there
     let secret = fx
         .groups
@@ -145,7 +146,7 @@ async fn nesting_request_is_forbidden_without_the_right_and_a_hidden_group_is_no
     )
     .await
     .unwrap_err();
-    assert_eq!(listed.kind, "unknown-record");
+    assert_eq!(listed.kind().key(), "unknown-record");
     let mine = fx.make("Mine", Visibility::Everyone).await;
     let hidden = invoke(
         &fx.core,
@@ -156,7 +157,11 @@ async fn nesting_request_is_forbidden_without_the_right_and_a_hidden_group_is_no
     )
     .await
     .unwrap_err();
-    assert_eq!(hidden.kind, "unknown-record", "an AI is told nothing of it");
+    assert_eq!(
+        hidden.kind().key(),
+        "unknown-record",
+        "an AI is told nothing of it"
+    );
 }
 
 #[tokio::test]

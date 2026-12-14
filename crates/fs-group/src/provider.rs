@@ -12,7 +12,8 @@ use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
 use fs_kernel_group_directory::groups::shared::PersonRef;
-use fs_kernel_group_directory::groups::{PersonDirectory, PersonFacts, Result, RoleBook};
+use fs_kernel_group_directory::groups::{PersonFacts, Result, RoleBook};
+use fs_kernel_person_directory::PersonLookup;
 use fs_lib_group_nesting::DepthLimit;
 pub use fs_objects::v5::Clock;
 
@@ -23,7 +24,7 @@ pub struct LocalGroups {
     pub(crate) store: Arc<Store>,
     pub(crate) actor: RwLock<PersonRef>,
     pub(crate) clock: Clock,
-    pub(crate) people: Option<Arc<dyn PersonDirectory>>,
+    pub(crate) people: Option<Arc<dyn PersonLookup>>,
     pub(crate) facts: Arc<dyn PersonFacts>,
     pub(crate) roles: Arc<dyn RoleBook>,
     pub(crate) depth: DepthLimit,
@@ -61,7 +62,7 @@ impl LocalGroups {
 
     /// Set the port to the module person (builder style).
     #[must_use]
-    pub fn with_people(mut self, people: Arc<dyn PersonDirectory>) -> Self {
+    pub fn with_people(mut self, people: Arc<dyn PersonLookup>) -> Self {
         self.people = Some(people);
         self
     }

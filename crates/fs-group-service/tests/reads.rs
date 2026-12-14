@@ -7,6 +7,7 @@ mod common;
 
 use common::{Fx, invoke, page, text};
 use fs_kernel_group_directory::groups::{GroupRecords, Visibility};
+use fs_kernel_interfaces::object::Keyed as _;
 
 const ROWS: &str = "rows@1.0.0";
 const RECORD: &str = "single-record@1.2.0";
@@ -35,7 +36,7 @@ async fn an_empty_store_has_no_rows_and_the_reads_say_zero() {
         &[("id", "urn:uuid:00000000-0000-4000-8000-000000000000")],
     )
     .await;
-    assert_eq!(gone.unwrap_err().kind, "unknown-record");
+    assert_eq!(gone.unwrap_err().kind().key(), "unknown-record");
 }
 
 #[tokio::test]
@@ -120,7 +121,7 @@ async fn the_trash_is_out_by_default_and_in_with_include_or_only() {
     assert_eq!(names(only.clone()), ["Gone"]);
     assert_eq!(text(&only.records[0], "state"), Some("trash"));
     let bad = invoke(&fx.core, &fx.me, "group.list", "", &[("trash", "maybe")]).await;
-    assert_eq!(bad.unwrap_err().kind, "bad-arguments");
+    assert_eq!(bad.unwrap_err().kind().key(), "bad-arguments");
     let in_trash = invoke(
         &fx.core,
         &fx.me,
@@ -130,7 +131,7 @@ async fn the_trash_is_out_by_default_and_in_with_include_or_only() {
     )
     .await;
     assert_eq!(
-        in_trash.unwrap_err().kind,
+        in_trash.unwrap_err().kind().key(),
         "unknown-record",
         "a group in the trash is not found"
     );
@@ -227,7 +228,7 @@ async fn every_request_is_asked_as_its_own_person_even_when_they_meet() {
             assert_eq!(got.unwrap().records.len(), 1, "the owner sees the member");
         } else {
             assert_eq!(
-                got.unwrap_err().kind,
+                got.unwrap_err().kind().key(),
                 "forbidden",
                 "the stranger is refused, request {n}"
             );

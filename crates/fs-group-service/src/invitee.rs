@@ -105,7 +105,7 @@ mod tests {
     async fn an_address_of_several_entries_invites_nobody() {
         let refused = proposed(&Stub(|| AddressMatch::Ambiguous), MAIL).await;
         let no = refused.expect_err("ambiguous is refused");
-        assert_eq!(no.status, 409, "{no:?}");
+        assert_eq!(no.status().code(), 409, "{no:?}");
     }
 
     #[tokio::test]

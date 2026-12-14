@@ -10,10 +10,12 @@
 
 use std::collections::BTreeSet;
 
+use fs_kernel_interfaces::decision::{Decide, Ruling};
 use fs_kernel_interfaces::module::{
-    Ask, Caller, Context, HiddenReason, READ_COMMAND, REVERT_COMMAND, RightsRules, START_COMMAND,
-    Verdict, WATCH_COMMAND,
+    Allowed, Ask, Caller, Context, Denied, HiddenReason, READ_COMMAND, REVERT_COMMAND, RightsRules,
+    START_COMMAND, Verdict, WATCH_COMMAND,
 };
+use fs_kernel_interfaces::object::CheckedName as _;
 use fs_kernel_module::{CommandKind, read_commands};
 use fs_types::PersonRef;
 
@@ -45,7 +47,11 @@ impl GroupRules {
             .expect("the embedded commands.json reads");
         // the words of the door itself (reading a record, watching, taking back, starting a run) are asked too
         let door = [READ_COMMAND, WATCH_COMMAND, REVERT_COMMAND, START_COMMAND].map(str::to_owned);
-        let ruled = commands.into_iter().map(|c| c.key).chain(door).collect();
+        let ruled = commands
+            .into_iter()
+            .map(|c| c.key.as_str().to_owned())
+            .chain(door)
+            .collect();
         Self { owner, ruled }
     }
 
@@ -61,14 +67,22 @@ impl GroupRules {
     }
 }
 
-impl RightsRules for GroupRules {
-    fn may(&self, ask: &Ask<'_>) -> Verdict {
-        if !self.ruled.contains(ask.command) {
-            return Verdict::deny(NO_RULE);
-        }
-        self.refusal(ask.who).map_or(Verdict::Allow, Verdict::deny)
-    }
+impl Decide<Ask<'_>> for GroupRules {
+    type Yes = Allowed;
+    type No = Denied;
 
+    fn decide(&self, ask: &Ask<'_>) -> Verdict {
+        if !self.ruled.contains(ask.command) {
+            return Ruling::No(Denied::fixed(NO_RULE));
+        }
+        self.refusal(ask.who)
+            .map_or(Ruling::Yes(Allowed::new()), |reason| {
+                Ruling::No(Denied::fixed(reason))
+            })
+    }
+}
+
+impl RightsRules for GroupRules {
     fn hidden(&self, who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         self.refusal(who).map(|_| HiddenReason::NoRight)
     }

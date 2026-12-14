@@ -7,8 +7,9 @@
 mod common;
 
 use common::{Fx, invoke, invoke_expect, made_by, rows_of, text};
-use fs_kernel_group_directory::groups::Visibility;
 use fs_group_service::record_id;
+use fs_kernel_group_directory::groups::Visibility;
+use fs_kernel_interfaces::object::Keyed as _;
 
 fn id(g: &fs_kernel_group_directory::groups::Group) -> String {
     record_id(g.id)
@@ -65,7 +66,7 @@ async fn a_request_waits_for_the_other_side_which_answers_with_the_revision_it_s
     )
     .await
     .unwrap_err();
-    assert_eq!(stale.kind, "conflict");
+    assert_eq!(stale.kind().key(), "conflict");
     // only the asked side may answer
     let wrong = invoke_expect(
         &fx.core,
@@ -76,7 +77,7 @@ async fn a_request_waits_for_the_other_side_which_answers_with_the_revision_it_s
     )
     .await
     .unwrap_err();
-    assert_eq!(wrong.kind, "forbidden");
+    assert_eq!(wrong.kind().key(), "forbidden");
     let done = invoke_expect(
         &fx.core,
         &sam,
@@ -119,7 +120,8 @@ async fn withdraw_needs_the_revision_and_closes_the_request() {
         invoke_expect(&fx.core, &fx.me, "nesting.withdraw", &args, None)
             .await
             .unwrap_err()
-            .kind,
+            .kind()
+            .key(),
         "bad-arguments",
         "a write without the revision it saw is refused"
     );
@@ -127,7 +129,8 @@ async fn withdraw_needs_the_revision_and_closes_the_request() {
         invoke_expect(&fx.core, &fx.me, "nesting.withdraw", &args, Some("999"))
             .await
             .unwrap_err()
-            .kind,
+            .kind()
+            .key(),
         "conflict"
     );
     let rows = rows_of(
@@ -179,7 +182,7 @@ async fn mode_and_remove_take_the_revision_and_a_stale_one_is_a_conflict() {
     let stale = invoke_expect(&fx.core, &fx.me, "nesting.mode", &args, Some("999"))
         .await
         .unwrap_err();
-    assert_eq!(stale.kind, "conflict");
+    assert_eq!(stale.kind().key(), "conflict");
     let done = invoke_expect(&fx.core, &fx.me, "nesting.mode", &args, Some(&seen))
         .await
         .unwrap();
@@ -192,7 +195,11 @@ async fn mode_and_remove_take_the_revision_and_a_stale_one_is_a_conflict() {
     let stale = invoke_expect(&fx.core, &fx.me, "nesting.remove", &remove, Some(&seen))
         .await
         .unwrap_err();
-    assert_eq!(stale.kind, "conflict", "the old revision is stale now");
+    assert_eq!(
+        stale.kind().key(),
+        "conflict",
+        "the old revision is stale now"
+    );
     let gone = invoke_expect(&fx.core, &fx.me, "nesting.remove", &remove, Some(&moved))
         .await
         .unwrap();

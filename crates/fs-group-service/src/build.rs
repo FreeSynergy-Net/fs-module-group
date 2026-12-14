@@ -10,7 +10,8 @@ use std::io;
 use std::sync::Arc;
 
 use fs_group::{Clock, LocalGroups};
-use fs_kernel_group_directory::groups::{PersonDirectory, PersonFacts};
+use fs_kernel_group_directory::groups::PersonFacts;
+use fs_kernel_person_directory::PersonLookup;
 use fs_rpc::{Ports, Start, prepare_data_dir};
 
 use crate::contract::GroupContract;
@@ -32,7 +33,7 @@ pub(crate) const NAME: &str = "fs-group-service";
 /// made, or the store does not open.
 pub async fn build(
     start: &Start,
-    names: Arc<dyn PersonDirectory>,
+    names: Arc<dyn PersonLookup>,
     facts: Arc<dyn PersonFacts>,
 ) -> io::Result<GroupService<LocalGroups>> {
     let (core, ports) = parts(start, names, facts).await?;
@@ -52,7 +53,7 @@ pub(crate) async fn build_without_people(start: &Start) -> io::Result<GroupServi
 
 async fn parts(
     start: &Start,
-    names: Arc<dyn PersonDirectory>,
+    names: Arc<dyn PersonLookup>,
     facts: Arc<dyn PersonFacts>,
 ) -> io::Result<(GroupCore<LocalGroups>, Ports)> {
     let me = start
@@ -67,7 +68,7 @@ async fn parts(
         .ok_or_else(|| io::Error::other("the data folder has no text name"))?;
     let store = LocalGroups::open(path, me.clone(), Clock::system(), facts, Arc::new(NoRoles))
         .await
-        .map_err(|e| io::Error::other(refusal_of(&e).detail))?
+        .map_err(|e| io::Error::other(refusal_of(&e).detail()))?
         .with_people(Arc::clone(&names));
     let rules = Box::new(crate::rules::GroupRules::new(me));
     Ok((GroupCore::local(Arc::new(store), names, rules), ports))

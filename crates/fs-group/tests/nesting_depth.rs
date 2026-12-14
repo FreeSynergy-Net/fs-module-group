@@ -8,7 +8,9 @@ mod common;
 
 use common::{Fx, draft};
 use fs_kernel_group_directory::groups::shared::ObjectId;
-use fs_kernel_group_directory::groups::{Error, GroupNestings, GroupRecords, NestOutcome, NestingMode};
+use fs_kernel_group_directory::groups::{
+    Error, GroupNestings, GroupRecords, NestOutcome, NestingMode,
+};
 
 async fn linked(
     groups: &fs_group::LocalGroups,

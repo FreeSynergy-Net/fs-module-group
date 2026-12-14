@@ -249,7 +249,10 @@ async fn a_nesting_request_of_a_demoted_or_changed_requester_cannot_be_approved(
         // No edge; the request is closed as withdrawn (stored), so it cannot be answered any more.
         let edges = fx
             .groups
-            .nestings(child.id, fs_kernel_group_directory::groups::NestingSide::AsChild)
+            .nestings(
+                child.id,
+                fs_kernel_group_directory::groups::NestingSide::AsChild,
+            )
             .await
             .unwrap();
         assert_eq!(edges.len(), 0, "{edges:?}");

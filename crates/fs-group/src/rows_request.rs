@@ -76,7 +76,8 @@ pub fn read(r: &crate::codec::Row) -> Result<NestingRequest> {
         requested_by: person_of(r, 10)?,
         requested: get_utc(r, 9)?,
         answered_by,
-        answered: get_opt_int(r, 13)?.map(fs_kernel_group_directory::groups::shared::Utc::from_millis),
+        answered: get_opt_int(r, 13)?
+            .map(fs_kernel_group_directory::groups::shared::Utc::from_millis),
     })
 }
 

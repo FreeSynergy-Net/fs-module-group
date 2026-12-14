@@ -5,11 +5,12 @@
 
 mod common;
 
+use fs_kernel_interfaces::object::Keyed as _;
 use std::sync::Arc;
 
 use common::{Fx, invoke, page, text};
-use fs_kernel_group_directory::groups::Visibility;
 use fs_group_service::{GroupCore, SCOPE_GROUPS};
+use fs_kernel_group_directory::groups::Visibility;
 use fs_kernel_interfaces::module::ModuleCore as _;
 
 const ROWS: &str = "rows@1.0.0";
@@ -26,7 +27,7 @@ async fn names(fx: &Fx) -> Vec<String> {
 async fn the_sample_data_refuses_every_write_and_offers_none() {
     let sample = fs_kernel_group_directory::sample();
     let me = sample.groups.asker();
-    let names: Arc<dyn fs_kernel_group_directory::groups::PersonDirectory> = sample.people.clone();
+    let names: Arc<dyn fs_kernel_person_directory::PersonLookup> = sample.people.clone();
     let core = GroupCore::sample(Arc::new(sample.groups), names, Box::new(common::AllowAll));
     for (command, args) in [
         ("group.create", vec![("name", "X")]),
@@ -66,7 +67,7 @@ async fn the_sample_data_refuses_every_write_and_offers_none() {
     ] {
         let said = invoke(&core, &me, command, "", &args).await.unwrap_err();
         assert_eq!(
-            (said.kind.as_str(), said.status),
+            (said.kind().key(), said.status().code()),
             ("forbidden", 403),
             "{command}"
         );
@@ -91,11 +92,11 @@ async fn a_bad_word_is_named_with_its_field_and_changes_nothing() {
             .await
             .unwrap_err();
         assert_eq!(
-            (said.kind.as_str(), said.status),
+            (said.kind().key(), said.status().code()),
             ("bad-arguments", 400),
             "{args:?}"
         );
-        assert!(said.detail.starts_with(field), "{}", said.detail);
+        assert!(said.detail().starts_with(field), "{}", said.detail());
     }
     let on_a_record = invoke(
         &fx.core,
@@ -106,13 +107,13 @@ async fn a_bad_word_is_named_with_its_field_and_changes_nothing() {
     )
     .await
     .unwrap_err();
-    assert_eq!(on_a_record.kind, "bad-arguments");
-    let mut expecting = fs_kernel_interfaces::object::Command::new("Group", "Create", "group.create");
+    assert_eq!(on_a_record.kind().key(), "bad-arguments");
+    let mut expecting = common::group_command("Create", "group.create");
     expecting.what.args = vec![fs_kernel_interfaces::module::Value::new("name", "A")];
-    expecting.what.expect = Some(String::default());
+    expecting.what.expect = fs_kernel_interfaces::module::RevisionToken::from_wire_text("1");
     let sent = expecting.stamped_by_connection(common::ctx(&fx.me), fs_types::Utc::from_millis(0));
     let said = fx.core.apply(&sent).await.unwrap_err();
-    assert_eq!(said.kind, "unsupported");
+    assert_eq!(said.kind().key(), "unsupported");
     assert!(names(&fx).await.is_empty(), "no refused call made a group");
 }
 
@@ -124,20 +125,24 @@ async fn a_name_that_fits_two_groups_is_refused_and_an_unknown_one_is_not_found(
     let said = invoke(&fx.core, &fx.me, "group.delete", "Twin", &[])
         .await
         .unwrap_err();
-    assert_eq!((said.kind.as_str(), said.status), ("conflict", 409));
+    assert_eq!((said.kind().key(), said.status().code()), ("conflict", 409));
     let said = invoke(&fx.core, &fx.me, "group.delete", "Nobody", &[])
         .await
         .unwrap_err();
-    assert_eq!((said.kind.as_str(), said.status), ("unknown-record", 404));
+    assert_eq!(
+        (said.kind().key(), said.status().code()),
+        ("unknown-record", 404)
+    );
     let said = invoke(&fx.core, &fx.me, "group.delete", "", &[])
         .await
         .unwrap_err();
-    assert_eq!(said.kind, "bad-arguments");
+    assert_eq!(said.kind().key(), "bad-arguments");
     let said = invoke(&fx.core, &fx.me, "group.restore", "Twin", &[])
         .await
         .unwrap_err();
     assert_eq!(
-        said.kind, "unknown-record",
+        said.kind().key(),
+        "unknown-record",
         "a group that is not in the trash cannot be restored by name"
     );
     assert_eq!(names(&fx).await.len(), 2, "nothing was deleted");
@@ -158,12 +163,12 @@ async fn a_stranger_may_not_change_the_members_of_a_group_he_cannot_manage() {
         let said = invoke(&fx.core, &sam, command, &id, &args)
             .await
             .unwrap_err();
-        assert_ne!(said.status, 200, "{command}");
+        assert_ne!(said.status().code(), 200, "{command}");
         assert!(
-            matches!(said.status, 403 | 404),
+            matches!(said.status().code(), 403 | 404),
             "{command}: {} {}",
-            said.status,
-            said.kind
+            said.status().code(),
+            said.kind().key()
         );
     }
     assert_eq!(names(&fx).await, ["Closed"]);
@@ -177,7 +182,7 @@ async fn a_stranger_may_not_change_the_members_of_a_group_he_cannot_manage() {
     )
     .await
     .unwrap_err();
-    assert_eq!(ghost.status, 404);
+    assert_eq!(ghost.status().code(), 404);
     let junk = invoke(
         &fx.core,
         &fx.me,
@@ -187,5 +192,5 @@ async fn a_stranger_may_not_change_the_members_of_a_group_he_cannot_manage() {
     )
     .await
     .unwrap_err();
-    assert_eq!(junk.kind, "bad-arguments");
+    assert_eq!(junk.kind().key(), "bad-arguments");
 }

@@ -40,7 +40,7 @@ pub async fn made_without_link(
 pub fn socket_ports(
     place: crate::person_place::PersonPlace,
 ) -> (
-    std::sync::Arc<dyn fs_kernel_group_directory::groups::PersonDirectory>,
+    std::sync::Arc<dyn fs_kernel_person_directory::PersonLookup>,
     std::sync::Arc<dyn fs_kernel_group_directory::groups::PersonFacts>,
 ) {
     use std::sync::Arc;

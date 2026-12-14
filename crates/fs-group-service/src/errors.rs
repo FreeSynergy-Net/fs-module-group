@@ -100,10 +100,10 @@ mod tests {
     #[test]
     fn an_open_human_mark_is_refused_with_the_one_plain_sentence() {
         let said = refusal_of(&Error::AiStatusUnknown);
-        assert_eq!(said.detail, "mark this contact as a person first");
-        assert_eq!(said.status, 422);
+        assert_eq!(said.detail(), "mark this contact as a person first");
+        assert_eq!(said.status().code(), 422);
         // the no-route case keeps its own sentence
         let down = refusal_of(&Error::Unavailable(Unreachable::People));
-        assert!(down.detail.starts_with("no way to the people"));
+        assert!(down.detail().starts_with("no way to the people"));
     }
 }

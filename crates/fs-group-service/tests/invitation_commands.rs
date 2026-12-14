@@ -6,8 +6,9 @@
 mod common;
 
 use common::{Fx, invoke, invoke_expect, mail, rows_of, text, who};
-use fs_kernel_group_directory::groups::Visibility;
 use fs_group_service::record_id;
+use fs_kernel_group_directory::groups::Visibility;
+use fs_kernel_interfaces::object::Keyed as _;
 
 #[tokio::test]
 async fn an_invitation_is_sent_listed_and_seen_only_by_the_person_it_is_for() {
@@ -91,7 +92,8 @@ async fn the_invited_person_accepts_with_the_revision_she_saw_and_joins_in_one_s
         invoke_expect(&fx.core, &joe, "invitation.answer", &args, Some("999"))
             .await
             .unwrap_err()
-            .kind,
+            .kind()
+            .key(),
         "conflict"
     );
     assert!(
@@ -168,7 +170,8 @@ async fn a_decline_and_a_revoke_close_the_invitation() {
         invoke_expect(&fx.core, &fx.me, "invitation.revoke", &args, Some("999"))
             .await
             .unwrap_err()
-            .kind,
+            .kind()
+            .key(),
         "conflict"
     );
     let revoked = invoke_expect(

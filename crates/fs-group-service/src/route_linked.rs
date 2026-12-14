@@ -7,6 +7,7 @@
 //! can never send a command (the link is read-only, a bot seat that stands for nobody). FAIL CLOSED: no task, a task that
 //! ended, a refusal of the link or a wrong answer is [`RouteDown`]. Deviation: none.
 
+use fs_kernel_interfaces::object::{CheckedName as _, KindName};
 use std::rc::Rc;
 
 use async_trait::async_trait;
@@ -57,7 +58,8 @@ impl LinkedRoute {
         FORM_RECORD.clone_into(&mut query.form);
         query.scope = scope;
         query.limit = 1;
-        router.page(kind, query).await.map_err(|_| RouteDown)
+        let kind = KindName::parse(kind).map_err(|_| RouteDown)?;
+        router.page(&kind, query).await.map_err(|_| RouteDown)
     }
 
     async fn read(&self, kind: &'static str, scope: String) -> Result<Page, RouteDown> {

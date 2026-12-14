@@ -49,8 +49,8 @@ pub fn read(r: &crate::codec::Row) -> Result<Row> {
         person_of(r, 8)?,
     );
     m.role = roles::of_text(get_opt_text(r, 5)?)?;
-    m.until =
-        crate::codec::get_opt_int(r, 7)?.map(fs_kernel_group_directory::groups::shared::Utc::from_millis);
+    m.until = crate::codec::get_opt_int(r, 7)?
+        .map(fs_kernel_group_directory::groups::shared::Utc::from_millis);
     m.from_invitation = match r.get(11) {
         Some(Value::Null) | None => None,
         _ => Some(get_id(r, 11)?),

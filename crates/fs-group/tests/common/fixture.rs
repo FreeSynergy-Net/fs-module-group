@@ -4,9 +4,12 @@
 //! and how the clock moves for `LocalGroups`). People are made in a `FakePeople` book that is the people port of the provider.
 
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use async_trait::async_trait;
-use fs_kernel_group_directory::conformance::{ConformanceFixture, Kind};
+use fs_kernel_group_directory::conformance::{
+    ConformanceFixture, FixtureClock, FixtureSeat, Kind, Supported,
+};
 use fs_kernel_group_directory::groups::shared::PersonRef;
 use fs_kernel_group_directory::groups::{
     GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupRecords, GroupRights, RoleRef,
@@ -52,12 +55,21 @@ impl ConformanceFixture for Local {
     async fn me(&self) -> Option<PersonRef> {
         Some(self.0.me.clone())
     }
-    async fn act_as(&self, who: &PersonRef) -> bool {
+}
+
+#[async_trait]
+impl FixtureSeat<PersonRef> for Local {
+    async fn act_as(&self, who: &PersonRef) -> Supported {
         self.0.groups.act_as(who.clone());
-        true
+        Supported::Done
     }
-    async fn advance_clock(&self, millis: i64) -> bool {
+}
+
+#[async_trait]
+impl FixtureClock for Local {
+    async fn advance(&self, by: Duration) -> Supported {
+        let millis = i64::try_from(by.as_millis()).unwrap_or(i64::MAX);
         self.0.now.fetch_add(millis, Ordering::SeqCst);
-        true
+        Supported::Done
     }
 }

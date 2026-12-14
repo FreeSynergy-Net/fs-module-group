@@ -14,8 +14,24 @@ use fs_kernel_group_directory::conformance::run_group_memberships;
 async fn local_groups_pass_the_members_rules_without_a_skip() {
     let fx = Local(Fx::new().await);
     let report = run_group_memberships(&fx).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.skipped.is_empty(), "skipped: {:#?}", report.skipped);
-    assert!(report.unverifiable.is_empty(), "{:#?}", report.unverifiable);
-    assert!(report.checked >= 20, "only {} checks ran", report.checked);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.skipped().is_empty(),
+        "skipped: {:#?}",
+        report.skipped()
+    );
+    assert!(
+        report.unverifiable().is_empty(),
+        "{:#?}",
+        report.unverifiable()
+    );
+    assert!(
+        report.checked() >= 20,
+        "only {} checks ran",
+        report.checked()
+    );
 }

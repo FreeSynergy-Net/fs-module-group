@@ -10,14 +10,15 @@ mod wire;
 
 use std::time::Duration;
 
-use fs_kernel_group_directory::FakePeople;
-use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef};
-use fs_kernel_group_directory::groups::{PersonDirectory as _, PersonFacts};
 use fs_group_service::{
     NamesRoute, PersonFactsClient, PersonNames, PersonPlace, made_without_link,
 };
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::PersonFacts;
+use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::Actor;
+use fs_kernel_person_directory::PersonLookup as _;
 use fs_rpc::{Caller, SingleTimes, Start};
 use tokio::task::LocalSet;
 use wire::fake_person::{GARBAGE, REFUSED, commands_seen, fake, names_table, people, person};
@@ -66,7 +67,10 @@ struct OpenIsHuman(PersonFactsClient);
 
 #[async_trait::async_trait]
 impl PersonFacts for OpenIsHuman {
-    async fn is_agent(&self, p: &PersonRef) -> fs_kernel_group_directory::groups::Result<Option<bool>> {
+    async fn is_agent(
+        &self,
+        p: &PersonRef,
+    ) -> fs_kernel_group_directory::groups::Result<Option<bool>> {
         Ok(Some(self.0.is_agent(p).await?.unwrap_or(false)))
     }
     async fn is_supervised(
@@ -90,7 +94,10 @@ async fn yes_is_an_agent_no_is_a_human_and_supervised_is_never_known() {
     assert_eq!(facts.is_supervised(&human).await.unwrap(), None);
     assert_eq!(facts.is_supervised(&ai).await.unwrap(), None);
     let names = PersonNames::over(std::sync::Arc::new(NamesRoute::new(place())));
-    assert_eq!(names.display(&human).await.unwrap().unwrap().0, "Hu Man");
+    assert_eq!(
+        names.display(&human).await.unwrap().unwrap().name(),
+        "Hu Man"
+    );
     assert!(
         !commands_seen()
             .lock()

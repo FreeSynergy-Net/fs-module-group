@@ -7,13 +7,14 @@
 
 mod common;
 
+use fs_kernel_interfaces::object::Keyed as _;
 use std::sync::Arc;
 
 use common::{AllowAll, invoke, page, text};
 use fs_group::{Clock, LocalGroups};
+use fs_group_service::{GroupCore, SCOPE_GROUPS};
 use fs_kernel_group_directory::FakePeople;
 use fs_kernel_group_directory::groups::shared::BasicValue as _;
-use fs_group_service::{GroupCore, SCOPE_GROUPS};
 
 const ROWS: &str = "rows@1.0.0";
 const ONE: &str = "single-record@1.2.0";
@@ -87,7 +88,7 @@ async fn a_group_lives_its_whole_life_on_an_empty_store() {
     let nothing = invoke(&core, &me, "group.update", &gid, &[])
         .await
         .unwrap_err();
-    assert_eq!(nothing.kind, "bad-arguments");
+    assert_eq!(nothing.kind().key(), "bad-arguments");
 
     // Members: "me" is the owner at once; a profile joins; "me" cannot join twice.
     let members = format!("members?group={}", urlenc(&gid));
@@ -154,7 +155,7 @@ async fn a_group_lives_its_whole_life_on_an_empty_store() {
     )
     .await
     .unwrap_err();
-    assert_eq!(owner.status, 403);
+    assert_eq!(owner.status().code(), 403);
     invoke(
         &core,
         &me,

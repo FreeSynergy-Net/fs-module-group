@@ -36,7 +36,6 @@ mod handler;
 mod invite_cmds;
 mod invite_reads;
 mod invitee;
-mod lookup;
 #[cfg(feature = "maker")]
 mod maker;
 #[cfg(feature = "maker")]

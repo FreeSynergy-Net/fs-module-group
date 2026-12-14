@@ -10,8 +10,10 @@
 use std::collections::BTreeMap;
 
 use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
-use fs_kernel_group_directory::groups::{InvitationAnswer, NestingSide, RequestAnswer, RequestSide};
-use fs_kernel_interfaces::module::{Invocation, Refusal};
+use fs_kernel_group_directory::groups::{
+    InvitationAnswer, NestingSide, RequestAnswer, RequestSide,
+};
+use fs_kernel_interfaces::module::{Invocation, Refusal, RevisionToken};
 
 use crate::args::{bad, id_of};
 
@@ -119,7 +121,8 @@ pub(crate) fn row_of(
 pub(crate) fn expected_of(c: &Invocation) -> Result<Revision, Refusal> {
     let text = c
         .expect
-        .as_deref()
+        .as_ref()
+        .map(RevisionToken::wire)
         .map(str::trim)
         .filter(|t| !t.is_empty())
         .ok_or_else(|| {

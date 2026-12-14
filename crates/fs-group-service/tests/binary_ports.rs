@@ -7,8 +7,8 @@
 
 mod wire;
 
-use fs_kernel_group_directory::groups::shared::BasicValue as _;
 use fs_group_service::{PersonPlace, socket_ports};
+use fs_kernel_group_directory::groups::shared::BasicValue as _;
 use wire::fake_person::{commands_seen, fake, names_table, people};
 
 #[tokio::test]
