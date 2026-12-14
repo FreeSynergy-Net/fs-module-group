@@ -11,10 +11,11 @@ mod wire;
 use std::path::Path;
 use std::time::Duration;
 
-use fs_group_service::{PersonFactsClient, PersonPlace, decode_facts, encode_facts};
+use fs_group_service::{PersonFactsClient, PersonPlace};
 use fs_kernel_group_directory::groups::PersonFacts;
 use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_person_directory::PersonFactsAnswer;
+use fs_kernel_person_directory::facts_wire::{from_text, to_text};
 use fs_rpc::SingleTimes;
 use wire::fake_person::{GARBAGE, REFUSED, adapter, answer, facts as facts_text, people, person};
 
@@ -22,7 +23,7 @@ use wire::fake_person::{GARBAGE, REFUSED, adapter, answer, facts as facts_text, 
 fn facts_are_a_typed_answer_decoded_once() {
     for agent in [Answer::Yes, Answer::No, Answer::Open] {
         let one = PersonFactsAnswer::until_seat_rule(agent);
-        assert_eq!(decode_facts(&encode_facts(&one)), Some(one));
+        assert_eq!(from_text(&to_text(&one)), Ok(one));
     }
     // the old text and every word that is no message are refused
     for bad in [
@@ -32,7 +33,7 @@ fn facts_are_a_typed_answer_decoded_once() {
         "agent=true supervised=no",
         "zz",
     ] {
-        assert!(decode_facts(bad).is_none(), "{bad:?}");
+        assert!(from_text(bad).is_err(), "{bad:?}");
     }
 }
 

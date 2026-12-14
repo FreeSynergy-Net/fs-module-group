@@ -3,7 +3,7 @@
 //! Pattern: Adapter – `PersonFactsClient` is the port `PersonFacts` (contract `groups`) over a [`PersonRoute`] to the module person
 //! (the read command `person.facts` of its service, or the record of the kind `PersonFacts` on the read link of a linked program). The answer is
 //! the typed `PersonFactsAnswer` of `fs-kernel-person-directory` (agent and supervised are the decision `Answer`: yes | no | open); the one
-//! place that reads its wire form is [`crate::facts_carrier`], and nothing above sees text.
+//! place that reads its wire form is `facts_wire::from_text` of `fs-kernel-person-directory`, and nothing above sees text.
 //! FAIL CLOSED: an answer that does not decode, a line that is down, a missing person or any refusal is `Ok(None)` for BOTH
 //! questions (unreadable, never `Some(false)`); the store reads `None` as "may not". Limits, said honestly: the mark protects only
 //! against honest AIs (ADR 0054; whoever attacks does not mark itself), and `supervised` is always `open` until the module

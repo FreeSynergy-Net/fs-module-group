@@ -14,7 +14,7 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::module::{Page, RecordView};
 use fs_types::{BasicValue as _, Reference};
 
-use fs_kernel_person_directory::PersonFactsAnswer;
+use fs_kernel_person_directory::{PersonFactsAnswer, facts_wire};
 
 /// The kind of a person (its record id is the account).
 pub(crate) const KIND_PERSON: &str = "Person";
@@ -69,9 +69,9 @@ pub(crate) fn facts_in(
         return Ok(None);
     };
     let text = text_of(record, PATH_FACTS).ok_or(RouteDown)?;
-    crate::facts_carrier::decode(&text)
+    facts_wire::from_text(&text)
         .map(Some)
-        .ok_or(RouteDown)
+        .map_err(|_| RouteDown)
 }
 
 fn only_record<'a>(page: &'a Page, id: &str) -> Option<&'a RecordView> {
@@ -89,8 +89,8 @@ fn text_of(record: &RecordView, path: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::facts_carrier::encode;
     use fs_kernel_interfaces::decision::Answer;
+    use fs_kernel_person_directory::facts_wire::to_text as encode;
 
     const ACCOUNT: &str = "urn:uuid:01a2728d-09e7-778a-bb28-93da3d82e57c";
 
