@@ -31,6 +31,8 @@ mod describe_invitation;
 mod describe_nesting;
 mod describe_request;
 mod errors;
+mod facts_carrier;
+mod facts_client;
 mod forms;
 mod handler;
 mod invite_cmds;
@@ -48,7 +50,6 @@ mod nest_rows;
 mod no_people;
 mod no_roles;
 mod pages;
-mod person_facts;
 mod person_names;
 mod person_names_wire;
 #[cfg(feature = "service")]
@@ -83,6 +84,8 @@ pub use describe_invitation::{INVITATION, InvitationType};
 pub use describe_nesting::{NESTING, NestingType};
 pub use describe_request::{NESTING_REQUEST, NestingRequestType};
 pub use errors::refusal_of;
+pub use facts_carrier::{decode as decode_facts, encode as encode_facts};
+pub use facts_client::{COMMAND_FACTS, PersonFactsClient};
 pub use forms::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_GROUP_ANCESTORS,
     COMMAND_GROUP_DESCENDANTS, COMMAND_INVITATION_ANSWER, COMMAND_INVITATION_LIST,
@@ -111,7 +114,6 @@ pub use nest_rows::{
     INVITATION_STATES, MODE_WORDS, ORIGIN_WORDS, REQUEST_STATES, effective_row, invitation_row,
     mode_word, nesting_row, request_row,
 };
-pub use person_facts::{COMMAND_FACTS, Fact, Facts, PersonFactsClient};
 pub use person_names::PersonNames;
 pub use person_names_wire::{
     COMMAND_NAMES_FIND, COMMAND_NAMES_GET, DisplayName, PageCursor, PersonName, PersonNamesAnswer,

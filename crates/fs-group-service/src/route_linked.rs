@@ -16,10 +16,10 @@ use fs_kernel_interfaces::object::{Dispatch as _, Router};
 use fs_types::{BasicValue as _, Reference};
 use tokio::sync::{mpsc, oneshot};
 
-use crate::person_facts::Facts;
 use crate::person_route::{
     FORM_RECORD, KIND_FACTS, KIND_PERSON, PersonRoute, RouteDown, facts_id, facts_in, name_in,
 };
+use fs_kernel_person_directory::PersonFactsAnswer;
 
 /// One question for the task that holds the router: the kind, the scope, and where the page goes.
 struct Read {
@@ -77,7 +77,7 @@ impl PersonRoute for LinkedRoute {
         Ok(name_in(&page, account))
     }
 
-    async fn facts_of(&self, account: &Reference) -> Result<Option<Facts>, RouteDown> {
+    async fn facts_of(&self, account: &Reference) -> Result<Option<PersonFactsAnswer>, RouteDown> {
         let page = self.read(KIND_FACTS, facts_id(account)).await?;
         facts_in(&page, account)
     }

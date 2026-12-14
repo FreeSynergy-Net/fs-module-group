@@ -20,9 +20,9 @@ use fs_rpc::{CatalogFile, KindSet, Made, Maker, Start};
 use fs_types::{CheckedName as _, KindName};
 
 use crate::build::build;
+use crate::facts_client::PersonFactsClient;
 use crate::forms::PROVIDER;
 use crate::maker_socket::without_link;
-use crate::person_facts::PersonFactsClient;
 use crate::person_names::PersonNames;
 use crate::person_route::{KIND_FACTS, KIND_PERSON, PersonRoute};
 use crate::route_linked::LinkedRoute;

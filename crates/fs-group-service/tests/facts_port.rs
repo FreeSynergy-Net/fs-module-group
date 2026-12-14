@@ -11,30 +11,28 @@ mod wire;
 use std::path::Path;
 use std::time::Duration;
 
-use fs_group_service::{Fact, Facts, PersonFactsClient, PersonPlace};
+use fs_group_service::{PersonFactsClient, PersonPlace, decode_facts, encode_facts};
 use fs_kernel_group_directory::groups::PersonFacts;
+use fs_kernel_interfaces::decision::Answer;
+use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_rpc::SingleTimes;
-use wire::fake_person::{GARBAGE, REFUSED, adapter, answer, people, person};
+use wire::fake_person::{GARBAGE, REFUSED, adapter, answer, facts as facts_text, people, person};
 
 #[test]
-fn facts_are_a_closed_answer_parsed_once() {
-    assert_eq!(Fact::Yes.as_option(), Some(true));
-    assert_eq!(Fact::No.as_option(), Some(false));
-    assert_eq!(Fact::Unknown.as_option(), None);
-    let ok: Facts = "agent=no supervised=unknown".parse().unwrap();
-    assert_eq!((ok.agent, ok.supervised), (Fact::No, Fact::Unknown));
-    let swapped: Facts = "supervised=yes agent=yes".parse().unwrap();
-    assert_eq!((swapped.agent, swapped.supervised), (Fact::Yes, Fact::Yes));
+fn facts_are_a_typed_answer_decoded_once() {
+    for agent in [Answer::Yes, Answer::No, Answer::Open] {
+        let one = PersonFactsAnswer::until_seat_rule(agent);
+        assert_eq!(decode_facts(&encode_facts(&one)), Some(one));
+    }
+    // the old text and every word that is no message are refused
     for bad in [
         "",
         "maybe",
-        "agent=no",
+        "agent=no supervised=unknown",
         "agent=true supervised=no",
-        "agent=no agent=no supervised=no",
-        "agent=no supervised=no extra=yes",
-        "agent=NO supervised=no",
+        "zz",
     ] {
-        assert!(bad.parse::<Facts>().is_err(), "{bad:?}");
+        assert!(decode_facts(bad).is_none(), "{bad:?}");
     }
 }
 
@@ -43,15 +41,16 @@ async fn the_adapter_maps_yes_no_and_unknown() {
     let (facts, table) = adapter();
     let people = people();
     let (a, b, c) = (people.human("A"), people.human("B"), people.human("C"));
-    answer(&table, &a, "agent=no supervised=unknown");
-    answer(&table, &b, "agent=yes supervised=yes");
-    answer(&table, &c, "agent=unknown supervised=no");
+    answer(&table, &a, &facts_text(Answer::No));
+    answer(&table, &b, &facts_text(Answer::Yes));
+    answer(&table, &c, &facts_text(Answer::Open));
     assert_eq!(facts.is_agent(&a).await.unwrap(), Some(false));
     assert_eq!(facts.is_supervised(&a).await.unwrap(), None);
     assert_eq!(facts.is_agent(&b).await.unwrap(), Some(true));
-    assert_eq!(facts.is_supervised(&b).await.unwrap(), Some(true));
+    // the supervised mark is not in force: always unknown, whatever the producer says
+    assert_eq!(facts.is_supervised(&b).await.unwrap(), None);
     assert_eq!(facts.is_agent(&c).await.unwrap(), None);
-    assert_eq!(facts.is_supervised(&c).await.unwrap(), Some(false));
+    assert_eq!(facts.is_supervised(&c).await.unwrap(), None);
     // a person the service does not know: unknown, never "no"
     let stranger = people.unknown("S");
     assert_eq!(facts.is_agent(&stranger).await.unwrap(), None);

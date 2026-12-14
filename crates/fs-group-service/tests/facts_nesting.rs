@@ -14,8 +14,9 @@ use fs_kernel_group_directory::groups::{
     Error, GroupDraft, GroupNestings, GroupRecords, NestOutcome, NestingMode, RequestAnswer, Right,
     Visibility,
 };
+use fs_kernel_interfaces::decision::Answer;
 use fs_types::BasicValue as _;
-use wire::fake_person::{adapter, answer, people};
+use wire::fake_person::{adapter, answer, facts as facts_text, people};
 
 fn draft(name: &str) -> GroupDraft {
     GroupDraft {
@@ -36,10 +37,10 @@ async fn an_unmarked_person_cannot_approve_a_nesting_request_but_a_human_can() {
     let people = people();
     let me = people.human("Mia Owner");
     let (human, unmarked) = (people.human("Hana"), people.unknown("Nobody knows"));
-    answer(&table, &me, "agent=no supervised=unknown");
-    answer(&table, &human, "agent=no supervised=unknown");
+    answer(&table, &me, &facts_text(Answer::No));
+    answer(&table, &human, &facts_text(Answer::No));
     // `unmarked` is a human while she makes the group (an unmarked creator is refused since 0.3.2); her entry is dropped after.
-    answer(&table, &unmarked, "agent=no supervised=unknown");
+    answer(&table, &unmarked, &facts_text(Answer::No));
     let now = Arc::new(AtomicI64::new(1_700_000_000_000));
     let store = LocalGroups::open(
         ":memory:",
@@ -81,7 +82,7 @@ async fn an_unmarked_person_cannot_approve_a_nesting_request_but_a_human_can() {
         .unwrap()
         .id;
     let other = people.human("Other");
-    answer(&table, &other, "agent=no supervised=unknown");
+    answer(&table, &other, &facts_text(Answer::No));
     let child2 = store
         .as_actor(other.clone())
         .create(draft("child2"))

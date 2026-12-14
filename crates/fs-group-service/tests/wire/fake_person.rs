@@ -13,7 +13,9 @@ use capnp_rpc::new_client;
 use fs_group_service::{COMMAND_FACTS, PersonFactsClient, PersonPlace};
 use fs_kernel_group_directory::FakePeople;
 use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef};
+use fs_kernel_interfaces::decision::Answer;
 use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_rpc::{ServerIdentity, Serving, Shared, run_until_signal_serving};
 
 pub type Table = Arc<Mutex<HashMap<String, String>>>;
@@ -80,7 +82,7 @@ impl form_source::Server for FakePerson {
                 table
                     .get(&id)
                     .cloned()
-                    .unwrap_or_else(|| "agent=unknown supervised=unknown".to_owned()),
+                    .unwrap_or_else(|| facts(Answer::Open)),
             )
         };
         let mut out = results.get();
@@ -138,6 +140,11 @@ pub fn adapter() -> (PersonFactsClient, Table) {
         PersonFactsClient::over(Arc::new(fs_group_service::SocketRoute::new(place))),
         Arc::clone(table),
     )
+}
+
+/// The answer of `person.facts` for `agent`, as the carrier text (`supervised` is always open).
+pub fn facts(agent: Answer) -> String {
+    fs_group_service::encode_facts(&PersonFactsAnswer::until_seat_rule(agent))
 }
 
 pub fn answer(table: &Table, person: &PersonRef, text: &str) {
