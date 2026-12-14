@@ -60,3 +60,8 @@ These are the open items for this repo, moved here from the central checklist on
 - [ ] 14.12. `holding::decide` for a third person in `may_do` reads the grant without the holder's status: route it through `may_hold` (ai_rule.rs)
 - [ ] 14.12. the facts-port read sits outside the database transaction (unavoidable): the FULL review before the tag names it
 - [ ] 14.12. `ensure_human_member` loads the whole tree per Manage grant: add it to the rights-check cost card
+- [x] 14.12. Card C-4 (person 0.6.3 review): group must never pass on the person names it reads from person; only the listed-neighbour read is allowed (`readable_by`, default `["group"]`, is data in person) => done in 0.3.3: test `tests/linked_route.rs::the_group_reads_names_and_the_human_mark_over_the_link_and_passes_the_name_on_to_nobody`
+- [ ] 14.12. 0.3.3 review G3-1: the C-4 test adds a row for a non-owner seat, so "owner only" is proven by a test too
+- [ ] 14.12. 0.3.3 review G3-2: `lookup.rs` display builds a `PersonView` with `ai: false`, Confirmed and revision 0; these are made-up facts and fail open if `DisplayExcerpt` ever carries `ai`: use "unknown", or take the values from the facts
+- [ ] 14.12. 0.3.3 review N2: `LinkedRoute` answers every question in one task (channel size 16): a performance card
+- [ ] 14.12. 0.3.3 review N3: the person contract names (kinds, form, fields) are local constants in `person_route.rs`: take them from the shared catalog when person's contract-names card declares them
