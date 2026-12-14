@@ -3,7 +3,7 @@
 //! Pattern: Adapter (`PersonRoute` over the commands `people.names.get` of the person service) and Strategy (a third route beside
 //! [`SocketRoute`](crate::route_socket::SocketRoute) and `LinkedRoute`, for the installed setup where the starter runs each module
 //! as its own process and the person's `person.facts` is not served on sockets). One question per call gives both the name and
-//! the mark; `supervised` is NEVER asked or read: [`Facts::supervised`] is always `Unknown`. FAIL CLOSED: a down line, a refusal,
+//! the mark; `supervised` is NEVER asked or read: `supervised` of the answer is always `Open`. FAIL CLOSED: a down line, a refusal,
 //! an answer for another person or one that does not parse is [`RouteDown`] / `Open`, never a human. The caller is a read-only
 //! seat without a run (this module only reads); nothing is cached, the answer lives for the page it is shown on. Deviation: as
 //! `SocketRoute`, every question runs on a thread and runtime of its own (`ask_blocking`).
@@ -12,7 +12,6 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::object::Answer;
 use fs_types::{BasicValue as _, Reference};
 
-use crate::person_facts::{Fact, Facts};
 use crate::person_names_wire::{COMMAND_NAMES_GET, PersonNamesAnswer};
 use crate::person_place::{PersonPlace, ask_blocking};
 use crate::person_route::{PersonRoute, RouteDown};
@@ -63,25 +62,17 @@ impl NamesRoute {
     }
 }
 
-/// The mark as the closed fact of the port: only a clear `Yes` / `No` is a fact, `Open` is unknown.
-fn fact_of(agent: Answer) -> Fact {
-    match agent {
-        Answer::Yes => Fact::Yes,
-        Answer::No => Fact::No,
-        Answer::Open => Fact::Unknown,
-    }
-}
-
 #[async_trait]
 impl PersonRoute for NamesRoute {
     async fn name_of(&self, account: &Reference) -> Result<Option<String>, RouteDown> {
         Ok(self.asked(account).await?.map(|a| a.name.text().to_owned()))
     }
 
-    async fn facts_of(&self, account: &Reference) -> Result<Option<Facts>, RouteDown> {
-        Ok(self.asked(account).await?.map(|a| Facts {
-            agent: fact_of(a.agent),
-            supervised: Fact::Unknown,
-        }))
+    async fn facts_of(&self, account: &Reference) -> Result<Option<PersonFactsAnswer>, RouteDown> {
+        // `supervised` is never asked or read: `until_seat_rule` keeps it open.
+        Ok(self
+            .asked(account)
+            .await?
+            .map(|a| PersonFactsAnswer::until_seat_rule(a.agent)))
     }
 }

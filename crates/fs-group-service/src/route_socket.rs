@@ -12,9 +12,10 @@ use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::{Page, RecordView, Value};
 use fs_types::{BasicValue as _, Reference};
 
-use crate::person_facts::{COMMAND_FACTS, Facts};
+use crate::facts_client::COMMAND_FACTS;
 use crate::person_place::{PersonPlace, ask_blocking};
 use crate::person_route::{FORM_RECORD, KIND_PERSON, PersonRoute, RouteDown, name_in};
+use fs_kernel_person_directory::PersonFactsAnswer;
 
 /// The service of the module person at `place`, asked over its socket.
 pub struct SocketRoute {
@@ -96,14 +97,16 @@ impl SocketRoute {
     }
 
     /// The facts of `id` over a line that is up; `None` for every refusal or answer that does not parse.
-    pub(crate) async fn read_facts(client: &form_source::Client, id: &str) -> Option<Facts> {
+    pub(crate) async fn read_facts(
+        client: &form_source::Client,
+        id: &str,
+    ) -> Option<PersonFactsAnswer> {
         Self::invoke_text(client, COMMAND_FACTS, id, &[])
-            .await?
-            .parse()
-            .ok()
+            .await
+            .and_then(|text| crate::facts_carrier::decode(&text))
     }
 
-    async fn facts(&self, id: &str) -> Result<Option<Facts>, String> {
+    async fn facts(&self, id: &str) -> Result<Option<PersonFactsAnswer>, String> {
         let single = self.place.connect().await?;
         Ok(Self::read_facts(&single.connection.client, id).await)
     }
@@ -123,7 +126,7 @@ impl PersonRoute for SocketRoute {
         }
     }
 
-    async fn facts_of(&self, account: &Reference) -> Result<Option<Facts>, RouteDown> {
+    async fn facts_of(&self, account: &Reference) -> Result<Option<PersonFactsAnswer>, RouteDown> {
         let (route, id) = (Self::new(self.place.clone()), account.canonical());
         let found = tokio::task::spawn_blocking(move || {
             ask_blocking(|| async move { route.facts(&id).await })

@@ -14,7 +14,7 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::module::{Page, RecordView};
 use fs_types::{BasicValue as _, Reference};
 
-use crate::person_facts::Facts;
+use fs_kernel_person_directory::PersonFactsAnswer;
 
 /// The kind of a person (its record id is the account).
 pub(crate) const KIND_PERSON: &str = "Person";
@@ -46,7 +46,7 @@ pub trait PersonRoute: Send + Sync + UnwindSafe + RefUnwindSafe {
     ///
     /// # Errors
     /// [`RouteDown`] where it cannot be asked or does not answer as the contract says.
-    async fn facts_of(&self, account: &Reference) -> Result<Option<Facts>, RouteDown>;
+    async fn facts_of(&self, account: &Reference) -> Result<Option<PersonFactsAnswer>, RouteDown>;
 }
 
 /// The id of the record that holds the facts of `account`.
@@ -61,12 +61,17 @@ pub(crate) fn name_in(page: &Page, account: &Reference) -> Option<String> {
 }
 
 /// The facts in a page that answered for `account`, or `Err(RouteDown)` where the record does not parse (never a guess).
-pub(crate) fn facts_in(page: &Page, account: &Reference) -> Result<Option<Facts>, RouteDown> {
+pub(crate) fn facts_in(
+    page: &Page,
+    account: &Reference,
+) -> Result<Option<PersonFactsAnswer>, RouteDown> {
     let Some(record) = only_record(page, &facts_id(account)) else {
         return Ok(None);
     };
     let text = text_of(record, PATH_FACTS).ok_or(RouteDown)?;
-    text.parse().map(Some).map_err(|()| RouteDown)
+    crate::facts_carrier::decode(&text)
+        .map(Some)
+        .ok_or(RouteDown)
 }
 
 fn only_record<'a>(page: &'a Page, id: &str) -> Option<&'a RecordView> {
@@ -84,7 +89,8 @@ fn text_of(record: &RecordView, path: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::person_facts::Fact;
+    use crate::facts_carrier::encode;
+    use fs_kernel_interfaces::decision::Answer;
 
     const ACCOUNT: &str = "urn:uuid:01a2728d-09e7-778a-bb28-93da3d82e57c";
 
@@ -121,18 +127,16 @@ mod tests {
     #[test]
     fn facts_are_parsed_once_and_a_wrong_answer_is_a_route_down_never_a_guess() {
         let id = facts_id(&account());
-        let good = page(&id, &[("facts", "agent=no supervised=unknown")]);
+        let no = encode(&PersonFactsAnswer::until_seat_rule(Answer::No));
+        let good = page(&id, &[("facts", &no)]);
         let facts = facts_in(&good, &account()).unwrap().unwrap();
-        assert_eq!(facts.agent, Fact::No);
+        assert_eq!(facts.agent(), Answer::No);
         let garbage = page(&id, &[("facts", "agent=maybe supervised=no")]);
         assert_eq!(facts_in(&garbage, &account()), Err(RouteDown));
-        let missing = page(&id, &[("other", "agent=no supervised=no")]);
+        let missing = page(&id, &[("other", &no)]);
         assert_eq!(facts_in(&missing, &account()), Err(RouteDown));
         // the record of another account, or no record: unknown (the store reads that as "may not")
-        let other = page(
-            "facts:urn:uuid:other",
-            &[("facts", "agent=no supervised=no")],
-        );
+        let other = page("facts:urn:uuid:other", &[("facts", &no)]);
         assert_eq!(facts_in(&other, &account()), Ok(None));
         assert_eq!(facts_in(&Page::default(), &account()), Ok(None));
     }
