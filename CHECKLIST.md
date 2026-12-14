@@ -65,3 +65,4 @@ These are the open items for this repo, moved here from the central checklist on
 - [ ] 14.12. 0.3.3 review G3-2: `lookup.rs` display builds a `PersonView` with `ai: false`, Confirmed and revision 0; these are made-up facts and fail open if `DisplayExcerpt` ever carries `ai`: use "unknown", or take the values from the facts
 - [ ] 14.12. 0.3.3 review N2: `LinkedRoute` answers every question in one task (channel size 16): a performance card
 - [ ] 14.12. 0.3.3 review N3: the person contract names (kinds, form, fields) are local constants in `person_route.rs`: take them from the shared catalog when person's contract-names card declares them
+- [ ] 14.12. 0.3.5 card N1 (advisor row): the members page offers `group.member.add` to everybody who may see the group (an offer, the door decides each call); make the offer per asker (the asker's right on that group) once the RoleBook / NoRoles is live in production
