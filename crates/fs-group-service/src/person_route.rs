@@ -8,6 +8,8 @@
 //! names, the form and the wire words are the contract of the module person (card C-5 there: declared in no shared catalog yet).
 //! Deviation: none.
 
+use std::panic::{RefUnwindSafe, UnwindSafe};
+
 use async_trait::async_trait;
 use fs_interfaces::module::{Page, RecordView};
 use fs_types::{BasicValue as _, Reference};
@@ -33,7 +35,7 @@ pub struct RouteDown;
 
 /// The way to the module person.
 #[async_trait]
-pub trait PersonRoute: Send + Sync {
+pub trait PersonRoute: Send + Sync + UnwindSafe + RefUnwindSafe {
     /// The display name of the account; `Ok(None)` where the module person does not know it or gives it no name.
     ///
     /// # Errors

@@ -182,3 +182,14 @@ fn a_router_without_a_link_gives_no_route() {
     assert!(route.is_none(), "no neighbour, no way to people");
     let _: io::Result<()> = Ok(());
 }
+
+/// 0.3.1 had these public types `UnwindSafe` and `RefUnwindSafe`; a route that is not would be a semver break.
+#[test]
+fn the_public_adapters_stay_unwind_safe() {
+    fn assert_unwind_safe<T: std::panic::UnwindSafe + std::panic::RefUnwindSafe>() {}
+    assert_unwind_safe::<fs_group_service::PersonFactsClient>();
+    assert_unwind_safe::<fs_group_service::PersonNames>();
+    assert_unwind_safe::<fs_group_service::LinkedRoute>();
+    assert_unwind_safe::<fs_group_service::SocketRoute>();
+    assert_unwind_safe::<fs_group_service::PersonPlace>();
+}
