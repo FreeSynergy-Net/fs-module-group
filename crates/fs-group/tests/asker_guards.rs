@@ -9,9 +9,10 @@ mod common;
 use common::{Fx, draft};
 use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{
-    Error, GroupInvitations, GroupMemberships, GroupNestings, GroupPatch, GroupQuery, GroupRecords,
-    GroupRights, InvitationAnswer, InvitationOutcome, MemberFilter, NestOutcome, NestingMode,
-    ParentFilter, RequestAnswer, Right, role_manager,
+    Error, GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupPatch, GroupQuery,
+    GroupRecords, GroupRights, HistoryKind, InvitationAnswer, InvitationOutcome, InvitationState,
+    MemberFilter, NestOutcome, NestingMode, ParentFilter, RequestAnswer, RequestSide, RequestState,
+    Right, role_manager,
 };
 
 async fn joined(
@@ -130,14 +131,28 @@ async fn an_invitation_of_a_demoted_inviter_cannot_be_accepted() {
             .await,
         Right::AddMembers,
     );
-    // Nothing was written: no member, the invitation is still open and can still be declined.
+    // No member; the invitation is closed as revoked (stored and logged), so it cannot be answered any more.
     assert!(!joined(&fx, g.id, &guest).await);
-    let Ok(InvitationOutcome::Declined(_)) = by
-        .answer_invitation(inv.id, inv.revision, InvitationAnswer::Decline)
-        .await
-    else {
-        panic!("declining needs nothing of the inviter")
-    };
+    let stored = fx.groups.invitations(g.id).await.unwrap();
+    assert_eq!(stored[0].state, InvitationState::Revoked);
+    let log = fx.groups.history(g.id, None, 20).await.unwrap().items;
+    assert!(matches!(
+        log.last().unwrap().kind,
+        HistoryKind::InvitationClosed {
+            state: InvitationState::Revoked,
+            ..
+        }
+    ));
+    let again = by
+        .answer_invitation(inv.id, stored[0].revision, InvitationAnswer::Accept)
+        .await;
+    assert!(
+        matches!(
+            again,
+            Err(Error::InvitationClosed(InvitationState::Revoked))
+        ),
+        "{again:?}"
+    );
 }
 
 #[tokio::test]
@@ -153,10 +168,18 @@ async fn an_invitation_of_an_inviter_who_became_an_ai_or_unknown_cannot_be_accep
             Right::AddMembers,
         );
         assert!(!joined(&fx, g.id, &guest).await);
-        // The control: a human again, the same invitation is accepted.
+        // The invitation is closed; the control: a human again invites afresh and that one is accepted.
+        let stored = fx.groups.invitations(g.id).await.unwrap();
+        assert_eq!(stored[0].state, InvitationState::Revoked);
         assert!(fx.people.mark(&helper, Some(false)));
+        let fresh = fx
+            .groups
+            .as_actor(helper)
+            .invite(g.id, &guest, None, None)
+            .await
+            .unwrap();
         let r = by
-            .answer_invitation(inv.id, inv.revision, InvitationAnswer::Accept)
+            .answer_invitation(fresh.id, fresh.revision, InvitationAnswer::Accept)
             .await;
         assert!(matches!(r, Ok(InvitationOutcome::Joined(_))), "{r:?}");
     }
@@ -183,6 +206,8 @@ async fn a_manager_role_invitation_needs_manage_of_the_inviter_still_at_accept_t
         Right::Manage,
     );
     assert!(!joined(&fx, g.id, &guest).await);
+    let stored = fx.groups.invitations(g.id).await.unwrap();
+    assert_eq!(stored[0].state, InvitationState::Revoked);
 }
 
 #[tokio::test]
@@ -213,23 +238,28 @@ async fn a_nesting_request_of_a_demoted_or_changed_requester_cannot_be_approved(
             "ai" => assert!(fx.people.mark(&other, Some(true))),
             _ => assert!(fx.people.mark(&other, None)),
         }
-        forbidden(
-            fx.groups
-                .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)
-                .await,
-            Right::Manage,
+        let refused = fx
+            .groups
+            .answer_nesting_request(r.id, r.revision, RequestAnswer::Approve)
+            .await;
+        assert!(
+            matches!(refused, Err(Error::RequestClosed(RequestState::Withdrawn))),
+            "{how}: {refused:?}"
         );
-        // Nothing was written: no edge, the request is still open (declining needs nothing of the requester).
+        // No edge; the request is closed as withdrawn (stored), so it cannot be answered any more.
         let edges = fx
             .groups
             .nestings(child.id, fs_group_directory::groups::NestingSide::AsChild)
             .await
             .unwrap();
         assert_eq!(edges.len(), 0, "{edges:?}");
-        fx.groups
-            .answer_nesting_request(r.id, r.revision, RequestAnswer::Decline)
+        let stored = fx
+            .groups
+            .nesting_requests(parent.id, RequestSide::Incoming)
             .await
             .unwrap();
+        assert_eq!(stored.len(), 1, "{how}");
+        assert_eq!(stored[0].state, RequestState::Withdrawn, "{how}");
     }
 }
 

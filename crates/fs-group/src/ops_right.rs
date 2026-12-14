@@ -10,15 +10,16 @@ use fs_group_directory::groups::{
 use fs_group_directory::id_of_reference;
 use fs_objects::v5::envelope;
 
+use crate::ai_rule::ensure_may_hold;
 use crate::as2::GRANT_TYPE;
 use crate::asker::Asker;
 use crate::codec::adapt;
+use crate::nest_load::load;
 use crate::ops_member_check::{cas_revision, holders};
 use crate::tx::Tx;
 use crate::{grants, history, rows};
 
-/// Whether the facts port named the holder: `Some(false)` a human, `Some(true)` an AI, `None` not known.
-pub type Agent = Option<bool>;
+pub use crate::ai_rule::Agent;
 
 /// Give `holder` the right `right` at `group`.
 ///
@@ -47,7 +48,9 @@ async fn grant_in(
     let row = a.open(c, group).await?;
     a.need_manage(c, group).await?;
     match holder.art {
-        PersonArt::Person | PersonArt::Profile => ai_rules(agent, row.group.sensitive, right)?,
+        PersonArt::Person | PersonArt::Profile => {
+            ensure_may_hold(agent, row.group.sensitive, right)?;
+        }
         PersonArt::Group => {
             let Some(held) = id_of_reference(&holder.id) else {
                 return Err(Error::NotFound(Missing::Person(holder.id.clone())));
@@ -55,6 +58,9 @@ async fn grant_in(
             match rows::load(c, held).await? {
                 Some(r) if r.deleted.is_none() => {}
                 _ => return Err(Error::NotFound(Missing::Group(held))),
+            }
+            if right == Right::Manage {
+                ensure_human_member(c, a, held).await?;
             }
         }
         art => {
@@ -101,16 +107,19 @@ async fn grant_in(
     Ok(made)
 }
 
-/// An AI holds no `Manage`, and no right at a sensitive group; a holder of unknown kind is held to the same rule.
-fn ai_rules(agent: Agent, sensitive: bool, right: Right) -> Result<()> {
-    if agent == Some(false) || !(right == Right::Manage || sensitive) {
-        return Ok(());
+/// A `Manage` grant to a group needs a human among its effective members now (the facts port decides; in doubt no): a group of AIs
+/// or of unknown persons would hold the right with nobody who may use it. Refused with `AgentNotAdmin`. The last human leaving later
+/// is checked where the right is used (an AI never uses it, `ai_rule`).
+async fn ensure_human_member(c: &Tx<'_>, a: &Asker<'_>, held: ObjectId) -> Result<()> {
+    let l = load(c, a.limit(), true).await?;
+    for m in l.tree.effective_members(&held) {
+        if let Some(p) = l.persons.get(&m.person)
+            && a.agent_of(p).await == Some(false)
+        {
+            return Ok(());
+        }
     }
-    Err(if agent == Some(true) {
-        Error::AgentNotAdmin
-    } else {
-        Error::AiStatusUnknown
-    })
+    Err(Error::AgentNotAdmin)
 }
 
 /// Take a grant away.

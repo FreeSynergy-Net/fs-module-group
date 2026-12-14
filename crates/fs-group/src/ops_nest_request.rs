@@ -90,7 +90,7 @@ pub async fn answer(
     answer: RequestAnswer,
 ) -> Result<NestingRequest> {
     let r = answer_in(&c, a, id, expected, answer).await;
-    c.finish(r).await
+    c.finish_kept(r).await
 }
 
 async fn answer_in(
@@ -99,7 +99,7 @@ async fn answer_in(
     id: ObjectId,
     expected: Revision,
     answer: RequestAnswer,
-) -> Result<NestingRequest> {
+) -> Result<Result<NestingRequest>> {
     let mut l = load(c, a.limit(), false).await?;
     let q = known(c, a, &l, id).await?;
     a.need_manage(c, asked_group(&q)).await?;
@@ -111,12 +111,20 @@ async fn answer_in(
     };
     if answer == RequestAnswer::Decline {
         let done = write::close(c, a.now(), &q, RequestState::Declined, Some(a.actor())).await?;
-        return answered(c, a, pair, done).await;
+        return answered(c, a, pair, done).await.map(Ok);
     }
     // Approving makes the edge both sides' consent: the requester must STILL be a human who manages the side that asked (declining
-    // needs nothing of her).
-    a.need_sender_still(c, &q.requested_by, asking_group(&q), Right::Manage)
-        .await?;
+    // needs nothing of her). Read in THIS transaction, the one that writes the edge. If not, the request is closed as withdrawn (stored
+    // and logged, committed) and the answer says it is closed.
+    let asking = asking_group(&q);
+    if !a
+        .sender_still(c, &q.requested_by, asking, Right::Manage)
+        .await?
+    {
+        let done = write::close(c, a.now(), &q, RequestState::Withdrawn, None).await?;
+        answered(c, a, pair, done).await?;
+        return Ok(Err(Error::RequestClosed(RequestState::Withdrawn)));
+    }
     let name = l
         .facts
         .get(&q.child)
@@ -175,7 +183,7 @@ async fn answer_in(
         }
     }
     let done = write::close(c, a.now(), &q, RequestState::Approved, Some(a.actor())).await?;
-    answered(c, a, pair, done).await
+    answered(c, a, pair, done).await.map(Ok)
 }
 
 /// Write the answer (or the withdrawal) of a request to the log of both groups.

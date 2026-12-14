@@ -2,6 +2,14 @@
 
 Version = tag.
 
+## Unreleased
+
+Security, stricter only (written with AI help, Claude Sonnet 5.5).
+
+- Accepting an invitation and approving a nesting request read the sender's CURRENT right in the same transaction as the write: the inviter must still hold `AddMembers` (and `Manage` for the manager role), the requester must still hold `Manage` on the asking side. If not, the invitation is closed as revoked (the request as withdrawn), stored and logged, and the answer is `Forbidden` (`RequestClosed(Withdrawn)` for a request).
+- Accepting an invitation for a person who already holds a membership with another role answers `AlreadyThere(id)` and changes nothing; the same role stays an idempotent `Joined`.
+- One rule, `ai_rule::may_hold`, says who may hold a right: an AI or a person of unknown status never holds `AddMembers`, `RemoveMembers` or `Manage` (refused at grant time with `AgentNotAdmin` or `AiStatusUnknown`, refused at use). A `Manage` grant to a group needs a human among its members at grant time.
+
 ## 0.3.2
 
 Security, stricter only (written with AI help, Claude Sonnet 5.5). Every write of the library now asks the SAME rule, `Asker::need_write` (the asker must be a person the facts port names a human, and must hold the right), and an answer asks it again for the person who SENT the waiting thing. Fail closed: an AI, a person of unknown status and a facts port that fails are refused with `Forbidden`, and nothing is written.

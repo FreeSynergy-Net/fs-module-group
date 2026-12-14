@@ -13,6 +13,7 @@ use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
 use fs_group_directory::groups::{Error, PersonFacts, Result, Right, RoleBook, RoleRef};
 use fs_lib_group_nesting::DepthLimit;
 
+use crate::ai_rule::{Agent, may_hold};
 use crate::codec::no_group;
 use crate::nest_load::Loaded;
 use crate::roles::{self, Grant};
@@ -48,9 +49,14 @@ pub(crate) struct Asker<'a> {
     facts: Arc<dyn PersonFacts>,
 }
 
-/// Whether the facts port names `who` a human: only `Ok(Some(false))` is a human (an AI, unknown, a port that fails: not one).
+/// What the facts port says of `who`: only `Some(false)` is a human (an AI, unknown, a port that fails: `Some(true)` or `None`).
+pub(crate) async fn agent_of(facts: &dyn PersonFacts, who: &PersonRef) -> Agent {
+    facts.is_agent(who).await.ok().flatten()
+}
+
+/// Whether the facts port names `who` a human.
 pub(crate) async fn named_human(facts: &dyn PersonFacts, who: &PersonRef) -> bool {
-    matches!(facts.is_agent(who).await, Ok(Some(false)))
+    agent_of(facts, who).await == Some(false)
 }
 
 impl<'a> Asker<'a> {
@@ -143,7 +149,7 @@ impl Asker<'_> {
     /// # Errors
     /// `Storage`.
     pub async fn manages(&self, c: &Tx<'_>, group: ObjectId) -> Result<bool> {
-        if !self.human {
+        if !may_hold(self.standing(), false, Right::Manage) {
             return Ok(false);
         }
         Ok(crate::holding::decide(c, group, self.actor, Right::Manage)
@@ -166,30 +172,40 @@ impl Asker<'_> {
     /// # Errors
     /// `Forbidden { group, right }`.
     pub fn need_human(&self, group: ObjectId, right: Right) -> Result<()> {
-        if self.human {
+        if may_hold(self.standing(), false, right) {
             Ok(())
         } else {
             Err(Error::Forbidden { group, right })
         }
     }
 
-    /// `Ok` when `who` (NOT the asker: the sender of a waiting invitation or request) STILL is a human the facts port names and STILL
-    /// holds `right` at `group`, now, at answer time; else `Forbidden { group, right }`, nothing written. Fail closed: an AI, an
-    /// unknown status or a failing port refuses. A right given up or taken away since the sending stops the answer.
+    /// Whether `who` (NOT the asker: the sender of a waiting invitation or request) STILL may hold `right` (the one rule of
+    /// `ai_rule`, as at grant time) and STILL holds it at `group`, now, at answer time. `false` also for an AI, an unknown status or
+    /// a failing port (fail closed). Read inside the transaction of the answer, so nothing can change between this and the write.
     ///
     /// # Errors
-    /// `Forbidden { group, right }`, `Storage`.
-    pub async fn need_sender_still(
+    /// `Storage`.
+    pub async fn sender_still(
         &self,
         c: &Tx<'_>,
         who: &PersonRef,
         group: ObjectId,
         right: Right,
-    ) -> Result<()> {
-        if !named_human(self.facts.as_ref(), who).await {
-            return Err(Error::Forbidden { group, right });
+    ) -> Result<bool> {
+        if !may_hold(agent_of(self.facts.as_ref(), who).await, false, right) {
+            return Ok(false);
         }
-        standing::need(c, group, who, right).await
+        Ok(crate::holding::decide(c, group, who, right).await?.allowed)
+    }
+
+    /// What the facts port says of `who` (the holder of a grant, a member of a group).
+    pub async fn agent_of(&self, who: &PersonRef) -> Agent {
+        agent_of(self.facts.as_ref(), who).await
+    }
+
+    /// The standing of the asker herself, from the call's start: a human, else not known (anything but a human is "may not").
+    fn standing(&self) -> Agent {
+        self.human.then_some(false)
     }
 
     /// Whether the asker is named a human by the facts port (anything else may not hold `Manage`).

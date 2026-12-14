@@ -12,6 +12,7 @@
 // in `codec`; a doc line per reader would repeat it.
 #![allow(clippy::missing_errors_doc, clippy::must_use_candidate)]
 
+pub(crate) mod ai_rule;
 pub mod as2;
 pub(crate) mod asker;
 pub(crate) mod check;

@@ -142,6 +142,23 @@ pub async fn already_there(
     Ok(())
 }
 
+/// The id of a CURRENT membership of `person` in `group` (whatever its role), if she holds one. Called after `already_there` found no
+/// membership with the wanted role, so a hit here is a membership with ANOTHER role.
+pub async fn other_membership(
+    c: &Tx<'_>,
+    group: ObjectId,
+    person: &PersonRef,
+) -> Result<Option<ObjectId>> {
+    let [pid, part, _] = person_values(person)?;
+    let rows = c
+        .query(
+            "SELECT id FROM group_membership WHERE grp = ? AND person_id = ? AND person_art = ? AND until IS NULL ORDER BY sequence",
+            vec![id_value(group), pid, part],
+        )
+        .await?;
+    rows.first().map(|r| crate::codec::get_id(r, 0)).transpose()
+}
+
 /// The next number in the group (see `rows_member`): highest ever used plus one.
 pub async fn next_sequence(c: &Tx<'_>, group: ObjectId) -> Result<i64> {
     let rows = c

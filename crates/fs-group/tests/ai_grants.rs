@@ -51,11 +51,12 @@ async fn an_asker_not_named_a_human_is_refused_to_invite_and_to_revoke_an_invita
  {
     let fx = Fx::new().await;
     let g = fx.groups.create(draft("Chor")).await.unwrap();
-    let unknown = fx.people.unknown("Una Unknown");
+    // Una is a human when the rights are given (an unknown person is refused them), then her status is lost.
+    let unknown = fx.people.human("Una Unknown");
     let human = fx.people.human("Hal Helper");
     let guest = fx.people.human("Gus Guest");
     let other = fx.people.human("Olga Other");
-    // A right that is not Manage at a plain group is accepted for either (the row is only refused for Manage / sensitive).
+    // The same rights are given to both (an AI or an unknown person gets them refused at grant time, see `k1_rules`).
     for who in [&unknown, &human] {
         for right in [Right::AddMembers, Right::RemoveMembers] {
             fx.groups.grant(g.id, who, right).await.unwrap();
@@ -65,6 +66,7 @@ async fn an_asker_not_named_a_human_is_refused_to_invite_and_to_revoke_an_invita
     let h = fx.groups.as_actor(human);
     let kept = h.invite(g.id, &guest, None, None).await.unwrap();
 
+    assert!(fx.people.mark(&unknown, None));
     // Una holds the same rights and is refused: she cannot invite, and she cannot revoke an invitation of another person.
     let u = fx.groups.as_actor(unknown);
     let invite = u.invite(g.id, &other, None, None).await;
