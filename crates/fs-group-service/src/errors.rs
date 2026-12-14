@@ -36,18 +36,27 @@ pub const MARK_AS_PERSON: &str = "mark this contact as a person first";
 /// (a mark that is unknown, a names route that refuses or is down, or an AI), or the asker does not hold the right.
 pub const HUMAN_OR_RIGHT: &str = "the person module did not name the asker a human (no name, unreadable mark or an AI), or the right is not held";
 
-/// The one log line of a refused command: the command, the rule (the kind of the refusal), its status and its reason. The reasons
-/// of this module hold no name, id or address of a person.
+/// The one log line of a refused command: the command (escaped, cut), the rule (the kind of the refusal), its status and a FIXED
+/// reason code. The free text of a refusal (`detail`) is never logged: it can echo what the caller typed (a group name, an
+/// argument path, a debug print), so the line holds no name, id or address of a person and cannot be forged by a newline.
 #[must_use]
 pub fn log_line(command: &str, why: &Refusal) -> String {
+    let command: String = command.chars().take(MAX_COMMAND).collect();
+    let reason = if why.detail().ends_with(&format!("({HUMAN_OR_RIGHT})")) {
+        "asker-not-named-human-or-right-not-held"
+    } else {
+        "see-the-host-line"
+    };
     format!(
-        "{}: refused command={command} rule={} status={} reason={}",
+        "{}: refused command={command:?} rule={} status={} reason={reason}",
         crate::build::NAME,
         why.kind().key(),
         status_code(why),
-        why.detail()
     )
 }
+
+/// The longest command text a log line shows.
+const MAX_COMMAND: usize = 64;
 
 fn status_code(why: &Refusal) -> String {
     format!("{:?}", why.status())
@@ -130,13 +139,12 @@ mod tests {
         );
         let line = log_line("group.create", &why);
         assert!(
-            line.starts_with("fs-group-service: refused command=group.create rule=forbidden"),
+            line.starts_with("fs-group-service: refused command=\"group.create\" rule=forbidden"),
             "{line}"
         );
         assert!(
             line.contains("Status(403)")
-                && line.contains("Manage")
-                && line.contains("did not name the asker a human"),
+                && line.contains("asker-not-named-human-or-right-not-held"),
             "{line}"
         );
         assert_eq!(line.lines().count(), 1);
@@ -150,5 +158,27 @@ mod tests {
         // the no-route case keeps its own sentence
         let down = refusal_of(&Error::Unavailable(Unreachable::People));
         assert!(down.detail().starts_with("no way to the people"));
+    }
+
+    #[test]
+    fn a_detail_with_a_newline_stays_one_log_line() {
+        let why = refuse(
+            "rejected",
+            422,
+            "bad\nfs-group-service: refused command=forged",
+        );
+        let line = log_line("group.create", &why);
+        assert_eq!(line.lines().count(), 1, "{line}");
+        assert!(!line.contains("forged"), "{line}");
+        let line = log_line("x\nfs-group-service: forged", &why);
+        assert_eq!(line.lines().count(), 1, "{line}");
+    }
+
+    #[test]
+    fn a_typed_group_name_never_reaches_the_log() {
+        let why = refuse("rejected", 422, "no group \"Anna Meier\"");
+        assert!(!log_line("group.get", &why).contains("Anna"));
+        let why = refuse("rejected", 422, "refused: Other(\"Anna Meier\")");
+        assert!(!log_line("group.get", &why).contains("Anna"));
     }
 }
