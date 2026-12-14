@@ -67,14 +67,24 @@ impl SocketRoute {
         Ok(page)
     }
 
-    /// The facts of `id` over a line that is up; `None` for every refusal or answer that does not parse.
-    pub(crate) async fn read_facts(client: &form_source::Client, id: &str) -> Option<Facts> {
+    /// The text a read command answered over a line that is up; `None` for every refusal or a failed answer.
+    pub(crate) async fn invoke_text(
+        client: &form_source::Client,
+        command: &str,
+        id: &str,
+        args: &[(&str, &str)],
+    ) -> Option<String> {
         let mut request = client.invoke_request();
         {
             let mut p = request.get();
-            p.set_command(COMMAND_FACTS);
+            p.set_command(command);
             p.set_record(id);
-            let _ = p.init_args(0);
+            let mut list = p.init_args(u32::try_from(args.len()).ok()?);
+            for (i, (key, value)) in (0_u32..).zip(args) {
+                let mut arg = list.reborrow().get(i);
+                arg.set_path(key);
+                arg.set_text(value);
+            }
         }
         let answer = request.send().promise.await.ok()?;
         let answer = answer.get().ok()?;
@@ -82,7 +92,15 @@ impl SocketRoute {
             return None;
         }
         let text = answer.get_result().ok()?.get_text().ok()?;
-        text.to_str().ok()?.parse().ok()
+        Some(text.to_str().ok()?.to_owned())
+    }
+
+    /// The facts of `id` over a line that is up; `None` for every refusal or answer that does not parse.
+    pub(crate) async fn read_facts(client: &form_source::Client, id: &str) -> Option<Facts> {
+        Self::invoke_text(client, COMMAND_FACTS, id, &[])
+            .await?
+            .parse()
+            .ok()
     }
 
     async fn facts(&self, id: &str) -> Result<Option<Facts>, String> {
