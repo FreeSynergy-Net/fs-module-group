@@ -100,7 +100,7 @@ pub use forms::{
 #[cfg(feature = "maker")]
 pub use maker::{GroupMaker, maker};
 #[cfg(all(feature = "maker", feature = "service"))]
-pub use maker_socket::made_without_link;
+pub use maker_socket::{made_without_link, socket_ports};
 pub use nest_args::{
     GROUP_TREE_ARGS, INVITATION_ANSWER_ARGS, INVITATION_ANSWERS, INVITATION_LIST_ARGS,
     INVITATION_MINE_ARGS, INVITATION_REVOKE_ARGS, INVITATION_SEND_ARGS, MEMBER_EFFECTIVE_ARGS,
@@ -114,8 +114,6 @@ pub use nest_rows::{
 };
 pub use person_facts::{COMMAND_FACTS, Fact, Facts, PersonFactsClient};
 pub use person_names::PersonNames;
-#[cfg(feature = "service")]
-pub use person_names::person_names;
 pub use person_names_wire::{
     COMMAND_NAMES_FIND, COMMAND_NAMES_GET, DisplayName, PageCursor, PersonName, PersonNamesAnswer,
     PersonNamesPage,

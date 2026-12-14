@@ -22,13 +22,6 @@ pub async fn made_without_link(
     start: &Start,
     place: Option<crate::person_place::PersonPlace>,
 ) -> io::Result<Box<dyn Made>> {
-    use std::sync::Arc;
-
-    use crate::person_facts::PersonFactsClient;
-    use crate::person_names::PersonNames;
-    use crate::person_route::PersonRoute;
-    use crate::route_names::NamesRoute;
-
     let Some(place) = place else {
         say_without_people();
         return Ok(Box::new(build_without_people(start).await?));
@@ -36,10 +29,30 @@ pub async fn made_without_link(
     eprintln!(
         "{PROVIDER}: no linked person neighbour; names and the human/AI mark come over the socket of the module person (read only)."
     );
+    let (names, facts) = socket_ports(place);
+    Ok(Box::new(crate::build::build(start, names, facts).await?))
+}
+
+/// Both ports of the module for the socket of the module person at `place`, from ONE narrow route ([`NamesRoute`]): the names and the
+/// human/AI mark, never `person.facts`. The shipped binary and the maker use this and nothing else over a socket.
+#[cfg(feature = "service")]
+#[must_use]
+pub fn socket_ports(
+    place: crate::person_place::PersonPlace,
+) -> (
+    std::sync::Arc<dyn fs_group_directory::groups::PersonDirectory>,
+    std::sync::Arc<dyn fs_group_directory::groups::PersonFacts>,
+) {
+    use std::sync::Arc;
+
+    use crate::person_facts::PersonFactsClient;
+    use crate::person_names::PersonNames;
+    use crate::person_route::PersonRoute;
+    use crate::route_names::NamesRoute;
+
     let route: Arc<dyn PersonRoute> = Arc::new(NamesRoute::new(place));
     let names = Arc::new(PersonNames::over(Arc::clone(&route)));
-    let facts = Arc::new(PersonFactsClient::over(route));
-    Ok(Box::new(crate::build::build(start, names, facts).await?))
+    (names, Arc::new(PersonFactsClient::over(route)))
 }
 
 /// [`made_without_link`] with the place the system gives (`None` where it gives none).

@@ -134,7 +134,10 @@ pub fn fake() -> &'static (PathBuf, Table, tempfile::TempDir) {
 pub fn adapter() -> (PersonFactsClient, Table) {
     let (socket, table, _) = fake();
     let place = PersonPlace::new(socket, "/nonexistent/fs-person-service");
-    (PersonFactsClient::new(place), Arc::clone(table))
+    (
+        PersonFactsClient::over(Arc::new(fs_group_service::SocketRoute::new(place))),
+        Arc::clone(table),
+    )
 }
 
 pub fn answer(table: &Table, person: &PersonRef, text: &str) {

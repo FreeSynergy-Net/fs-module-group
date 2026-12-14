@@ -16,13 +16,10 @@ use async_trait::async_trait;
 use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{PersonFacts, Result};
 
-#[cfg(feature = "service")]
-use crate::person_place::PersonPlace;
 use crate::person_route::PersonRoute;
-#[cfg(feature = "service")]
-use crate::route_socket::SocketRoute;
 
-/// The read command of the module person this adapter asks.
+/// The read command of the module person `person.facts`. NOT sent by the shipped binary (the person module refuses it on sockets): only the
+/// linked route (in process, never a socket) and the test-only `SocketRoute` use it.
 pub const COMMAND_FACTS: &str = "person.facts";
 
 /// One fact of the answer: closed on the wire (not a bool, not an option).
@@ -100,14 +97,8 @@ pub struct PersonFactsClient {
 }
 
 impl PersonFactsClient {
-    /// The facts over the service at `place` (its socket).
-    #[cfg(feature = "service")]
-    #[must_use]
-    pub fn new(place: PersonPlace) -> Self {
-        Self::over(Arc::new(SocketRoute::new(place)))
-    }
-
-    /// The facts over `route`.
+    /// The facts over `route`. `person.facts` is asked only by a route that says so: the linked route (in process, never a socket) or the
+    /// socket route in a test; the shipped binary uses the narrow `NamesRoute` (see `socket_ports`).
     #[must_use]
     pub fn over(route: Arc<dyn PersonRoute>) -> Self {
         Self { route }

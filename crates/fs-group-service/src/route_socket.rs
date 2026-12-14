@@ -1,4 +1,4 @@
-//! The route over the SOCKET of the service of the module person (the shipped binary).
+//! The route over the SOCKET of the service of the module person (kept for tests and the facts wire; the shipped binary uses `NamesRoute`, never this route, so it never sends `person.facts`).
 //!
 //! Pattern: Adapter (`PersonRoute` over the capnp `FormSource` of the service): the name is the page of the type `Person`
 //! (`single-record@1.3.0`, the scope is the account), the facts are the read command `person.facts` (the person ref as the

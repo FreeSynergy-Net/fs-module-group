@@ -79,7 +79,9 @@ async fn a_person_service_that_is_down_is_none() {
         overall: Duration::from_millis(500),
         ..times
     });
-    let facts = PersonFactsClient::new(place);
+    let facts = PersonFactsClient::over(std::sync::Arc::new(fs_group_service::SocketRoute::new(
+        place,
+    )));
     let p = people().human("A");
     assert_eq!(facts.is_agent(&p).await.unwrap(), None);
     assert_eq!(facts.is_supervised(&p).await.unwrap(), None);

@@ -1,7 +1,7 @@
 //! The program `fs-group-service`: the service of the group module. All of it is in the library.
 //!
 //! Pattern: Facade – one call, with the source of the local owner (`LocalOwner`, Strategy): the person "me" of the module `person`,
-//! asked from its service, and the names and the human mark of people from the same service. Without that person, or without the
+//! asked from its service (the form `me`), and the names and the human mark of people over the narrow names route (`people.names.get`; never `person.facts`). Without that person, or without the
 //! place of that service, the service does not start and says why on stderr (naming the setting); nothing is made up.
 
 fn main() {
@@ -15,9 +15,8 @@ fn main() {
         }
     };
     let owner = fs_group_service::person_owner(&running);
-    let names = fs_group_service::person_names(&place);
-    let facts: std::sync::Arc<dyn fs_group_directory::groups::PersonFacts> =
-        std::sync::Arc::new(fs_group_service::PersonFactsClient::new(place));
+    // Names and the human/AI mark from the one narrow route; `person.facts` is never asked over the socket.
+    let (names, facts) = fs_group_service::socket_ports(place);
     std::process::exit(fs_group_service::serve_command(
         std::env::args_os().skip(1),
         &*owner,

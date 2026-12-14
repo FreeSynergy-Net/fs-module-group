@@ -25,6 +25,7 @@ fn dir() -> tempfile::TempDir {
 }
 
 #[test]
+#[ignore = "the shipped binary no longer asks person.facts; fs-person-service 0.6.3 does not serve people.names.get yet (card at the module person); re-enable when it does and adapt to the names-only mark"]
 #[allow(clippy::too_many_lines)] // one scenario over two real services, told in order
 fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
     let d = dir();
