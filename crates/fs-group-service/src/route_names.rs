@@ -9,13 +9,13 @@
 //! `SocketRoute`, every question runs on a thread and runtime of its own (`ask_blocking`).
 
 use async_trait::async_trait;
-use fs_kernel_interfaces::object::Answer;
+use fs_kernel_person_directory::PersonFactsAnswer;
 use fs_types::{BasicValue as _, Reference};
 
-use crate::person_names_wire::{COMMAND_NAMES_GET, PersonNamesAnswer};
 use crate::person_place::{PersonPlace, ask_blocking};
 use crate::person_route::{PersonRoute, RouteDown};
 use crate::route_socket::SocketRoute;
+use fs_kernel_person_directory::{COMMAND_NAMES_GET, PersonNamesAnswer};
 
 /// The module person at `place`, asked for names and the human/AI mark over its socket.
 pub struct NamesRoute {
@@ -46,7 +46,10 @@ impl NamesRoute {
             &[(PARAM_REF, &id)],
         )
         .await;
-        Ok(text.and_then(|t| PersonNamesAnswer::parse(&t, &account)))
+        // An answer that does not parse, or is about another person, is no answer at all.
+        Ok(text
+            .and_then(|t| PersonNamesAnswer::parse(&t).ok())
+            .filter(|answer| answer.person() == &account))
     }
 
     async fn asked(&self, account: &Reference) -> Result<Option<PersonNamesAnswer>, RouteDown> {
@@ -65,7 +68,10 @@ impl NamesRoute {
 #[async_trait]
 impl PersonRoute for NamesRoute {
     async fn name_of(&self, account: &Reference) -> Result<Option<String>, RouteDown> {
-        Ok(self.asked(account).await?.map(|a| a.name.text().to_owned()))
+        Ok(self
+            .asked(account)
+            .await?
+            .map(|a| a.name().text().to_owned()))
     }
 
     async fn facts_of(&self, account: &Reference) -> Result<Option<PersonFactsAnswer>, RouteDown> {
@@ -73,6 +79,6 @@ impl PersonRoute for NamesRoute {
         Ok(self
             .asked(account)
             .await?
-            .map(|a| PersonFactsAnswer::until_seat_rule(a.agent)))
+            .map(|a| PersonFactsAnswer::until_seat_rule(a.agent())))
     }
 }

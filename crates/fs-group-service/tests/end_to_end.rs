@@ -25,7 +25,7 @@ fn dir() -> tempfile::TempDir {
 }
 
 #[test]
-#[ignore = "the shipped binary no longer asks person.facts; fs-person-service 0.6.3 does not serve people.names.get yet (card at the module person); re-enable when it does and adapt to the names-only mark"]
+#[ignore = "needs the REAL person service with people.names.get/find built on the 0.7.0 stack: fs-module-person unreviewed/person-names (0.6.7, names served) is on the 0.6 stack and person-070-adopt does not serve names yet; re-enable when the person module 0.7.0 with people.names.* builds (K1)"]
 #[allow(clippy::too_many_lines)] // one scenario over two real services, told in order
 fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
     let d = dir();

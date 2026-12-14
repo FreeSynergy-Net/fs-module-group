@@ -51,7 +51,6 @@ mod no_people;
 mod no_roles;
 mod pages;
 mod person_names;
-mod person_names_wire;
 #[cfg(feature = "service")]
 mod person_owner;
 #[cfg(feature = "service")]
@@ -99,6 +98,10 @@ pub use forms::{
     SCOPE_GROUPS, SCOPE_INVITATIONS, SCOPE_INVITATIONS_MINE, SCOPE_MEMBERS, SCOPE_NESTING_REQUESTS,
     SCOPE_NESTINGS,
 };
+pub use fs_kernel_person_directory::{
+    COMMAND_NAMES_FIND, COMMAND_NAMES_GET, DisplayName, PersonName, PersonNamesAnswer,
+    PersonNamesPage,
+};
 #[cfg(feature = "maker")]
 pub use maker::{GroupMaker, maker};
 #[cfg(all(feature = "maker", feature = "service"))]
@@ -115,10 +118,6 @@ pub use nest_rows::{
     mode_word, nesting_row, request_row,
 };
 pub use person_names::PersonNames;
-pub use person_names_wire::{
-    COMMAND_NAMES_FIND, COMMAND_NAMES_GET, DisplayName, PageCursor, PersonName, PersonNamesAnswer,
-    PersonNamesPage,
-};
 #[cfg(feature = "service")]
 pub use person_owner::person_owner;
 #[cfg(feature = "service")]
