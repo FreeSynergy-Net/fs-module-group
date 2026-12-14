@@ -109,28 +109,8 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
         assert!(is_known(k), "`{k}` is on the list of fs-interfaces 0.6.13");
     }
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
-    assert_eq!(
-        unknown,
-        [
-            "nesting.request",
-            "nesting.effect",
-            "nesting.list",
-            "nesting.requests",
-            "nesting.answer",
-            "nesting.withdraw",
-            "nesting.mode",
-            "nesting.remove",
-            "group.ancestors",
-            "group.descendants",
-            "member.effective",
-            "invitation.send",
-            "invitation.list",
-            "invitation.mine",
-            "invitation.answer",
-            "invitation.revoke"
-        ],
-        "pending"
-    );
+    // Since fs-kernel-interfaces 0.6.16 the keys of nesting and invitations are on the list too: nothing is pending.
+    assert!(unknown.is_empty(), "keys not on the list: {unknown:?}");
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
         Some(u64::from(fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL))
