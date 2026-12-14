@@ -24,6 +24,27 @@ pub const REFUSED: &str = "urn:uuid:00000000-0000-4000-8000-000000000002";
 
 pub struct FakePerson(Table);
 
+/// The answers of `people.names.get` by the param `ref` (the whole text of the answer), and every command the fake was asked, in order.
+pub fn names_table() -> &'static Table {
+    static NAMES: OnceLock<Table> = OnceLock::new();
+    NAMES.get_or_init(Table::default)
+}
+
+pub fn commands_seen() -> &'static Mutex<Vec<String>> {
+    static SEEN: OnceLock<Mutex<Vec<String>>> = OnceLock::new();
+    SEEN.get_or_init(Mutex::default)
+}
+
+/// The param `ref` of an invocation.
+fn ref_param(params: &form_source::invoke_params::Reader<'_>) -> Result<String, capnp::Error> {
+    for arg in params.get_args()? {
+        if arg.get_path()?.to_str()? == "ref" {
+            return Ok(arg.get_text()?.to_string()?);
+        }
+    }
+    Ok(String::new())
+}
+
 impl form_source::Server for FakePerson {
     async fn hello(
         self: capnp::capability::Rc<Self>,
@@ -44,7 +65,11 @@ impl form_source::Server for FakePerson {
         let params = params.get()?;
         let command = params.get_command()?.to_string()?;
         let id = params.get_record()?.to_string()?;
-        let answer = if command != COMMAND_FACTS || id == REFUSED {
+        commands_seen().lock().unwrap().push(command.clone());
+        let answer = if command == "people.names.get" {
+            let asked = ref_param(&params)?;
+            names_table().lock().unwrap().get(&asked).cloned()
+        } else if command != COMMAND_FACTS || id == REFUSED {
             None
         } else if id == GARBAGE {
             Some("maybe".to_owned())

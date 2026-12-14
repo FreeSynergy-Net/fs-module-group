@@ -43,7 +43,10 @@ async fn an_address_is_proposed_first_and_never_kept_as_a_free_address() {
     )
     .await
     .unwrap_err();
-    assert!(said.detail.contains("AiStatusUnknown"), "{said:?}");
+    assert!(
+        said.detail.contains("mark this contact as a person first"),
+        "{said:?}"
+    );
     assert!(
         fx.people.find_by_address(fresh).await.unwrap().is_some(),
         "the person module was asked to propose an entry"

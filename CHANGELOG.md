@@ -6,6 +6,8 @@ Version = tag.
 
 Written with AI help (Claude Sonnet 5.5). A module started without a way to the people now says so once on start (no person data), and the refusal of `group.member.add` names the cause in one plain sentence. No change of the contract.
 
+Installed setup (each module its own process): where no person neighbour is linked, `GroupMaker::make` now also tries the socket of the module person, with a NARROW client that asks only `people.names.get` (display name and the human/AI mark; `person.facts` is not used and not asked). Names show and `group.member.add` is offered again. Only a clear `agent=no` adds a member: open, missing, repeated, garbage, an error or a down line refuse with "mark this contact as a person first"; `supervised` is never read; nothing is cached or stored (the group keeps only the person reference). Say plainly: any local program of this OS user may look up person references, display names and the human/AI mark of the module person, read only. The wire parse stands in one file (`person_names_wire.rs`) until the shared parser of fs-kernel-interfaces is released.
+
 ## 0.3.5
 
 Written with AI help (Claude Sonnet 5.5). The members page of a group now offers `group.member.add`: its page-level `may` was empty, so the Member > add menu line stayed greyed in the fs-groups window. The page lists it for current members only (not for the former-members filter). Nothing else changed. No breaking change, no change of the contract.

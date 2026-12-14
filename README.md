@@ -14,6 +14,8 @@ rights beyond the levels of the own memberships (no grants), the rules for AI he
 Kanidm link, a dialog that picks a person (the parameter is plain text for now). The end-to-end run over the socket against the real
 person service is `tests/end_to_end.rs`; a release has not been built from this repository yet.
 
+**Installed setup, names and the human mark:** where each module runs as its own process, the group module asks the socket of the module person with a narrow client (`people.names.get`: display name and the human/AI mark, nothing else; `person.facts` is not asked). Be aware: any local program of this OS user may look up person references, display names and the human/AI mark of the module person, read only. The group stores only the person reference, never a name. Only a clear "human" answer adds a member; an open or missing mark refuses with "mark this contact as a person first".
+
 **What does NOT belong here:** persons and contact data (module person), the postal address of an organisation (a person profile of
 kind `org`), contracts and pay (a later module), accounts and login (Kanidm, fs-access), the fields of a member's role (their
 owner), resources.
