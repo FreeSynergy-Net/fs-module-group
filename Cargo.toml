@@ -10,18 +10,16 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 
-# dev patch (remove before tag, CLAUDE.md 4b): local clone of fs-kernel-interfaces next/0.7.0 d359f375 PLUS a local-only commit that
-# copies names/ of interfaces main 0.6.19 (branch dev-names-0619; the forward merge is pending), and the local rpc rename series cf6a8a3.
+# dev patch (remove before tag, CLAUDE.md 4b): by git rev, resolvable by CI: fs-kernel-interfaces next/0.7.0 25fb5d99 (names included), fs-kernel-rpc next/0.7.0 ed02d1b6.
 [patch.freesynergy]
-fs-kernel-interfaces = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-interfaces" }
-fs-kernel-module = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-module" }
-fs-kernel-person-directory = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-person-directory" }
-fs-kernel-group-directory = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-group-directory" }
-fs-kernel-registry = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-kernel-registry" }
-fs-kernel-actor-kinds = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-actor-kinds" }
-# fs-rpc of the rpc rename series (local clone of r3 head cf6a8a3, not yet on origin next/0.7.0): the door speaks the 0.7.0 rights (Decide)
-fs-rpc = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-rpc/crates/fs-rpc" }
-fs-kernel-rights = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-rpc/crates/fs-kernel-rights" }
-fs-trusted-path = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-rpc/crates/fs-trusted-path" }
-fs-kernel-decision = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-kernel-decision" }
-fs-kernel-formats = { path = "/srv/FreeSynergy/.scratch/c4/gm-070/fs-kernel-interfaces/crates/fs-kernel-formats" }
+fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-group-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "ed02d1b614747968065f7dcbbef44d53fc7dd6ca" }
+fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "ed02d1b614747968065f7dcbbef44d53fc7dd6ca" }
+fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "ed02d1b614747968065f7dcbbef44d53fc7dd6ca" }
