@@ -66,18 +66,28 @@ impl Maker for GroupMaker {
 
     fn make(&self, start: Start) -> Pin<Box<dyn Future<Output = io::Result<Box<dyn Made>>> + '_>> {
         Box::pin(async move {
-            let made: Box<dyn Made> = match LinkedRoute::connect(start.neighbours()).await {
-                Some(link) => {
+            let made: Box<dyn Made> =
+                if let Some(link) = LinkedRoute::connect(start.neighbours()).await {
                     let route: Arc<dyn PersonRoute> = Arc::new(link);
                     let names = Arc::new(PersonNames::over(Arc::clone(&route)));
                     let facts = Arc::new(PersonFactsClient::over(route));
                     Box::new(build(&start, names, facts).await?)
-                }
-                None => Box::new(build_without_people(&start).await?),
-            };
+                } else {
+                    say_without_people();
+                    Box::new(build_without_people(&start).await?)
+                };
             Ok(made)
         })
     }
+}
+
+/// The one line on stderr (as the service logs its other lines) when the module starts without a way to the people; no person data.
+fn say_without_people() {
+    eprintln!(
+        "{PROVIDER}: started WITHOUT a way to the people: no connected person neighbour answered, so adding members is off \
+         (group.member.add is not offered, names are not shown). Start the module person first and link it as a \
+         neighbour of the group module."
+    );
 }
 
 impl Made for GroupService<LocalGroups> {}
