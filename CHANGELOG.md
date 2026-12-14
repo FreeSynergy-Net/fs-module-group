@@ -2,15 +2,27 @@
 
 Version = tag.
 
-## Unreleased
+## 0.3.3
 
-Security, stricter only (written with AI help, Claude Sonnet 5.5).
+Needs the module person 0.6.3 (`at_least` 0.6.3 in both catalog copies; written with AI help, Claude Sonnet 5.5). 0.3.2 was never tagged: its notes below ship with this version, together with the security notes under "Security, stricter only" here.
+
+Names and the human mark over the read link of the module person:
+
+- A linked program reads the person's names and the human mark through the listed-neighbour read of the module person (`readable_by ["group"]`, data in the person module): `GroupMaker::reads()` declares the kinds `Person` and `PersonFacts`, and `PersonRoute` (socket or read link) stands behind `PersonNames` and `PersonFactsClient`. The service binary still asks the socket of the person service; both ways give the same answers (the record must be the account asked for, a wrong or unparsable answer is "unknown", never a default).
+- Where no neighbour is wired, or the person does not answer on the link, the module has no way to people (`NoPeople`, fail closed): no name is shown, `group.member.add` is not offered, nobody is added.
+- The display name of a person is read when a row is shown, given to the asker in the field `person` of a row of people, and never stored or passed on: no other answer of the group (groups, nestings, requests, invitations, ancestors) and nothing the group keeps carries it (test `tests/linked_route.rs`, with the real person maker).
+- Invitations by address ask people through `PersonLookup` (`fs-person-directory`): an address that more than one entry has is refused (409, nothing is picked, nothing is created). Until the module person answers address questions, an address cannot be invited through the service (`people-unavailable`); the library contract of 0.6.x still has its own people port, which an adapter turns into the role.
+- Pinned to the registry: `fs-interfaces` and `fs-group-directory` 0.6.16, `fs-rpc` 0.6.6, `fs-person-service` 0.6.3.
+
+Say plainly in the release notes: the shipped service has no role book (`NoRoles`), so the admin-group half of the AI rule (an AI or a person of unknown status never holds an admin role) is NOT enforced in production. This is a gap of the library path only until the module person serves roles; the human half (only a named human creates, changes or holds `Manage`) is enforced.
+
+Security, stricter only (written with AI help, Claude Sonnet 5.5):
 
 - Accepting an invitation and approving a nesting request read the sender's CURRENT right in the same transaction as the write: the inviter must still hold `AddMembers` (and `Manage` for the manager role), the requester must still hold `Manage` on the asking side. If not, the invitation is closed as revoked (the request as withdrawn), stored and logged, and the answer is `Forbidden` (`RequestClosed(Withdrawn)` for a request).
 - Accepting an invitation for a person who already holds a membership with another role answers `AlreadyThere(id)` and changes nothing; the same role stays an idempotent `Joined`.
 - One rule, `ai_rule::may_hold`, says who may hold a right: an AI or a person of unknown status never holds `AddMembers`, `RemoveMembers` or `Manage` (refused at grant time with `AgentNotAdmin` or `AiStatusUnknown`, refused at use). A `Manage` grant to a group needs a human among its members at grant time.
 
-## 0.3.2
+## 0.3.2 (never tagged, shipped with 0.3.3)
 
 Security, stricter only (written with AI help, Claude Sonnet 5.5). Every write of the library now asks the SAME rule, `Asker::need_write` (the asker must be a person the facts port names a human, and must hold the right), and an answer asks it again for the person who SENT the waiting thing. Fail closed: an AI, a person of unknown status and a facts port that fails are refused with `Forbidden`, and nothing is written.
 

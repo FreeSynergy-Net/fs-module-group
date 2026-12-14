@@ -1,12 +1,12 @@
 {
   "module": "group",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "contract": "group",
   "contract_version": "0.1.1",
   "scope": "own-contract",
   "form_source_level": 2,
   "provides": ["groups"],
-  "requires": [ { "module": "person", "required": true, "at_least": "0.6.1" } ],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.6.3" } ],
   "kinds": [
     { "kind": "group", "object": "Group", "names": "name", "sets": [ { "set": "records.read", "version": 1 } ] },
     { "kind": "membership", "object": "Membership", "sets": [] },
