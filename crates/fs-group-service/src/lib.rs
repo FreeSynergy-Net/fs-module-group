@@ -36,6 +36,7 @@ mod handler;
 mod invite_cmds;
 mod invite_reads;
 mod invitee;
+mod lookup;
 #[cfg(feature = "maker")]
 mod maker;
 mod member_cmds;
@@ -46,16 +47,18 @@ mod nest_rows;
 mod no_people;
 mod no_roles;
 mod pages;
-#[cfg(feature = "service")]
 mod person_facts;
-#[cfg(feature = "service")]
 mod person_names;
 #[cfg(feature = "service")]
 mod person_owner;
 #[cfg(feature = "service")]
 mod person_place;
+mod person_route;
 mod read_cmds;
 mod reads;
+mod route_linked;
+#[cfg(feature = "service")]
+mod route_socket;
 mod rows;
 mod rules;
 mod scope;
@@ -102,15 +105,18 @@ pub use nest_rows::{
     INVITATION_STATES, MODE_WORDS, ORIGIN_WORDS, REQUEST_STATES, effective_row, invitation_row,
     mode_word, nesting_row, request_row,
 };
-#[cfg(feature = "service")]
-#[cfg(feature = "service")]
 pub use person_facts::{COMMAND_FACTS, Fact, Facts, PersonFactsClient};
+pub use person_names::PersonNames;
 #[cfg(feature = "service")]
-pub use person_names::{PersonNames, person_names};
+pub use person_names::person_names;
 #[cfg(feature = "service")]
 pub use person_owner::person_owner;
 #[cfg(feature = "service")]
 pub use person_place::{PLACE_SETTING, PersonPlace};
+pub use person_route::{PersonRoute, RouteDown};
+pub use route_linked::LinkedRoute;
+#[cfg(feature = "service")]
+pub use route_socket::SocketRoute;
 pub use rows::{STATE_TRASH, group_row, group_whole, member_row, role_word};
 pub use rules::{GroupRules, NO_CONNECTION, NO_RULE, NOT_A_PERSON, NOT_THE_OWNER};
 pub use serve::{

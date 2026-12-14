@@ -18,6 +18,9 @@ use std::sync::Arc;
 
 use fs_group::LocalGroups;
 use fs_group_directory::groups::PersonDirectory;
+use fs_person_directory::PersonLookup;
+
+use crate::lookup::NamesAsLookup;
 use fs_group_directory::groups::shared::PersonRef;
 use fs_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
@@ -39,7 +42,8 @@ type Asking<G> = Box<dyn Fn(&PersonRef) -> Arc<G> + Send + Sync>;
 /// The group module over one provider, the port to the names of people and the rules of who may.
 pub struct GroupCore<G> {
     asking: Asking<G>,
-    pub(crate) names: Arc<dyn PersonDirectory>,
+    /// The people as the consumer role `PersonLookup` (never the stand-in port itself).
+    pub(crate) lookup: Arc<dyn PersonLookup>,
     rules: Box<dyn RightsRules>,
     sample: bool,
     /// Whether there is a way to ask about people at all; without it no name is shown and nobody is offered to be added.
@@ -69,7 +73,7 @@ impl GroupCore<LocalGroups> {
         let asking = Box::new(move |who: &PersonRef| Arc::new(groups.as_actor(who.clone())));
         Self {
             asking,
-            names,
+            lookup: Arc::new(NamesAsLookup::over(names)),
             rules,
             sample: false,
             people: true,
@@ -91,7 +95,7 @@ impl<G: GroupContract> GroupCore<G> {
     ) -> Self {
         Self {
             asking: Box::new(move |_| Arc::clone(&groups)),
-            names,
+            lookup: Arc::new(NamesAsLookup::over(names)),
             rules,
             sample: true,
             people: true,
@@ -112,7 +116,7 @@ impl<G: GroupContract> GroupCore<G> {
 
     /// Who says the names of people for the rows of a request.
     pub(crate) fn shower(&self) -> Shower {
-        Shower::new(Arc::clone(&self.names), self.people)
+        Shower::new(Arc::clone(&self.lookup), self.people)
     }
 
     pub(crate) fn has_people(&self) -> bool {
@@ -199,7 +203,7 @@ impl<G: GroupContract> ModuleCore for GroupCore<G> {
             provider: self.asked(cx),
             sample: self.sample,
             shower: self.shower(),
-            names: Arc::clone(&self.names),
+            lookup: Arc::clone(&self.lookup),
             readings: Rc::clone(&self.readings),
         };
         let Some(handler) = self.commands.get(&c.command) else {

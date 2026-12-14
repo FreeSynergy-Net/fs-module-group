@@ -53,7 +53,7 @@ impl<G: GroupContract> GroupCommand<G> for Send {
                 group_needed(p, c.record.as_deref(), got.get("group"), "group", false).await?;
             let role = role_of(got.get("role").map(String::as_str))?;
             let expires = expires_of(got.get("expires"))?;
-            let invitee = invitee_of(cx, &*unit.names, &got).await?;
+            let invitee = invitee_of(cx, &*unit.lookup, &got).await?;
             let made = p
                 .invite(group, &invitee, role.as_ref(), expires)
                 .await

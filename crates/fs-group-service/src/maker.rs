@@ -1,20 +1,30 @@
 //! The maker of the group module for a program that links it in.
 //!
 //! Pattern: Abstract Factory (`fs_rpc::Maker`, key = provider id) over the one [`build`]. It needs the module `person` made
-//! first (the root learns the owner there); it holds no link to it, so in a linked program no name is shown and nobody can be
-//! added as a member or offered to be ([`NoPeople`](crate::no_people::NoPeople), fail closed). It reads no environment, no user id and no time zone. The catalog is compiled
+//! first (the root learns the owner there) and DECLARES what it reads of it (`reads()`: the kinds `Person` and `PersonFacts`);
+//! the module person lists `group` as a reader (`readable_by`), and only then does the root give the start value the read link.
+//! With the link the names and the human mark come through it ([`LinkedRoute`]); without one (no neighbour wired, or the person
+//! does not answer) no name is shown and nobody can be added as a member or offered to be ([`NoPeople`](crate::no_people::NoPeople),
+//! fail closed). It reads no environment, no user id and no time zone. The catalog is compiled
 //! in from copies inside the crate (`data/`), each held byte for byte equal to the installed file by a test; the words
 //! (`data/texts/`) are packed from `texts/` as the packaging step packs them, held by `tests/packed_texts.rs`.
 
 use std::io;
 use std::pin::Pin;
 
+use std::sync::{Arc, OnceLock};
+
 use fs_group::LocalGroups;
 use fs_kernel_registry::Keyed;
-use fs_rpc::{CatalogFile, Made, Maker, Start};
+use fs_rpc::{CatalogFile, KindSet, Made, Maker, Start};
+use fs_types::{CheckedName as _, KindName};
 
-use crate::build::build_without_people;
+use crate::build::{build, build_without_people};
 use crate::forms::PROVIDER;
+use crate::person_facts::PersonFactsClient;
+use crate::person_names::PersonNames;
+use crate::person_route::{KIND_FACTS, KIND_PERSON, PersonRoute};
+use crate::route_linked::LinkedRoute;
 use crate::service::GroupService;
 
 /// The files an installed module has in its folder, with its packed words (installed below `texts/`). The list is generated.
@@ -41,13 +51,30 @@ impl Maker for GroupMaker {
         &["person"]
     }
 
+    /// The kinds of the module person this module reads over the link of a neighbour (the module person lists `group` as reader).
+    fn reads(&self) -> &KindSet {
+        static READS: OnceLock<KindSet> = OnceLock::new();
+        READS.get_or_init(|| {
+            let kind = |k| KindName::parse(k).expect("the kind constants are well formed names");
+            KindSet::of([kind(KIND_PERSON), kind(KIND_FACTS)])
+        })
+    }
+
     fn catalog(&self) -> &'static [CatalogFile] {
         CATALOG
     }
 
     fn make(&self, start: Start) -> Pin<Box<dyn Future<Output = io::Result<Box<dyn Made>>> + '_>> {
         Box::pin(async move {
-            let made: Box<dyn Made> = Box::new(build_without_people(&start).await?);
+            let made: Box<dyn Made> = match LinkedRoute::connect(start.neighbours()).await {
+                Some(link) => {
+                    let route: Arc<dyn PersonRoute> = Arc::new(link);
+                    let names = Arc::new(PersonNames::over(Arc::clone(&route)));
+                    let facts = Arc::new(PersonFactsClient::over(route));
+                    Box::new(build(&start, names, facts).await?)
+                }
+                None => Box::new(build_without_people(&start).await?),
+            };
             Ok(made)
         })
     }

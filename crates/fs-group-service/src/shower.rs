@@ -1,22 +1,22 @@
 //! The display name of a person for a row, asked from the port when the row is made.
 //!
-//! Pattern: Proxy (over the port `PersonDirectory`) – one question per person, never stored; a person the port does not know shows her
+//! Pattern: Proxy (over the role `PersonLookup`) – one question per person, never stored; a person the port does not know shows her
 //! reference, and a module with no way to the people shows no name (an empty text, never the reference as a name).
 
 use std::sync::Arc;
 
-use fs_group_directory::groups::PersonDirectory;
 use fs_group_directory::groups::shared::PersonRef;
+use fs_person_directory::PersonLookup;
 
 /// Who says the names for the rows of one request.
 #[derive(Clone)]
 pub(crate) struct Shower {
-    names: Arc<dyn PersonDirectory>,
+    names: Arc<dyn PersonLookup>,
     people: bool,
 }
 
 impl Shower {
-    pub fn new(names: Arc<dyn PersonDirectory>, people: bool) -> Self {
+    pub fn new(names: Arc<dyn PersonLookup>, people: bool) -> Self {
         Self { names, people }
     }
 
@@ -30,6 +30,6 @@ impl Shower {
             .await
             .ok()
             .flatten()
-            .map(|(name, _)| name)
+            .map(|shown| shown.name().to_owned())
     }
 }

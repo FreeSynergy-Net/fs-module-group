@@ -29,7 +29,7 @@ use crate::nest_cmds;
 use crate::read_cmds::{Get, List, Search};
 use crate::scope::{OpenReading, Readings};
 use crate::shower::Shower;
-use fs_group_directory::groups::PersonDirectory;
+use fs_person_directory::PersonLookup;
 
 /// What a command works on: the provider asked as the person of this request, and whether it is the sample data.
 pub(crate) struct Unit<G> {
@@ -37,7 +37,7 @@ pub(crate) struct Unit<G> {
     pub sample: bool,
     /// The names of people for the rows, and the port a proposal for an address goes through.
     pub shower: Shower,
-    pub names: Arc<dyn PersonDirectory>,
+    pub lookup: Arc<dyn PersonLookup>,
     /// The scopes beyond `groups` and `members`, by head.
     pub readings: Rc<Readings<G>>,
 }

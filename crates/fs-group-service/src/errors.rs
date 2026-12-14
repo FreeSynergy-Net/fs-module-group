@@ -66,3 +66,24 @@ pub fn refusal_of(e: &Error) -> Refusal {
         other => refuse("rejected", 422, format!("refused: {other:?}")),
     }
 }
+
+/// An error of the role `PersonLookup` as the refusal of the module contract: a person line that is down is a known limit, an
+/// address of several holders is a conflict, nothing else is passed on in words.
+#[must_use]
+pub fn refusal_of_lookup(e: &fs_person_directory::Error) -> Refusal {
+    use fs_person_directory::Error as Lookup;
+    match e {
+        Lookup::Unavailable(_) => refuse(
+            "people-unavailable",
+            503,
+            "the module person cannot be asked, so nobody can be added",
+        ),
+        Lookup::AmbiguousAddress(_) => refuse(
+            "rejected",
+            409,
+            "this address belongs to more than one entry: nobody is invited by it",
+        ),
+        Lookup::Forbidden { .. } => refuse("forbidden", 403, "not allowed"),
+        _ => refuse("rejected", 422, "the module person refused the address"),
+    }
+}

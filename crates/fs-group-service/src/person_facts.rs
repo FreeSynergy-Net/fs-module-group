@@ -1,22 +1,26 @@
 //! What the module person knows about a person: the human mark and the supervised mark, read when asked (never stored here).
 //!
-//! Pattern: Adapter – `PersonFactsClient` is the port `PersonFacts` (contract `groups`) over the READ command `person.facts` of the
-//! service of the module person (`FormSource.invoke`, the person ref as the record, as `person.update` takes it). The answer is
+//! Pattern: Adapter – `PersonFactsClient` is the port `PersonFacts` (contract `groups`) over a [`PersonRoute`] to the module person
+//! (the read command `person.facts` of its service, or the record of the kind `PersonFacts` on the read link of a linked program). The answer is
 //! parsed ONCE at this edge into the closed object [`Facts`] (`Fact` = yes | no | unknown); nothing above sees text.
 //! FAIL CLOSED: an answer that does not parse, a line that is down, a missing person or any refusal is `Ok(None)` for BOTH
 //! questions (unreadable, never `Some(false)`); the store reads `None` as "may not". Limits, said honestly: the mark protects only
 //! against honest AIs (ADR 0054; whoever attacks does not mark itself), and `supervised` is always `unknown` until the module
 //! person has the supervised mark (card AK-7, ADR 0095 point 14). Deviation: the line is opened per question on a thread of its
-//! own (see `person_place`); the wire text is `agent=<fact> supervised=<fact>`.
+//! own (see `route_socket`); the wire text is `agent=<fact> supervised=<fact>`.
 
 use std::str::FromStr;
+use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::{BasicValue as _, PersonRef};
+use fs_group_directory::groups::shared::PersonRef;
 use fs_group_directory::groups::{PersonFacts, Result};
-use fs_interfaces::formsource_capnp::form_source;
 
-use crate::person_place::{PersonPlace, ask_blocking};
+#[cfg(feature = "service")]
+use crate::person_place::PersonPlace;
+use crate::person_route::PersonRoute;
+#[cfg(feature = "service")]
+use crate::route_socket::SocketRoute;
 
 /// The read command of the module person this adapter asks.
 pub const COMMAND_FACTS: &str = "person.facts";
@@ -90,52 +94,28 @@ impl FromStr for Facts {
     }
 }
 
-/// The facts about people, asked from the service of the module person.
+/// The facts about people, asked from the module person over a route.
 pub struct PersonFactsClient {
-    place: PersonPlace,
+    route: Arc<dyn PersonRoute>,
 }
 
 impl PersonFactsClient {
-    /// The facts over the service at `place`.
+    /// The facts over the service at `place` (its socket).
+    #[cfg(feature = "service")]
     #[must_use]
     pub fn new(place: PersonPlace) -> Self {
-        Self { place }
+        Self::over(Arc::new(SocketRoute::new(place)))
     }
 
-    /// The facts of `id` over a line that is up; `None` for every refusal or answer that does not parse.
-    pub(crate) async fn read(client: &form_source::Client, id: &str) -> Option<Facts> {
-        let mut request = client.invoke_request();
-        {
-            let mut p = request.get();
-            p.set_command(COMMAND_FACTS);
-            p.set_record(id);
-            let _ = p.init_args(0);
-        }
-        let answer = request.send().promise.await.ok()?;
-        let answer = answer.get().ok()?;
-        if answer.get_failed() {
-            return None;
-        }
-        let text = answer.get_result().ok()?.get_text().ok()?;
-        text.to_str().ok()?.parse().ok()
+    /// The facts over `route`.
+    #[must_use]
+    pub fn over(route: Arc<dyn PersonRoute>) -> Self {
+        Self { route }
     }
 
-    async fn ask(&self, id: String) -> Option<Facts> {
-        let single = self.place.connect().await.ok()?;
-        Self::read(&single.connection.client, &id).await
-    }
-
+    /// The facts of `person`; `None` where the route is down or the module person does not know her (unreadable, never `No`).
     async fn facts(&self, person: &PersonRef) -> Option<Facts> {
-        let id = person.id.canonical();
-        let me = Self::new(self.place.clone());
-        tokio::task::spawn_blocking(move || {
-            ask_blocking(|| async { Ok(me.ask(id).await) })
-                .ok()
-                .flatten()
-        })
-        .await
-        .ok()
-        .flatten()
+        self.route.facts_of(&person.id).await.ok().flatten()
     }
 }
 

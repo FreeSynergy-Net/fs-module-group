@@ -134,7 +134,7 @@ pub struct Answer {
 }
 
 /// A connection to one service.
-pub struct Wire(pub form_source::Client, Box<dyn std::any::Any>);
+pub struct Wire(pub form_source::Client, pub Box<dyn std::any::Any>);
 
 /// One record of a page: its id and its values by field name.
 pub type Row = (String, Vec<(String, String)>);
