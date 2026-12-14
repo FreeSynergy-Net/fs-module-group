@@ -7,7 +7,9 @@ mod common;
 
 use common::{Fx, draft};
 use fs_kernel_group_directory::groups::shared::ObjectId;
-use fs_kernel_group_directory::groups::{Error, GroupMemberships, GroupRecords, MemberFilter, Missing};
+use fs_kernel_group_directory::groups::{
+    Error, GroupMemberships, GroupRecords, MemberFilter, Missing,
+};
 
 fn not_found_group<T: std::fmt::Debug>(r: &Result<T, Error>, id: ObjectId) -> bool {
     matches!(r, Err(Error::NotFound(Missing::Group(g))) if *g == id)

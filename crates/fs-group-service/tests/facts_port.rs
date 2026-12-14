@@ -11,8 +11,8 @@ mod wire;
 use std::path::Path;
 use std::time::Duration;
 
-use fs_kernel_group_directory::groups::PersonFacts;
 use fs_group_service::{Fact, Facts, PersonFactsClient, PersonPlace};
+use fs_kernel_group_directory::groups::PersonFacts;
 use fs_rpc::SingleTimes;
 use wire::fake_person::{GARBAGE, REFUSED, adapter, answer, people, person};
 

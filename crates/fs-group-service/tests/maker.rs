@@ -5,8 +5,8 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use fs_kernel_group_directory::FakePeople;
 use fs_group_service::{GroupMaker, PROVIDER, build, maker};
+use fs_kernel_group_directory::FakePeople;
 use fs_rpc::{AllBots, Maker as _, Start};
 use tokio::task::LocalSet;
 

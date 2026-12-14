@@ -6,6 +6,7 @@
 
 mod common;
 
+use fs_kernel_interfaces::object::Keyed as _;
 use std::path::PathBuf;
 
 use common::{Fx, invoke};
@@ -186,7 +187,7 @@ async fn every_capability_of_the_file_is_served_and_nothing_else_is() {
     for key in keys() {
         let said = invoke(&fx.core, &fx.me, &key, "", &[]).await;
         // An empty call is refused for its arguments, never as "no such command".
-        let kind = said.err().map(|r| r.kind);
+        let kind = said.err().map(|r| r.kind().key().to_owned());
         assert_ne!(
             kind.as_deref(),
             Some("unknown-command"),
@@ -194,7 +195,7 @@ async fn every_capability_of_the_file_is_served_and_nothing_else_is() {
         );
     }
     let none = invoke(&fx.core, &fx.me, "group.nothing", "", &[]).await;
-    assert_eq!(none.unwrap_err().kind, "unknown-command");
+    assert_eq!(none.unwrap_err().kind().key(), "unknown-command");
     for offered in MAY_SET
         .iter()
         .chain(&MAY_GROUP)

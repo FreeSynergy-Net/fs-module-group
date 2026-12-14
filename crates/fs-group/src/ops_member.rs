@@ -7,9 +7,9 @@
 
 use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
 use fs_kernel_group_directory::groups::{
-    Error, HistoryKind, Membership, Missing, PersonDirectory, PersonFacts, Result, Right, RoleRef,
-    Unreachable,
+    Error, HistoryKind, Membership, Missing, PersonFacts, Result, Right, RoleRef, Unreachable,
 };
+use fs_kernel_person_directory::PersonLookup;
 use fs_objects::v5::envelope;
 
 use crate::as2::MEMBERSHIP_TYPE;
@@ -26,7 +26,7 @@ use crate::tx::Tx;
 
 /// The ports `add` asks: the people (names; optional) and the facts (who is a human; always there).
 pub struct Ports<'a> {
-    pub people: Option<&'a dyn PersonDirectory>,
+    pub people: Option<&'a dyn PersonLookup>,
     pub facts: &'a dyn PersonFacts,
 }
 
@@ -92,7 +92,12 @@ pub async fn check_joiner(ports: &Ports<'_>, group: ObjectId, person: &PersonRef
     let Some(book) = ports.people else {
         return Err(Error::Unavailable(Unreachable::People));
     };
-    if book.display(person).await?.is_none() {
+    if book
+        .display(person)
+        .await
+        .map_err(|_| Error::Unavailable(Unreachable::People))?
+        .is_none()
+    {
         return Err(Error::NotFound(Missing::Person(person.id.clone())));
     }
     // Only a person the facts port names as a human joins: an AI never, an unknown status or a failing port: refused, not labelled.

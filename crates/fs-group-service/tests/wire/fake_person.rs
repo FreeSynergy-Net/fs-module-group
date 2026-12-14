@@ -10,9 +10,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use capnp_rpc::new_client;
+use fs_group_service::{COMMAND_FACTS, PersonFactsClient, PersonPlace};
 use fs_kernel_group_directory::FakePeople;
 use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef};
-use fs_group_service::{COMMAND_FACTS, PersonFactsClient, PersonPlace};
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::{ServerIdentity, Serving, Shared, run_until_signal_serving};
 

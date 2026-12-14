@@ -3,8 +3,8 @@
 //!
 //! Pattern: Scenario test over the Abstract Factory `fs_rpc::Maker`, spoken to over the capability of one connection.
 
-use fs_kernel_group_directory::FakePeople;
 use fs_group_service::maker;
+use fs_kernel_group_directory::FakePeople;
 use fs_kernel_interfaces::common_capnp::cursor;
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::Actor;

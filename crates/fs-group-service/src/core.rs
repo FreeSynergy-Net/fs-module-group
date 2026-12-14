@@ -17,10 +17,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_group::LocalGroups;
-use fs_kernel_group_directory::groups::PersonDirectory;
 use fs_kernel_person_directory::PersonLookup;
 
-use crate::lookup::NamesAsLookup;
 use fs_kernel_group_directory::groups::shared::PersonRef;
 use fs_kernel_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
@@ -67,13 +65,13 @@ impl GroupCore<LocalGroups> {
     #[must_use]
     pub fn local(
         groups: Arc<LocalGroups>,
-        names: Arc<dyn PersonDirectory>,
+        names: Arc<dyn PersonLookup>,
         rules: Box<dyn RightsRules>,
     ) -> Self {
         let asking = Box::new(move |who: &PersonRef| Arc::new(groups.as_actor(who.clone())));
         Self {
             asking,
-            lookup: Arc::new(NamesAsLookup::over(names)),
+            lookup: names,
             rules,
             sample: false,
             people: true,
@@ -90,12 +88,12 @@ impl<G: GroupContract> GroupCore<G> {
     #[must_use]
     pub fn sample(
         groups: Arc<G>,
-        names: Arc<dyn PersonDirectory>,
+        names: Arc<dyn PersonLookup>,
         rules: Box<dyn RightsRules>,
     ) -> Self {
         Self {
             asking: Box::new(move |_| Arc::clone(&groups)),
-            lookup: Arc::new(NamesAsLookup::over(names)),
+            lookup: names,
             rules,
             sample: true,
             people: true,

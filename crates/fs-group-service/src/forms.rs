@@ -68,11 +68,7 @@ pub(crate) fn served(form: &str) -> Option<Served> {
 
 /// A refusal of `kind` (without the prefix of the wire), with its status and a reason for people.
 pub(crate) fn refuse(kind: &str, status: u16, detail: impl Into<String>) -> Refusal {
-    let mut r = Refusal::default();
-    kind.clone_into(&mut r.kind);
-    r.status = status;
-    r.detail = detail.into();
-    r
+    Refusal::from_wire(kind, status, &detail.into(), None)
 }
 
 /// What the module offers on the SET of groups (a new group): the write commands it serves.

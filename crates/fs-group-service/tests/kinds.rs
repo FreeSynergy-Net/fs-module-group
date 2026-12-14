@@ -5,6 +5,7 @@
 
 use fs_group_service::type_registry;
 use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_interfaces::object::CheckedName as _;
 use fs_kernel_module::{
     CommandKind, UnsaidField, check_kind_names, check_param_fields, check_sets, read_commands,
     read_kinds,
@@ -21,11 +22,17 @@ fn the_kinds_keep_the_kit_rows() {
     let commands = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
     assert_eq!(kinds.len(), 5);
     let group = &kinds[0];
-    assert_eq!(group.object.as_deref(), Some("Group"));
+    assert_eq!(group.object.as_ref().map(|k| k.as_str()), Some("Group"));
     assert_eq!(group.names.as_deref(), Some("name"));
     let membership = &kinds[1];
-    assert_eq!(membership.object.as_deref(), Some("Membership"));
-    let objects: Vec<_> = kinds[2..].iter().map(|k| k.object.as_deref()).collect();
+    assert_eq!(
+        membership.object.as_ref().map(|k| k.as_str()),
+        Some("Membership")
+    );
+    let objects: Vec<_> = kinds[2..]
+        .iter()
+        .map(|k| k.object.as_ref().map(|o| o.as_str()))
+        .collect();
     assert_eq!(
         objects,
         [Some("Nesting"), Some("NestingRequest"), Some("Invitation")]

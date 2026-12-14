@@ -6,8 +6,19 @@
 mod common;
 
 use common::{Fx, invoke, mail, rows_of, text, who};
-use fs_kernel_group_directory::groups::{PersonDirectory as _, Visibility};
 use fs_group_service::record_id;
+use fs_kernel_group_directory::groups::Visibility;
+use fs_kernel_interfaces::object::Keyed as _;
+use fs_kernel_person_directory::{AddressMatch, ContactAddress, PersonLookup as _};
+
+/// Whether the people book knows exactly one holder of `address`.
+async fn known_address(fx: &Fx, address: &str) -> bool {
+    let address = ContactAddress::parse(address).unwrap();
+    matches!(
+        fx.people.find_by_address(&address).await.unwrap(),
+        AddressMatch::Found(_)
+    )
+}
 
 #[tokio::test]
 async fn an_address_is_proposed_first_and_never_kept_as_a_free_address() {
@@ -33,7 +44,7 @@ async fn an_address_is_proposed_first_and_never_kept_as_a_free_address() {
     // an address nobody has: an entry is proposed first; with no word yet whether it is a human the contract refuses to invite
     // it (fail closed), but the entry is there as proposed, and the address is never kept as a free address
     let fresh = "mailto:new.person@example.org";
-    assert!(fx.people.find_by_address(fresh).await.unwrap().is_none());
+    assert!(!known_address(&fx, fresh).await);
     let said = invoke(
         &fx.core,
         &fx.me,
@@ -44,11 +55,12 @@ async fn an_address_is_proposed_first_and_never_kept_as_a_free_address() {
     .await
     .unwrap_err();
     assert!(
-        said.detail.contains("mark this contact as a person first"),
+        said.detail()
+            .contains("mark this contact as a person first"),
         "{said:?}"
     );
     assert!(
-        fx.people.find_by_address(fresh).await.unwrap().is_some(),
+        known_address(&fx, fresh).await,
         "the person module was asked to propose an entry"
     );
     let rows = rows_of(&fx.core, &fx.me, &format!("invitations?group={g}"))
@@ -68,7 +80,7 @@ async fn an_address_is_proposed_first_and_never_kept_as_a_free_address() {
         let said = invoke(&fx.core, &fx.me, "invitation.send", "", &args)
             .await
             .unwrap_err();
-        assert_eq!(said.kind, "bad-arguments", "{args:?}");
+        assert_eq!(said.kind().key(), "bad-arguments", "{args:?}");
     }
     // a person reference nobody knows cannot be proposed (she has no address): not found
     let nobody = "urn:uuid:00000000-0000-4000-8000-0000000000aa";
@@ -81,7 +93,7 @@ async fn an_address_is_proposed_first_and_never_kept_as_a_free_address() {
     )
     .await
     .unwrap_err();
-    assert_eq!(said.kind, "unknown-record");
+    assert_eq!(said.kind().key(), "unknown-record");
 }
 
 #[tokio::test]
@@ -101,7 +113,7 @@ async fn sending_needs_the_right_to_add_members() {
     )
     .await
     .unwrap_err();
-    assert_eq!(said.kind, "forbidden");
+    assert_eq!(said.kind().key(), "forbidden");
     // the invitations of a group are for those who may read it (the contract's right, asked once by the provider)
     let listed = invoke(
         &fx.core,
@@ -112,5 +124,5 @@ async fn sending_needs_the_right_to_add_members() {
     )
     .await
     .unwrap_err();
-    assert_eq!(listed.kind, "forbidden");
+    assert_eq!(listed.kind().key(), "forbidden");
 }

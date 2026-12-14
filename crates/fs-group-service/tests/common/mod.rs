@@ -8,24 +8,40 @@
 use std::sync::Arc;
 
 use fs_group::{Clock, LocalGroups};
+use fs_group_service::GroupCore;
 use fs_kernel_group_directory::FakePeople;
 use fs_kernel_group_directory::groups::shared::PersonRef;
 use fs_kernel_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
-use fs_group_service::GroupCore;
+use fs_kernel_interfaces::decision::{Decide, Ruling};
 use fs_kernel_interfaces::module::{
-    Actor, Applied, Ask, Caller, Context, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery,
-    Refusal, RightsRules, Value, Verdict,
+    Actor, Allowed, Applied, Ask, Caller, Context, Denied, HiddenReason, ModuleCore, ModuleRead,
+    Page, PageQuery, Refusal, RevisionToken, RightsRules, Value, Verdict,
 };
-use fs_kernel_interfaces::object::Command;
+use fs_kernel_interfaces::object::{CheckedName as _, Command, CommandKey, KindName};
 use fs_types::Utc;
+
+/// The command `key` on the kind Group, as the wrapper would build it.
+pub fn group_command(activity: &str, key: &str) -> Command {
+    Command::new(
+        KindName::parse("Group").unwrap(),
+        activity,
+        &CommandKey::parse(key).unwrap(),
+    )
+}
 
 /// Rights that allow everybody: the provider's own rights then decide (what the per-request actor is for).
 pub struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _ask: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl Decide<Ask<'_>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _ask: &Ask<'_>) -> Verdict {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
         None
     }
@@ -119,7 +135,7 @@ where
     G: fs_group_service::GroupContract,
 {
     // What the wrapper would hand the core; the kind and activity play no part below the door.
-    let mut sent = Command::new("Group", "Update", command);
+    let mut sent = group_command("Update", command);
     sent.what.record = (!record.is_empty()).then(|| record.to_owned());
     sent.what.args = args.iter().map(|(k, v)| Value::new(k, v)).collect();
     core.apply(&sent.stamped_by_connection(ctx(who), Utc::from_millis(0)))
@@ -137,9 +153,9 @@ pub async fn invoke_expect<G>(
 where
     G: fs_group_service::GroupContract,
 {
-    let mut sent = Command::new("Group", "Update", command);
+    let mut sent = group_command("Update", command);
     sent.what.args = args.iter().map(|(k, v)| Value::new(k, v)).collect();
-    sent.what.expect = expect.map(str::to_owned);
+    sent.what.expect = expect.and_then(RevisionToken::from_wire_text);
     core.apply(&sent.stamped_by_connection(ctx(who), Utc::from_millis(0)))
         .await
 }
@@ -159,7 +175,11 @@ where
 }
 
 /// A group of `owner`'s own making (she becomes its owner), visible to everyone.
-pub async fn made_by(fx: &Fx, owner: &PersonRef, name: &str) -> fs_kernel_group_directory::groups::Group {
+pub async fn made_by(
+    fx: &Fx,
+    owner: &PersonRef,
+    name: &str,
+) -> fs_kernel_group_directory::groups::Group {
     let draft = GroupDraft {
         name: name.to_owned(),
         kind: Some("Team".to_owned()),

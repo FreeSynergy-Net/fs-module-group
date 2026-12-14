@@ -169,18 +169,26 @@ mod tests {
     use fs_kernel_group_directory::FakePeople;
     use fs_kernel_group_directory::groups::shared::BasicValue as _;
     use fs_kernel_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
+    use fs_kernel_interfaces::decision::{Decide, Ruling};
     use fs_kernel_interfaces::module::{
-        Actor, Ask, Caller, Context, HiddenReason, ModuleRead, PageQuery, RightsRules, Verdict,
+        Actor, Allowed, Ask, Caller, Context, Denied, HiddenReason, ModuleRead, PageQuery,
+        RightsRules, Verdict,
     };
 
     use crate::core::GroupCore;
 
     struct AllowAll;
 
-    impl RightsRules for AllowAll {
-        fn may(&self, _ask: &Ask<'_>) -> Verdict {
-            Verdict::Allow
+    impl Decide<Ask<'_>> for AllowAll {
+        type Yes = Allowed;
+        type No = Denied;
+
+        fn decide(&self, _ask: &Ask<'_>) -> Verdict {
+            Ruling::Yes(Allowed::new())
         }
+    }
+
+    impl RightsRules for AllowAll {
         fn hidden(&self, _who: &Context, _record: &str, _field: &str) -> Option<HiddenReason> {
             None
         }

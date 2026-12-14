@@ -77,6 +77,11 @@ const PENDING: [Pending; 7] = [
     },
 ];
 
+/// The rule texts of a report, to compare with the pending list.
+fn texts<T: AsRef<str>>(rules: &[T]) -> Vec<String> {
+    rules.iter().map(|r| r.as_ref().to_owned()).collect()
+}
+
 fn expected(entry: Option<Entry>) -> Vec<String> {
     PENDING
         .iter()
@@ -96,10 +101,18 @@ fn every_pending_rule_names_its_reason() {
 #[tokio::test]
 async fn the_whole_run_skips_exactly_the_pending_list() {
     let report = run_conformance(&Local(Fx::new().await)).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.unverifiable.is_empty(), "{:#?}", report.unverifiable);
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(
+        report.unverifiable().is_empty(),
+        "{:#?}",
+        report.unverifiable()
+    );
     assert_eq!(
-        report.skipped,
+        texts(report.skipped()),
         expected(None),
         "the pending list and the skipped rules differ"
     );
@@ -109,37 +122,53 @@ async fn the_whole_run_skips_exactly_the_pending_list() {
 #[tokio::test]
 async fn nestings_entry_skips_exactly_its_pending_rules_and_checks_the_rest() {
     let report = run_group_nestings(&Local(Fx::new().await)).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert_eq!(report.skipped, expected(Some(Entry::Nestings)));
     assert!(
-        report.checked > 60,
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert_eq!(texts(report.skipped()), expected(Some(Entry::Nestings)));
+    assert!(
+        report.checked() > 60,
         "the nesting rules ran: {}",
-        report.checked
+        report.checked()
     );
 }
 
 #[tokio::test]
 async fn invitations_entry_runs_every_invitation_rule() {
     let report = run_group_invitations(&Local(Fx::new().await)).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert!(report.skipped.is_empty(), "{:#?}", report.skipped);
     assert!(
-        report.checked > 20,
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert!(report.skipped().is_empty(), "{:#?}", report.skipped());
+    assert!(
+        report.checked() > 20,
         "the invitation rules ran: {}",
-        report.checked
+        report.checked()
     );
 }
 
 #[tokio::test]
 async fn rights_entry_skips_exactly_its_pending_rules() {
     let report = run_group_rights(&Local(Fx::new().await)).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert_eq!(report.skipped, expected(Some(Entry::Rights)));
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert_eq!(texts(report.skipped()), expected(Some(Entry::Rights)));
 }
 
 #[tokio::test]
 async fn log_entry_skips_exactly_its_pending_rules() {
     let report = run_group_log(&Local(Fx::new().await)).await;
-    assert!(report.failures.is_empty(), "failed: {:#?}", report.failures);
-    assert_eq!(report.skipped, expected(Some(Entry::Log)));
+    assert!(
+        report.failures().is_empty(),
+        "failed: {:#?}",
+        report.failures()
+    );
+    assert_eq!(texts(report.skipped()), expected(Some(Entry::Log)));
 }

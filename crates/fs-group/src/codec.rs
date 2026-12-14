@@ -3,7 +3,9 @@
 //! Pattern: Adapter (typed values and errors across the border; a value that cannot be read back is never guessed).
 
 use fs_kernel_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef, Utc};
-use fs_kernel_group_directory::groups::{Error, Missing, NestingMode, Result, StorageKind, Visibility};
+use fs_kernel_group_directory::groups::{
+    Error, Missing, NestingMode, Result, StorageKind, Visibility,
+};
 use fs_objects::v5;
 use turso::Value;
 

@@ -5,7 +5,9 @@
 //! not for a list of traits. Every provider that implements the four is one (blanket impl): `LocalGroups` and the sample data
 //! `FakeGroups`. Deviation: none.
 
-use fs_kernel_group_directory::groups::{GroupInvitations, GroupMemberships, GroupNestings, GroupRecords};
+use fs_kernel_group_directory::groups::{
+    GroupInvitations, GroupMemberships, GroupNestings, GroupRecords,
+};
 
 /// The contract of the module: the four traits in one bound.
 pub trait GroupContract:

@@ -154,7 +154,10 @@ pub async fn list(
 ///
 /// # Errors
 /// `Storage` for the engine or a damaged row.
-pub async fn get(c: &Tx<'_>, id: ObjectId) -> Result<Option<fs_kernel_group_directory::groups::Group>> {
+pub async fn get(
+    c: &Tx<'_>,
+    id: ObjectId,
+) -> Result<Option<fs_kernel_group_directory::groups::Group>> {
     Ok(load(c, id)
         .await?
         .filter(|r| r.deleted.is_none())

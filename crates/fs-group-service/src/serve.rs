@@ -10,8 +10,9 @@ use std::io::{self, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
-use fs_kernel_group_directory::groups::{PersonDirectory, PersonFacts};
+use fs_kernel_group_directory::groups::PersonFacts;
 use fs_kernel_interfaces::owner::LocalOwner;
+use fs_kernel_person_directory::PersonLookup;
 use fs_rpc::{
     FixedPerson, OsUserIsPerson, Ports, ServerIdentity, ServerOptions, Serving, Start,
     default_data_dir, run_until_signal_serving,
@@ -66,7 +67,7 @@ fn take_sample(args: Vec<OsString>) -> (bool, Vec<OsString>) {
 pub fn serve_command(
     args: impl IntoIterator<Item = OsString>,
     owner: &dyn LocalOwner,
-    names: &Arc<dyn PersonDirectory>,
+    names: &Arc<dyn PersonLookup>,
     facts: &Arc<dyn PersonFacts>,
 ) -> i32 {
     serve_with(args, owner, names, facts, &mut io::stderr())
@@ -77,7 +78,7 @@ pub fn serve_command(
 pub fn serve_with(
     args: impl IntoIterator<Item = OsString>,
     owner: &dyn LocalOwner,
-    names: &Arc<dyn PersonDirectory>,
+    names: &Arc<dyn PersonLookup>,
     facts: &Arc<dyn PersonFacts>,
     err: &mut dyn Write,
 ) -> i32 {
@@ -96,7 +97,7 @@ pub fn serve_with(
 pub fn serve_waiting(
     args: impl IntoIterator<Item = OsString>,
     owner: &dyn LocalOwner,
-    names: &Arc<dyn PersonDirectory>,
+    names: &Arc<dyn PersonLookup>,
     facts: &Arc<dyn PersonFacts>,
     err: &mut dyn Write,
     (every, within): (Duration, Duration),
@@ -121,7 +122,7 @@ pub fn serve_waiting(
         run_until_signal_serving(&socket, serving, || async move {
             let sample = fs_kernel_group_directory::sample();
             let me = sample.groups.asker();
-            let people: Arc<dyn PersonDirectory> = sample.people.clone();
+            let people: Arc<dyn PersonLookup> = sample.people.clone();
             let ports = Ports::new(OsUserIsPerson, FixedPerson(me.clone()));
             let core = GroupCore::sample(
                 Arc::new(sample.groups),

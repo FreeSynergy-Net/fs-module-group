@@ -4,17 +4,20 @@
 
 mod common;
 
+use fs_kernel_interfaces::object::Keyed as _;
 use std::collections::BTreeSet;
 
 use common::{Fx, ctx, invoke};
+use fs_group_service::{GroupCore, GroupRules, NOT_A_PERSON, NOT_THE_OWNER};
 use fs_kernel_group_directory::groups::Visibility;
 use fs_kernel_group_directory::groups::shared::BasicValue as _;
 use fs_kernel_group_directory::groups::shared::PersonRef;
-use fs_group_service::{GroupCore, GroupRules, NOT_A_PERSON, NOT_THE_OWNER};
+use fs_kernel_interfaces::decision::{Decide as _, Ruling, Why as _};
+use fs_kernel_interfaces::module::RightsRules as _;
 use fs_kernel_interfaces::module::{
-    Actor, Ask, Caller, Connection, Context, ModuleCore as _, ModuleRead as _, RightsRules as _,
-    Verdict,
+    Actor, Ask, Caller, Connection, Context, ModuleCore as _, ModuleRead as _,
 };
+use fs_kernel_interfaces::object::CheckedName as _;
 use fs_kernel_interfaces::object::ProfileRef;
 
 const WRITES: [&str; 15] = [
@@ -47,9 +50,9 @@ fn seat(actor: Actor, who: &PersonRef) -> (Context, Connection) {
 
 fn reason(rules: &GroupRules, who: &Context, command: &str) -> Option<String> {
     let ask = Ask::new(who, command, None, fs_types::Utc::from_millis(0));
-    match rules.may(&ask) {
-        Verdict::Allow => None,
-        Verdict::Deny { reason, .. } => Some(reason),
+    match rules.decide(&ask) {
+        Ruling::Yes(_) => None,
+        Ruling::No(denied) => Some(denied.code().as_str().to_owned()),
         other => panic!("{other:?}"),
     }
 }
@@ -94,7 +97,7 @@ async fn every_write_is_declared_for_people_only_and_no_read_is() {
     for command in WRITES {
         for who in [&bot, &run] {
             let said = declared.admit(command, who).unwrap_err();
-            assert_eq!(said.status, 403, "{command}");
+            assert_eq!(said.status().code(), 403, "{command}");
         }
     }
 }
@@ -144,14 +147,14 @@ async fn without_the_people_nobody_is_added() {
     .await
     .unwrap_err();
     assert_eq!(
-        (said.kind.as_str(), said.status),
+        (said.kind().key(), said.status().code()),
         ("people-unavailable", 503)
     );
     assert!(
-        said.detail
+        said.detail()
             .starts_with("no way to the people: the person module is not linked"),
         "the refusal names the cause: {}",
-        said.detail
+        said.detail()
     );
 }
 
