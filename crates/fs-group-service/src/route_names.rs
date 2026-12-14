@@ -9,7 +9,7 @@
 //! `SocketRoute`, every question runs on a thread and runtime of its own (`ask_blocking`).
 
 use async_trait::async_trait;
-use fs_interfaces::object::Answer;
+use fs_kernel_interfaces::object::Answer;
 use fs_types::{BasicValue as _, Reference};
 
 use crate::person_facts::{Fact, Facts};

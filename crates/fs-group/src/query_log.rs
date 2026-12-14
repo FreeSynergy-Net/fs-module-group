@@ -3,8 +3,8 @@
 //! Pattern: Query object (the cursor is the id of the last entry given; ids of the layer only grow, so "after the cursor" is
 //! "newer"). The history needs `Read` at the group; the stream shows only what the asker may read, and tells an edge once.
 
-use fs_group_directory::groups::shared::{ObjectId, Page, Place};
-use fs_group_directory::groups::{Change, Error, HistoryEntry, Result, Right};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Page, Place};
+use fs_kernel_group_directory::groups::{Change, Error, HistoryEntry, Result, Right};
 
 use crate::asker::Asker;
 use crate::codec::{get_text, id_value, text};
@@ -133,7 +133,7 @@ async fn shown(
     c: &Tx<'_>,
     a: &Asker<'_>,
     logged: &Logged,
-) -> Result<Option<fs_group_directory::groups::ChangeKind>> {
+) -> Result<Option<fs_kernel_group_directory::groups::ChangeKind>> {
     let Some(change) = logged.change() else {
         return Ok(None);
     };

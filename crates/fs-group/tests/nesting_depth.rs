@@ -7,15 +7,15 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Error, GroupNestings, GroupRecords, NestOutcome, NestingMode};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{Error, GroupNestings, GroupRecords, NestOutcome, NestingMode};
 
 async fn linked(
     groups: &fs_group::LocalGroups,
     child: ObjectId,
     parent: ObjectId,
     mode: NestingMode,
-) -> fs_group_directory::groups::Nesting {
+) -> fs_kernel_group_directory::groups::Nesting {
     match groups.request_nesting(child, parent, mode).await.unwrap() {
         NestOutcome::Linked(e) => e,
         NestOutcome::Requested(_) => panic!("a request, not an edge"),

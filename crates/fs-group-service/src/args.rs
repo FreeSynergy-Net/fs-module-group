@@ -7,10 +7,10 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::MemberFilter;
-use fs_group_directory::groups::shared::{BasicValue as _, ObjectId, Reference};
-use fs_group_directory::{id_of_reference, reference_of};
-use fs_interfaces::module::{Invocation, Refusal, Value};
+use fs_kernel_group_directory::groups::MemberFilter;
+use fs_kernel_group_directory::groups::shared::{BasicValue as _, ObjectId, Reference};
+use fs_kernel_group_directory::{id_of_reference, reference_of};
+use fs_kernel_interfaces::module::{Invocation, Refusal, Value};
 
 use crate::forms::{PAGE_MAX, refuse};
 

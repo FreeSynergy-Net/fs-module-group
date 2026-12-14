@@ -4,8 +4,8 @@
 //! object with its typed changes, written by [`append`] inside the unit of work of the write, so a write and its entry stand or
 //! fall together. The log is append-only: nothing here updates or deletes an entry. An edge entry stands in the log of BOTH groups.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
-use fs_group_directory::groups::{ChangeKind, HistoryEntry, HistoryKind, Result};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Utc};
+use fs_kernel_group_directory::groups::{ChangeKind, HistoryEntry, HistoryKind, Result};
 use fs_objects::v5::log;
 
 use crate::codec::{adapt, get_id, get_int, get_text, person_of};

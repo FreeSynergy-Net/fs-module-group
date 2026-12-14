@@ -10,12 +10,12 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::shared::PersonArt;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::PersonArt;
+use fs_kernel_group_directory::groups::{
     Error, Field, GroupMemberships, GroupRecords, MemberFilter, ProblemKind, Right, role_manager,
     role_owner,
 };
-use fs_group_directory::{group_ref, person};
+use fs_kernel_group_directory::{group_ref, person};
 
 #[tokio::test]
 async fn a_profile_is_a_member_and_a_group_or_organisation_is_not() {
@@ -105,7 +105,7 @@ async fn the_owner_role_is_never_given_over_a_member_path() {
             .await
             .is_ok()
     );
-    let unknown = fs_group_directory::groups::RoleRef(person(7).id);
+    let unknown = fs_kernel_group_directory::groups::RoleRef(person(7).id);
     let e = fx.groups.add_member(g.id, &p, Some(&unknown)).await.err();
     assert!(
         matches!(&e, Some(Error::Invalid(v)) if v[0].field == Field::Role),

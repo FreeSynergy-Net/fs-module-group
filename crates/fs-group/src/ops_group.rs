@@ -3,12 +3,12 @@
 //! Pattern: Transaction script (check the input, then write; compare-and-set on the revision of the envelope).
 //! Changing `sensitive` asks the rule crate over the edges (`ModeConflict`). Not here: the KI rules of a group.
 
-use fs_group_directory::groups::shared::Utc;
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::Utc;
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{
     Error, Group, GroupDraft, GroupField, GroupPatch, HistoryKind, Result, Right,
 };
-use fs_group_directory::reference_of;
+use fs_kernel_group_directory::reference_of;
 use fs_objects::v5::envelope;
 
 use crate::as2::GROUP_TYPE;

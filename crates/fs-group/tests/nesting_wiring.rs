@@ -8,8 +8,8 @@
 mod common;
 
 use common::{Fx, draft, made};
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{
     Error, GroupMemberships, GroupNestings, GroupRecords, NestOutcome, NestingMode, NestingSide,
     RequestAnswer, Right,
 };
@@ -22,7 +22,7 @@ async fn asked(
     ObjectId,
     ObjectId,
     PersonRef,
-    fs_group_directory::groups::NestingRequest,
+    fs_kernel_group_directory::groups::NestingRequest,
 ) {
     let other = fx.people.human("Other");
     let theirs = fx.groups.as_actor(other.clone());

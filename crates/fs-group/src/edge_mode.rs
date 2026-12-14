@@ -4,8 +4,8 @@
 //! consent of both sides). A fourth kind later is a new object in [`ALL`], not a new arm elsewhere. The one `match` below
 //! is over the small closed contract enum and stands in exactly this place.
 
-use fs_group_directory::groups::NestingMode;
-use fs_group_directory::groups::{Error, Result, StorageKind};
+use fs_kernel_group_directory::groups::NestingMode;
+use fs_kernel_group_directory::groups::{Error, Result, StorageKind};
 use fs_lib_group_nesting::Mode;
 
 /// What one mode of an edge is and does.

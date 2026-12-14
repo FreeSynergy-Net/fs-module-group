@@ -7,11 +7,11 @@ mod common;
 
 use common::{Fx, draft};
 use fs_group::LocalGroups;
-use fs_group_directory::groups::shared::{PersonArt, PersonRef, Place};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{PersonArt, PersonRef, Place};
+use fs_kernel_group_directory::groups::{
     GroupMemberships, GroupQuery, GroupRecords, ParentFilter, Visibility,
 };
-use fs_group_directory::person;
+use fs_kernel_group_directory::person;
 
 /// A group of this name and kind of visibility with `p` as a plain member.
 async fn group(fx: &Fx, name: &str, visibility: Visibility, sensitive: bool, p: &PersonRef) {

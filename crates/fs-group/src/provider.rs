@@ -11,8 +11,8 @@
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{PersonDirectory, PersonFacts, Result, RoleBook};
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{PersonDirectory, PersonFacts, Result, RoleBook};
 use fs_lib_group_nesting::DepthLimit;
 pub use fs_objects::v5::Clock;
 

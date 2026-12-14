@@ -7,10 +7,10 @@
 mod common;
 
 use common::{Fx, invoke, invoke_expect, made_by, rows_of, text};
-use fs_group_directory::groups::Visibility;
+use fs_kernel_group_directory::groups::Visibility;
 use fs_group_service::record_id;
 
-fn id(g: &fs_group_directory::groups::Group) -> String {
+fn id(g: &fs_kernel_group_directory::groups::Group) -> String {
     record_id(g.id)
 }
 

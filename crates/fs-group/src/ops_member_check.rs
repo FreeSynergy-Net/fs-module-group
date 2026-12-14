@@ -3,8 +3,8 @@
 //! Pattern: Specification (small checks over the rows of one group, each returning the contract's typed error; the
 //! write functions in `ops_member` only call them in the order of the contract).
 
-use fs_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef, Revision};
+use fs_kernel_group_directory::groups::{
     Error, Field, FieldProblem, Level, Membership, Missing, ProblemKind, Result, Right, RoleRef,
     role_owner,
 };

@@ -15,7 +15,7 @@ mod common;
 
 use common::Fx;
 use common::fixture::Local;
-use fs_group_directory::conformance::{
+use fs_kernel_group_directory::conformance::{
     run_conformance, run_group_invitations, run_group_log, run_group_nestings, run_group_rights,
 };
 

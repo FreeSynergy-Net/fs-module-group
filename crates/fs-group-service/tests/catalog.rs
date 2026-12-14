@@ -1,7 +1,7 @@
 //! The files of `catalog/` agree with the contract and with the code: forms.txt, the capability list, the form source level, the
 //! commands as the host reads them, the type catalog (golden file), the words in both languages, and every capability is served.
 //!
-//! Pattern: Contract test + golden file test – the files are the declaration, `fs_interfaces`/`fs_module` the contract; `FS_BLESS=1`
+//! Pattern: Contract test + golden file test – the files are the declaration, `fs_kernel_interfaces`/`fs_kernel_module` the contract; `FS_BLESS=1`
 //! renews `catalog/types.bin`, nothing else does.
 
 mod common;
@@ -19,9 +19,9 @@ use fs_group_service::{
     NestingRequestType, NestingType, RESTORE_ARGS, SEARCH_ARGS, UPDATE_ARGS, read_type_catalog,
     type_catalog_bytes,
 };
-use fs_interfaces::capabilities::{is_known, is_well_formed};
-use fs_interfaces::forms::{Art, find_key};
-use fs_module::{CommandKind, read_commands};
+use fs_kernel_interfaces::capabilities::{is_known, is_well_formed};
+use fs_kernel_interfaces::forms::{Art, find_key};
+use fs_kernel_module::{CommandKind, read_commands};
 use fs_types::DescribesType as _;
 use serde_json::Value;
 
@@ -132,7 +132,7 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     );
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
-        Some(u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL))
+        Some(u64::from(fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL))
     );
     read_commands(COMMANDS, |_| CommandKind::Record).expect("the host reads the commands");
 }

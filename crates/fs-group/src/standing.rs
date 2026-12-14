@@ -3,8 +3,8 @@
 //! Pattern: Specification (small rules over the memberships). The level is exactly the roles of her own current memberships:
 //! `owner` and `manager` hold `Manage`, `member` and no role only belong. What she may DO also counts grants (`holding`).
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{Error, Level, Result, Right, RoleRef, Visibility, role_owner};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{Error, Level, Result, Right, RoleRef, Visibility, role_owner};
 
 use crate::codec::{get_id, get_opt_text, id_value, person_values};
 use crate::roles;

@@ -3,9 +3,9 @@
 //! Pattern: Query object (nothing is written). The rule is `holding`; this file adds who may ask and what is hidden: a group the
 //! asker may not know of is `NotFound`, the holder group of a `ViaGroup` answer is left out when she may not read it.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef};
-use fs_group_directory::groups::{Decision, Error, Field, Grant, Reason, Result, Right};
-use fs_group_directory::id_of_reference;
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonArt, PersonRef};
+use fs_kernel_group_directory::groups::{Decision, Error, Field, Grant, Reason, Result, Right};
+use fs_kernel_group_directory::id_of_reference;
 
 use crate::asker::Asker;
 use crate::grants;

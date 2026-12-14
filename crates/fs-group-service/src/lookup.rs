@@ -10,9 +10,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{Error as PortError, PersonDirectory, Unreachable as PortDown};
-use fs_person_directory::{
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{Error as PortError, PersonDirectory, Unreachable as PortDown};
+use fs_kernel_person_directory::{
     AddressMatch, ContactAddress, DisplayExcerpt, EntryState, Error, PersonLookup, PersonView,
     ProposeEntry, Result, Revision, Unreachable,
 };

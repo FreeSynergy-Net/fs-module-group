@@ -10,11 +10,11 @@
 
 use std::collections::BTreeSet;
 
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Ask, Caller, Context, HiddenReason, READ_COMMAND, REVERT_COMMAND, RightsRules, START_COMMAND,
     Verdict, WATCH_COMMAND,
 };
-use fs_module::{CommandKind, read_commands};
+use fs_kernel_module::{CommandKind, read_commands};
 use fs_types::PersonRef;
 
 /// The reason when the caller is not proven a person.

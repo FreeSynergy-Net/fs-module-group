@@ -10,9 +10,9 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::shared::PersonRef;
-use fs_interfaces::module::{Context, Refusal};
-use fs_person_directory::{AddressMatch, ContactAddress, PersonLookup, ProposeEntry};
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_interfaces::module::{Context, Refusal};
+use fs_kernel_person_directory::{AddressMatch, ContactAddress, PersonLookup, ProposeEntry};
 
 use crate::args::bad;
 use crate::errors::refusal_of_lookup;
@@ -71,8 +71,8 @@ async fn proposed(names: &dyn PersonLookup, uri: &str) -> Result<PersonRef, Refu
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use fs_group_directory::groups::shared::{BasicValue as _, PersonArt};
-    use fs_person_directory::{DisplayExcerpt, Result as LookupResult};
+    use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonArt};
+    use fs_kernel_person_directory::{DisplayExcerpt, Result as LookupResult};
     use fs_types::Reference;
 
     /// Pattern: Test double (Stub) – a directory whose answer for every address is fixed.

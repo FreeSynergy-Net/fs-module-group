@@ -10,7 +10,7 @@
 //! a usable `person` and `name` (or for another person) is no answer at all. Deviation: none.
 //! CARD: replace by the shared parser of fs-kernel-interfaces `PersonNamesAnswer` / `PersonNamesPage` when released.
 
-use fs_interfaces::object::Answer;
+use fs_kernel_interfaces::object::Answer;
 use fs_types::{BasicValue as _, Reference};
 
 /// The read command that answers the display name and the human/AI mark of ONE person (param `ref`).

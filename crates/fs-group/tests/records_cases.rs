@@ -6,11 +6,11 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::shared::{Place, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{Place, Revision};
+use fs_kernel_group_directory::groups::{
     Error, Field, GroupPatch, GroupQuery, GroupRecords, ParentFilter, ProblemKind,
 };
-use fs_group_directory::validate::TRASH_MS;
+use fs_kernel_group_directory::validate::TRASH_MS;
 
 fn query(text: &str) -> GroupQuery {
     GroupQuery {
@@ -168,7 +168,7 @@ async fn get_by_reference() {
         fx.groups.get_by_reference(&g.reference).await.unwrap(),
         Some(g.clone())
     );
-    let other = fs_group_directory::reference_of(fs_group_directory::object_id(7));
+    let other = fs_kernel_group_directory::reference_of(fs_kernel_group_directory::object_id(7));
     assert_eq!(fx.groups.get_by_reference(&other).await.unwrap(), None);
 }
 
@@ -185,10 +185,10 @@ async fn the_member_filter_and_the_member_count() {
         Some(1),
         "the owner is the one member"
     );
-    q.member = Some(fs_group_directory::person(9));
+    q.member = Some(fs_kernel_group_directory::person(9));
     assert_eq!(fx.groups.list(&q, None, 10).await.unwrap().items.len(), 0);
     q.member = None;
-    q.parent = ParentFilter::ChildrenOf(fs_group_directory::object_id(3));
+    q.parent = ParentFilter::ChildrenOf(fs_kernel_group_directory::object_id(3));
     assert!(matches!(
         fx.groups.list(&q, None, 10).await,
         Err(Error::NotFound(_))

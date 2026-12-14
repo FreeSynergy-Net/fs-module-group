@@ -3,8 +3,8 @@
 //! Pattern: Transaction script parts (each function is one write inside the caller's transaction, with the envelope of the object and
 //! the log entry of the group; no rule is decided here, the callers check first).
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{HistoryKind, Invitation, InvitationState, Result, RoleRef};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{HistoryKind, Invitation, InvitationState, Result, RoleRef};
 use fs_objects::v5::envelope;
 
 use crate::as2::INVITATION_TYPE;

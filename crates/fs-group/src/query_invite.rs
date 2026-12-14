@@ -3,8 +3,8 @@
 //! Pattern: Query object over the invitation table. The state of every invitation is read AT the time of the call through the state
 //! objects (an open one past its end reads as expired); a group an AI may not know is `NotFound`, and an invitee sees only her own.
 
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Invitation, InvitationState, Result, Right};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{Invitation, InvitationState, Result, Right};
 
 use crate::asker::Asker;
 use crate::invitation_status::at;

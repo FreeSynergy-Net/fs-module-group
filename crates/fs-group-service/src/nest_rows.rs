@@ -7,12 +7,12 @@
 //! `<type>.state.<word>` (`describe.rs`), never written into a label here. The id of a row is the record id; its `revision` is the
 //! value a write command takes back as `expect`.
 
-use fs_group_directory::groups::shared::{BasicValue as _, PersonRef};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef};
+use fs_kernel_group_directory::groups::{
     EffectiveMember, Group, Invitation, InvitationState, Nesting, NestingMode, NestingRequest,
     NestingRequestKind, NestingSide, RequestState,
 };
-use fs_interfaces::module::RecordView;
+use fs_kernel_interfaces::module::RecordView;
 
 use crate::args::record_id;
 use crate::rows::{rfc, role_word, value};

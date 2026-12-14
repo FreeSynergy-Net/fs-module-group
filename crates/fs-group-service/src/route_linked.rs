@@ -10,8 +10,8 @@
 use std::rc::Rc;
 
 use async_trait::async_trait;
-use fs_interfaces::module::{Page, PageQuery};
-use fs_interfaces::object::{Dispatch as _, Router};
+use fs_kernel_interfaces::module::{Page, PageQuery};
+use fs_kernel_interfaces::object::{Dispatch as _, Router};
 use fs_types::{BasicValue as _, Reference};
 use tokio::sync::{mpsc, oneshot};
 

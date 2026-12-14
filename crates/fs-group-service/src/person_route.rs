@@ -11,7 +11,7 @@
 use std::panic::{RefUnwindSafe, UnwindSafe};
 
 use async_trait::async_trait;
-use fs_interfaces::module::{Page, RecordView};
+use fs_kernel_interfaces::module::{Page, RecordView};
 use fs_types::{BasicValue as _, Reference};
 
 use crate::person_facts::Facts;
@@ -93,7 +93,7 @@ mod tests {
         view.id = id.to_owned();
         view.values = values
             .iter()
-            .map(|(k, v)| fs_interfaces::module::Value::new(k, v))
+            .map(|(k, v)| fs_kernel_interfaces::module::Value::new(k, v))
             .collect();
         let mut page = Page::default();
         page.records = vec![view];

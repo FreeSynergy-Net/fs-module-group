@@ -7,9 +7,9 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_group_directory::groups::MemberFilter;
-use fs_group_directory::groups::shared::ObjectId;
-use fs_interfaces::module::{Page, PageQuery, RecordView, Refusal};
+use fs_kernel_group_directory::groups::MemberFilter;
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_interfaces::module::{Page, PageQuery, RecordView, Refusal};
 
 use crate::args::{id_of, limit_of};
 use crate::contract::GroupContract;
@@ -166,10 +166,10 @@ mod tests {
     use std::sync::Arc;
 
     use fs_group::{Clock, LocalGroups};
-    use fs_group_directory::FakePeople;
-    use fs_group_directory::groups::shared::BasicValue as _;
-    use fs_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
-    use fs_interfaces::module::{
+    use fs_kernel_group_directory::FakePeople;
+    use fs_kernel_group_directory::groups::shared::BasicValue as _;
+    use fs_kernel_group_directory::groups::{GroupDraft, GroupRecords, NestingMode, Visibility};
+    use fs_kernel_interfaces::module::{
         Actor, Ask, Caller, Context, HiddenReason, ModuleRead, PageQuery, RightsRules, Verdict,
     };
 

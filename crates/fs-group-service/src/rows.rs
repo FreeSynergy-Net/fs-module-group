@@ -4,11 +4,11 @@
 //! `catalog/forms.json`. A display name of a person is read when the row is made and never stored; a time is RFC 3339 (UTC).
 
 use fs_group::roles::role_member;
-use fs_group_directory::groups::shared::{BasicValue as _, PersonRef, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonRef, Utc};
+use fs_kernel_group_directory::groups::{
     Group, GroupSummary, Membership, RoleRef, role_manager, role_owner,
 };
-use fs_interfaces::module::{RecordView, Value};
+use fs_kernel_interfaces::module::{RecordView, Value};
 
 use crate::args::record_id;
 

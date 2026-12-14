@@ -6,8 +6,8 @@
 //! module for names yet) and for a service that does not know where the module person is.
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{Error, PersonDirectory, PersonFacts, Result, Unreachable};
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{Error, PersonDirectory, PersonFacts, Result, Unreachable};
 
 /// Nobody to ask.
 pub(crate) struct NoPeople;

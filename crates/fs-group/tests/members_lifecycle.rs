@@ -9,10 +9,10 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::shared::Revision;
-use fs_group_directory::groups::{Error, GroupMemberships, GroupRecords, MemberFilter};
+use fs_kernel_group_directory::groups::shared::Revision;
+use fs_kernel_group_directory::groups::{Error, GroupMemberships, GroupRecords, MemberFilter};
 
-async fn current(fx: &Fx, g: fs_group_directory::groups::shared::ObjectId) -> usize {
+async fn current(fx: &Fx, g: fs_kernel_group_directory::groups::shared::ObjectId) -> usize {
     fx.groups
         .members(g, MemberFilter::Current, None, 100)
         .await

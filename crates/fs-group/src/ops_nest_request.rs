@@ -4,8 +4,8 @@
 //! script. Approving asks the rule crate again, as for a new edge, and answers `Changed` when the edge moved since the request.
 //! An AI never answers (it holds no `Manage`) and does not see a request of a sensitive group (`NotFound`).
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{
     Error, HistoryKind, Missing, NestingRequest, NestingRequestKind, NestingSide, RequestAnswer,
     RequestSide, RequestState, Result, Right,
 };

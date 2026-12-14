@@ -5,8 +5,8 @@
 //! (`PersonDirectory::propose`), never named by a free address here. An AI never invites or revokes (it holds no right here), and
 //! a group an AI may not know answers `NotFound` first, also for the ids of its invitations.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{
     Error, Field, FieldProblem, Invitation, InvitationState, Missing, ProblemKind, Result, Right,
     RoleRef,
 };

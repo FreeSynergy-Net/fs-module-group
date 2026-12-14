@@ -5,8 +5,8 @@
 //! one by one in the order they were made, the rule crate says yes or no; a no ends the edge, withdraws the requests of its pair
 //! and writes `NestingRemoved` to the log of both groups). Nothing is decided here that the rule crate decides.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef};
-use fs_group_directory::groups::{HistoryKind, Nesting, Result};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{HistoryKind, Nesting, Result};
 use fs_lib_group_nesting::DepthLimit;
 
 use crate::codec::id_value;

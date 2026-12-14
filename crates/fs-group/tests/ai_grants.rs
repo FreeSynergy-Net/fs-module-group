@@ -9,7 +9,7 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{
     Error, GroupInvitations, GroupMemberships, GroupRecords, GroupRights, Right, role_manager,
 };
 
@@ -144,7 +144,7 @@ async fn a_manager_the_facts_port_no_longer_names_a_human_is_refused_every_direc
             .groups
             .members(
                 g.id,
-                fs_group_directory::groups::MemberFilter::Current,
+                fs_kernel_group_directory::groups::MemberFilter::Current,
                 None,
                 20,
             )

@@ -3,8 +3,8 @@
 //! Pattern: Transaction script parts (each function is one write inside the caller's transaction, with the envelope of the object;
 //! no rule is decided here, the callers ask the rule crate first).
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{
     Nesting, NestingMode, NestingRequest, NestingRequestKind, NestingSide, RequestState, Result,
 };
 use fs_objects::v5::envelope;

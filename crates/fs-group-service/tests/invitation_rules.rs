@@ -6,7 +6,7 @@
 mod common;
 
 use common::{Fx, invoke, mail, rows_of, text, who};
-use fs_group_directory::groups::{PersonDirectory as _, Visibility};
+use fs_kernel_group_directory::groups::{PersonDirectory as _, Visibility};
 use fs_group_service::record_id;
 
 #[tokio::test]

@@ -5,8 +5,8 @@
 //! rights are the levels of the asker's own memberships (`standing`), no grants, no nesting; the AI rules need the people
 //! port's `PersonFacts` and are not enforced yet (a card), the person must be known to the `PersonDirectory` port.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{
     Error, HistoryKind, Membership, Missing, PersonDirectory, PersonFacts, Result, Right, RoleRef,
     Unreachable,
 };

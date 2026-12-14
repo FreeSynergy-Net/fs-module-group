@@ -6,9 +6,9 @@
 use std::sync::atomic::Ordering;
 
 use async_trait::async_trait;
-use fs_group_directory::conformance::{ConformanceFixture, Kind};
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::conformance::{ConformanceFixture, Kind};
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{
     GroupInvitations, GroupLog, GroupMemberships, GroupNestings, GroupRecords, GroupRights, RoleRef,
 };
 

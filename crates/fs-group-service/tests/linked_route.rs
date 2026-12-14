@@ -16,9 +16,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use fs_group_service::LinkedRoute;
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::Actor;
-use fs_interfaces::object::{Registry, Router};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::Actor;
+use fs_kernel_interfaces::object::{Registry, Router};
 use fs_rpc::{Composition, FixedActor, Hold, Maker, hold_linked, own_user_id};
 use futures::FutureExt as _;
 

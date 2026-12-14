@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicI64;
 
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::{
     Error, GroupDraft, GroupNestings, GroupRecords, NestOutcome, NestingMode, RequestAnswer, Right,
     Visibility,
 };

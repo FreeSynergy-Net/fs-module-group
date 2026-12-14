@@ -8,9 +8,9 @@
 use std::sync::Arc;
 use std::sync::atomic::AtomicI64;
 
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_group_directory::groups::{GroupDraft, NestingMode, Visibility};
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::{GroupDraft, NestingMode, Visibility};
 
 use crate::{Clock, LocalGroups};
 

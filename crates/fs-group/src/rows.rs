@@ -2,16 +2,16 @@
 //!
 //! Pattern: Data Mapper (one place knows the column order of `group_group`; the rest of the module speaks `Group`).
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{Group, GroupSummary, Result};
-use fs_group_directory::reference_of;
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{Group, GroupSummary, Result};
+use fs_kernel_group_directory::reference_of;
 use turso::Value;
 
 use crate::codec::{
     boolean, get_bool, get_id, get_int, get_opt_int, get_opt_text, get_text, get_utc, id_value,
     int, mode_of, mode_word, opt_text, person_of, text, visibility_of, visibility_word,
 };
-use fs_group_directory::groups::shared::Utc;
+use fs_kernel_group_directory::groups::shared::Utc;
 
 /// The columns of a group in the order `read` expects: the table, then revision, trash and owner of the envelope.
 pub const SELECT: &str = "SELECT g.id, g.name, g.kind, g.description, g.default_mode, g.visibility, g.sensitive, g.mirror, \

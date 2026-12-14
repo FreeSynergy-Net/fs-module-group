@@ -11,8 +11,8 @@ use std::sync::Arc;
 
 use common::{AllowAll, invoke, page, text};
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::FakePeople;
-use fs_group_directory::groups::shared::BasicValue as _;
+use fs_kernel_group_directory::FakePeople;
+use fs_kernel_group_directory::groups::shared::BasicValue as _;
 use fs_group_service::{GroupCore, SCOPE_GROUPS};
 
 const ROWS: &str = "rows@1.0.0";

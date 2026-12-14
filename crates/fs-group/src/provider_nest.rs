@@ -5,8 +5,8 @@
 //! step, and which groups an asker may not know of is the one object `Visibility` (built here, once per call).
 
 use async_trait::async_trait;
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision};
+use fs_kernel_group_directory::groups::{
     GroupNestings, NestOutcome, Nesting, NestingEffect, NestingMode, NestingRequest, NestingSide,
     RequestAnswer, RequestSide, Result,
 };

@@ -5,7 +5,7 @@
 //! (the card `NoRoles` in checklist/fs-module-group.md): the door then hands that book to `LocalGroups::open` instead.
 
 use async_trait::async_trait;
-use fs_group_directory::groups::{Result, RoleBook, RoleInfo, RoleRef};
+use fs_kernel_group_directory::groups::{Result, RoleBook, RoleInfo, RoleRef};
 
 /// The empty role book.
 pub(crate) struct NoRoles;

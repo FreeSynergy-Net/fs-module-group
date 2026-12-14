@@ -1,13 +1,13 @@
 //! What the module says about itself, and the refusals it speaks.
 //!
 //! Pattern: Adapter – the names of `catalog/forms.json` and `catalog/commands.json` as constants, and a failure of a call as the
-//! `Refusal` of the module contract (`fs_interfaces::module`); the wrapper adds the prefix `form-source-`.
+//! `Refusal` of the module contract (`fs_kernel_interfaces::module`); the wrapper adds the prefix `form-source-`.
 
 #![allow(clippy::field_reassign_with_default)] // `Refusal` is `#[non_exhaustive]`: built by Default plus assignment
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_interfaces::forms::parse_key;
-use fs_interfaces::module::Refusal;
+use fs_kernel_interfaces::forms::parse_key;
+use fs_kernel_interfaces::module::Refusal;
 
 /// Who the service says it is in `hello`; the module name, the contract and the socket name (`group.sock`).
 pub const PROVIDER: &str = "group";

@@ -7,8 +7,8 @@
 
 use std::collections::BTreeMap;
 
-use fs_group_directory::groups::shared::{BasicValue as _, ObjectId, PersonRef};
-use fs_group_directory::groups::{Nesting, Result, Visibility};
+use fs_kernel_group_directory::groups::shared::{BasicValue as _, ObjectId, PersonRef};
+use fs_kernel_group_directory::groups::{Nesting, Result, Visibility};
 use fs_lib_group_nesting::{DepthLimit, Edge, Group, Mode, Tree};
 
 use crate::codec::{get_bool, get_id, get_int, get_opt_int, get_text, person_of, visibility_of};

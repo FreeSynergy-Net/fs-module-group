@@ -7,15 +7,15 @@ mod common;
 use std::collections::BTreeSet;
 
 use common::{Fx, ctx, invoke};
-use fs_group_directory::groups::Visibility;
-use fs_group_directory::groups::shared::BasicValue as _;
-use fs_group_directory::groups::shared::PersonRef;
+use fs_kernel_group_directory::groups::Visibility;
+use fs_kernel_group_directory::groups::shared::BasicValue as _;
+use fs_kernel_group_directory::groups::shared::PersonRef;
 use fs_group_service::{GroupCore, GroupRules, NOT_A_PERSON, NOT_THE_OWNER};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::module::{
     Actor, Ask, Caller, Connection, Context, ModuleCore as _, ModuleRead as _, RightsRules as _,
     Verdict,
 };
-use fs_interfaces::object::ProfileRef;
+use fs_kernel_interfaces::object::ProfileRef;
 
 const WRITES: [&str; 15] = [
     "group.create",

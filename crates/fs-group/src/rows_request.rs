@@ -3,8 +3,8 @@
 //! Pattern: Data Mapper (one place knows the column order of `group_nesting_request`). The state word is read through the state
 //! objects of `pending`, the mode words through the mode objects of `edge_mode`.
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{
     Error, NestingRequest, NestingRequestKind, NestingSide, Result, StorageKind,
 };
 use turso::Value;
@@ -76,7 +76,7 @@ pub fn read(r: &crate::codec::Row) -> Result<NestingRequest> {
         requested_by: person_of(r, 10)?,
         requested: get_utc(r, 9)?,
         answered_by,
-        answered: get_opt_int(r, 13)?.map(fs_group_directory::groups::shared::Utc::from_millis),
+        answered: get_opt_int(r, 13)?.map(fs_kernel_group_directory::groups::shared::Utc::from_millis),
     })
 }
 

@@ -10,7 +10,7 @@ use std::io;
 use std::sync::Arc;
 
 use fs_group::{Clock, LocalGroups};
-use fs_group_directory::groups::{PersonDirectory, PersonFacts};
+use fs_kernel_group_directory::groups::{PersonDirectory, PersonFacts};
 use fs_rpc::{Ports, Start, prepare_data_dir};
 
 use crate::contract::GroupContract;

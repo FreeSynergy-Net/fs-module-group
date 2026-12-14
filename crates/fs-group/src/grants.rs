@@ -3,8 +3,8 @@
 //! Pattern: Data Mapper (one place knows the column order of `group_grant` and the words of a right; the rest of the module
 //! speaks `Grant`). A grant is in force while `until` is empty; revoking ends it and keeps the row.
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{Error, Grant, InForce, Result, Right, StorageKind};
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{Error, Grant, InForce, Result, Right, StorageKind};
 use turso::Value;
 
 use crate::codec::{

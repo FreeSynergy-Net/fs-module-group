@@ -6,8 +6,8 @@
 
 use std::collections::{BTreeSet, VecDeque};
 
-use fs_group_directory::groups::shared::ObjectId;
-use fs_group_directory::groups::{Nesting, NestingSide, Result};
+use fs_kernel_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::{Nesting, NestingSide, Result};
 
 use crate::asker::Asker;
 use crate::nest_load::{Loaded, load};

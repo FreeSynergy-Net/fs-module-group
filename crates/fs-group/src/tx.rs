@@ -3,7 +3,7 @@
 //! Pattern: Adapter + Unit of Work (every call maps the error of the layer; `finish` commits on `Ok`, rolls back on `Err`
 //! and keeps the contract's own error through the rollback).
 
-use fs_group_directory::groups::Result;
+use fs_kernel_group_directory::groups::Result;
 use fs_objects::v5;
 use fs_objects::v5::spec::Table;
 use turso::Value;

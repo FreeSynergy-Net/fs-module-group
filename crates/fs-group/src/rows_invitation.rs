@@ -3,8 +3,8 @@
 //! Pattern: Data Mapper (one place knows the column order of `group_invitation`). The state word is read through the state objects
 //! of `invitation_status`; the stored state is the answer, how it reads at a time is the business of those objects.
 
-use fs_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
-use fs_group_directory::groups::{Invitation, Result};
+use fs_kernel_group_directory::groups::shared::{ObjectId, PersonRef, Revision, Utc};
+use fs_kernel_group_directory::groups::{Invitation, Result};
 use turso::Value;
 
 use crate::codec::{

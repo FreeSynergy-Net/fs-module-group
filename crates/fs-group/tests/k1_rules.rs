@@ -7,8 +7,8 @@
 mod common;
 
 use common::{Fx, draft};
-use fs_group_directory::group_ref;
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::group_ref;
+use fs_kernel_group_directory::groups::{
     Error, GroupInvitations, GroupMemberships, GroupRecords, GroupRights, InvitationAnswer,
     MemberFilter, Right, role_manager,
 };

@@ -4,10 +4,10 @@
 //! depth and the sensitive arc keep their ids; a pair that is already linked is answered before the rule crate is asked (the
 //! contract names the id of the existing edge), so those two words here only guard against a race.
 
-use fs_group_directory::groups::{ConflictKind, Error, StorageKind};
+use fs_kernel_group_directory::groups::{ConflictKind, Error, StorageKind};
 use fs_lib_group_nesting::{Conflict, NestingError};
 
-use fs_group_directory::groups::shared::ObjectId;
+use fs_kernel_group_directory::groups::shared::ObjectId;
 
 use crate::codec::no_group;
 

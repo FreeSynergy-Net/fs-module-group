@@ -5,8 +5,8 @@
 //! fall together. The time is passed in; an invitation past its end cannot be answered: the answer stores it as expired (with its log
 //! entry) and commits that, then says `Expired`.
 
-use fs_group_directory::groups::shared::{ObjectId, Revision};
-use fs_group_directory::groups::{
+use fs_kernel_group_directory::groups::shared::{ObjectId, Revision};
+use fs_kernel_group_directory::groups::{
     Error, InvitationAnswer, InvitationOutcome, InvitationState, Result, Right,
 };
 
@@ -108,7 +108,7 @@ async fn answer_in(
 async fn sender_lost(
     c: &Tx<'_>,
     a: &Asker<'_>,
-    inv: &fs_group_directory::groups::Invitation,
+    inv: &fs_kernel_group_directory::groups::Invitation,
     grant: Grant,
 ) -> Result<Option<Right>> {
     let mut needed = vec![Right::AddMembers];

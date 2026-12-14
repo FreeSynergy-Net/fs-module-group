@@ -1,11 +1,11 @@
 //! The kit rows for the kinds `group` and `membership`: what `commands.json` declares as kinds, and that the field that names a group
 //! is a text of its type.
 //!
-//! Pattern: Contract test (the rows of `fs-module`), like the kind `people` of the module person.
+//! Pattern: Contract test (the rows of `fs-kernel-module`), like the kind `people` of the module person.
 
 use fs_group_service::type_registry;
-use fs_interfaces::function_sets::FunctionSets;
-use fs_module::{
+use fs_kernel_interfaces::function_sets::FunctionSets;
+use fs_kernel_module::{
     CommandKind, UnsaidField, check_kind_names, check_param_fields, check_sets, read_commands,
     read_kinds,
 };

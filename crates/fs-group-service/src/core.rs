@@ -17,17 +17,17 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use fs_group::LocalGroups;
-use fs_group_directory::groups::PersonDirectory;
-use fs_person_directory::PersonLookup;
+use fs_kernel_group_directory::groups::PersonDirectory;
+use fs_kernel_person_directory::PersonLookup;
 
 use crate::lookup::NamesAsLookup;
-use fs_group_directory::groups::shared::PersonRef;
-use fs_interfaces::module::{
+use fs_kernel_group_directory::groups::shared::PersonRef;
+use fs_kernel_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
     ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
-use fs_interfaces::object::Stamped;
-use fs_module::{CommandKind, declaration, read_commands};
+use fs_kernel_interfaces::object::Stamped;
+use fs_kernel_module::{CommandKind, declaration, read_commands};
 use fs_types::Utc;
 
 use crate::contract::GroupContract;
