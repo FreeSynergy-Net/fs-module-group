@@ -15,7 +15,7 @@ use fs_types::{BasicValue as _, Reference};
 use crate::facts_client::COMMAND_FACTS;
 use crate::person_place::{PersonPlace, ask_blocking};
 use crate::person_route::{FORM_RECORD, KIND_PERSON, PersonRoute, RouteDown, name_in};
-use fs_kernel_person_directory::PersonFactsAnswer;
+use fs_kernel_person_directory::{PersonFactsAnswer, facts_wire};
 
 /// The service of the module person at `place`, asked over its socket.
 pub struct SocketRoute {
@@ -103,7 +103,7 @@ impl SocketRoute {
     ) -> Option<PersonFactsAnswer> {
         Self::invoke_text(client, COMMAND_FACTS, id, &[])
             .await
-            .and_then(|text| crate::facts_carrier::decode(&text))
+            .and_then(|text| facts_wire::from_text(&text).ok())
     }
 
     async fn facts(&self, id: &str) -> Result<Option<PersonFactsAnswer>, String> {

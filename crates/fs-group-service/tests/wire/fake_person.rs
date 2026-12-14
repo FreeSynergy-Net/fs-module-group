@@ -144,7 +144,7 @@ pub fn adapter() -> (PersonFactsClient, Table) {
 
 /// The answer of `person.facts` for `agent`, as the carrier text (`supervised` is always open).
 pub fn facts(agent: Answer) -> String {
-    fs_group_service::encode_facts(&PersonFactsAnswer::until_seat_rule(agent))
+    fs_kernel_person_directory::facts_wire::to_text(&PersonFactsAnswer::until_seat_rule(agent))
 }
 
 pub fn answer(table: &Table, person: &PersonRef, text: &str) {

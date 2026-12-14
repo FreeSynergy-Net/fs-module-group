@@ -31,7 +31,6 @@ mod describe_invitation;
 mod describe_nesting;
 mod describe_request;
 mod errors;
-mod facts_carrier;
 mod facts_client;
 mod forms;
 mod handler;
@@ -83,7 +82,6 @@ pub use describe_invitation::{INVITATION, InvitationType};
 pub use describe_nesting::{NESTING, NestingType};
 pub use describe_request::{NESTING_REQUEST, NestingRequestType};
 pub use errors::refusal_of;
-pub use facts_carrier::{decode as decode_facts, encode as encode_facts};
 pub use facts_client::{COMMAND_FACTS, PersonFactsClient};
 pub use forms::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_GROUP_ANCESTORS,
