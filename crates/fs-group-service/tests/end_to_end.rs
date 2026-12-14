@@ -20,12 +20,24 @@ const PERSON_RECORD: &str = "single-record@1.3.0";
 /// The account Ana's profile describes: the person the group service asks about (a profile id is no person).
 const ANA: &str = "urn:uuid:01a2610b-0000-7000-8000-00000000a0a0";
 
+/// The human/AI word the person service answers to `people.names.get` for `account` (`agent=<yes|no|unknown>`); the facts command
+/// itself is for module seats only and the owner is refused.
+async fn agent_of(people: &Wire, account: &str) -> String {
+    let said = people
+        .invoke("people.names.get", "", &[("ref", account)])
+        .await;
+    assert!(!said.failed, "{said:?}");
+    said.text
+        .lines()
+        .find_map(|l| l.strip_prefix("agent=").map(str::to_owned))
+        .unwrap_or_default()
+}
+
 fn dir() -> tempfile::TempDir {
     tempfile::Builder::new().prefix("fs").tempdir().unwrap()
 }
 
 #[test]
-#[ignore = "needs the REAL person service with people.names.get/find built on the 0.7.0 stack: fs-module-person unreviewed/person-names (0.6.7, names served) is on the 0.6 stack and person-070-adopt does not serve names yet; re-enable when the person module 0.7.0 with people.names.* builds (K1)"]
 #[allow(clippy::too_many_lines)] // one scenario over two real services, told in order
 fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
     let d = dir();
@@ -87,10 +99,8 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         };
 
         // THE PERSON SERVICE 0.6.1, over its real socket. `person.facts` is asked about an ACCOUNT (a profile id is no person).
-        let facts = people.invoke("person.facts", &owner, &[]).await;
-        assert_eq!(facts.text, "agent=no supervised=unknown", "{facts:?}");
-        let facts = people.invoke("person.facts", ANA, &[]).await;
-        assert_eq!(facts.text, "agent=unknown supervised=unknown", "{facts:?}");
+        assert_eq!(agent_of(&people, &owner).await, "no", "the mark of &owner");
+        assert_eq!(agent_of(&people, ANA).await, "unknown", "the mark of ANA");
         // `people.get` knows both accounts (the same reference the group uses), and no profile id
         for account in [owner.as_str(), ANA] {
             let known = people.invoke("people.get", account, &[]).await;
@@ -136,8 +146,7 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
             )
             .await;
         assert!(!marked.failed, "(c) mark {marked:?}");
-        let facts = people.invoke("person.facts", ANA, &[]).await;
-        assert_eq!(facts.text, "agent=no supervised=unknown", "(c) {facts:?}");
+        assert_eq!(agent_of(&people, ANA).await, "no", "the mark of ANA");
         let added = add(gid.clone(), ANA.to_owned()).await;
         assert!(!added.failed, "(c) {added:?}");
         let rows = groups.page(ROWS, &scope).await;
@@ -164,8 +173,7 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
             )
             .await;
         assert!(!to_ai.failed, "(d) mark {to_ai:?}");
-        let facts = people.invoke("person.facts", ANA, &[]).await;
-        assert_eq!(facts.text, "agent=yes supervised=unknown", "(d) {facts:?}");
+        assert_eq!(agent_of(&people, ANA).await, "yes", "the mark of ANA");
         let answer = add(gid.clone(), ANA.to_owned()).await;
         assert!(answer.failed, "(d) {answer:?}");
         assert_eq!(answer.kind, "form-source-rejected", "(d) {answer:?}");
@@ -179,8 +187,7 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
             )
             .await;
         assert!(back_to_human.failed, "(d) ai -> human {back_to_human:?}");
-        let facts = people.invoke("person.facts", ANA, &[]).await;
-        assert_eq!(facts.text, "agent=yes supervised=unknown", "(d) {facts:?}");
+        assert_eq!(agent_of(&people, ANA).await, "yes", "the mark of ANA");
         let answer = add(gid.clone(), ANA.to_owned()).await;
         assert!(answer.failed, "(d) {answer:?}");
 

@@ -10,16 +10,19 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 
-# dev patch (remove before tag, CLAUDE.md 4b): by git rev, resolvable by CI: fs-kernel-interfaces next/0.7.0 25fb5d99 (names included), fs-kernel-rpc next/0.7.0 ed02d1b6.
+# dev patch (remove before tag, CLAUDE.md 4b): by git rev, resolvable by CI: fs-kernel-interfaces next/0.7.0 8c06f0f6, fs-kernel-rpc next/0.7.0 b88a9ca1, fs-module-person next/0.7.0 72172d8b.
 [patch.freesynergy]
-fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-group-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "ed02d1b614747968065f7dcbbef44d53fc7dd6ca" }
-fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "ed02d1b614747968065f7dcbbef44d53fc7dd6ca" }
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "ed02d1b614747968065f7dcbbef44d53fc7dd6ca" }
+fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-group-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces.git", rev = "8c06f0f6b48413b0b9c2cb1e8c222b635fe3e634" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "b88a9ca10985d664a7658538e4fc1c20da244f03" }
+fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "b88a9ca10985d664a7658538e4fc1c20da244f03" }
+fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "b88a9ca10985d664a7658538e4fc1c20da244f03" }
+fs-kernel-service-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc.git", rev = "b88a9ca10985d664a7658538e4fc1c20da244f03" }
+fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person.git", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person.git", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }
