@@ -4,6 +4,8 @@ Version = tag.
 
 ## 0.4.0
 
+Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5). This version adopts the 0.7.0 contract line (`fs-kernel-*` crate names, `PersonLookup` instead of the group port `PersonDirectory`, rights by `Decide`, typed `Refusal` and revision tokens): the module needs the module person 0.7.0 (`at_least` 0.7.0 in both catalog copies). Names and the human/AI mark are read through the shared `PersonNamesAnswer` and `PersonNamesPage` types and `person.facts` is the typed `PersonFactsAnswer`; the hand-written wire parsers are gone. A refused command writes one log line with the escaped command, rule, status and a fixed reason code, never free detail. The end-to-end test against the real person service is part of the normal test run and needs the published person 0.7.0.
+
 Honest limit (0.7.0): group asks the person module for names as the owner of the installation, not yet as its own module seat (`seat.group`); the seat narrowing of the person module is proven in that module, not end to end here.
 
 Breaking: `PersonFactsClient::new`, `PersonNames::new` and `person_names()` are removed from the public API; the standalone binary and the starter-hosted path use the narrow names route (`socket_ports`); group in socket mode gets no person facts yet.
