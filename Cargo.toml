@@ -9,8 +9,3 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-group"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-
-# dev patch: replace by the served person tag, remove before tag (CLAUDE.md 4b): the module person 0.7.0 is not served yet, so it comes by git rev (48b3f64e). The contracts (fs-kernel-interfaces 0.7.0) and fs-rpc 0.7.0 come from the registry.
-[patch.freesynergy]
-fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person.git", rev = "48b3f64e12db0c78ec561af0c2cdc38978f0a8a6" }
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person.git", rev = "48b3f64e12db0c78ec561af0c2cdc38978f0a8a6" }

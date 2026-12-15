@@ -1082,7 +1082,8 @@ dependencies = [
 [[package]]
 name = "fs-person"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-person.git?rev=48b3f64e12db0c78ec561af0c2cdc38978f0a8a6#48b3f64e12db0c78ec561af0c2cdc38978f0a8a6"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "a48869015418f60ef4839f06b485e06bc038e3d05c0fea42e749c18c68d370c2"
 dependencies = [
  "async-trait",
  "capnp",
@@ -1099,7 +1100,8 @@ dependencies = [
 [[package]]
 name = "fs-person-ai"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-person.git?rev=48b3f64e12db0c78ec561af0c2cdc38978f0a8a6#48b3f64e12db0c78ec561af0c2cdc38978f0a8a6"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "cdf9cbe31cee3413319dc97c862edc0f02fc3238cf7a462dd890bd6dfac994f0"
 dependencies = [
  "async-trait",
  "fs-objects",
@@ -1111,7 +1113,8 @@ dependencies = [
 [[package]]
 name = "fs-person-service"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-person.git?rev=48b3f64e12db0c78ec561af0c2cdc38978f0a8a6#48b3f64e12db0c78ec561af0c2cdc38978f0a8a6"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "7f4b901560bb45305df1db6748706c7480b3b22064fad693e146b05cf9928a42"
 dependencies = [
  "capnp",
  "capnp-rpc",

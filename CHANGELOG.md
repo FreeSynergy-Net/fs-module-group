@@ -4,7 +4,7 @@ Version = tag.
 
 ## 0.4.0
 
-- Pin only (written with AI help, Claude Sonnet 5.5): fs-rpc, fs-kernel-rights, fs-kernel-service-kit and fs-kernel-service-shell are taken from the registry at 0.7.0 (fs-kernel-interfaces 0.7.0 already was); the git-rev dev patch of the contracts is gone; MSRV 1.95. Only the module person (rev 48b3f64e, replace by the served person tag, remove before tag) stays a dev patch. No change of behaviour. Tests only: the person candidate no longer births "me" at its start, so the end-to-end fixtures (`tests/wire`, `linked_route`) make "me" (core.human) before the first start.
+- Pin only (written with AI help, Claude Sonnet 5.5): fs-rpc, fs-kernel-rights, fs-kernel-service-kit and fs-kernel-service-shell are taken from the registry at 0.7.0 (fs-kernel-interfaces 0.7.0 already was); the git-rev dev patch of the contracts is gone; MSRV 1.95. The module person comes from the registry at 0.7.0 too. No change of behaviour. Tests only: the person candidate no longer births "me" at its start, so the end-to-end fixtures (`tests/wire`, `linked_route`) make "me" (core.human) before the first start.
 
 Honest limit (0.7.0): group asks the person module for names as the owner of the installation, not yet as its own module seat (`seat.group`); the seat narrowing of the person module is proven in that module, not end to end here.
 
