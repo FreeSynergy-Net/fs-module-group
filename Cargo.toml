@@ -8,7 +8,7 @@ authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-module-group"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-rust-version = "1.89"
+rust-version = "1.95"
 
 # dev patch (remove before tag, CLAUDE.md 4b): by git rev, resolvable by CI: fs-kernel-interfaces next/0.7.0 e80b8b1c, fs-kernel-rpc next/0.7.0 cd78f154, fs-module-person next/0.7.0 0ee29f70.
 [patch.freesynergy]
