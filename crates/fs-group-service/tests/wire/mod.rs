@@ -41,6 +41,20 @@ fn spawn_person(socket: PathBuf, data: PathBuf) -> JoinHandle<i32> {
     })
 }
 
+/// The "me" of the person module (no name yet), put into its store BEFORE the first start: since person 0.7.0 a start never births
+/// "me" (only the first act of the person does, saying `core.human`), so a test that needs the owner of the installation makes the anchor itself.
+pub async fn seed_me(data: &Path) {
+    std::fs::create_dir_all(data).unwrap();
+    std::fs::set_permissions(data, std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+    let store = fs_objects::TursoStore::open(data.join("objects.db"))
+        .await
+        .unwrap();
+    let anchor = fs_person::Anchor::new().stating(fs_person::ActorKind::Human);
+    fs_person::MeRepo::create_me_as(&fs_person::PersonStore(store), anchor)
+        .await
+        .unwrap();
+}
+
 /// Block until the service on `socket` answers `hello`.
 pub async fn wait_up(socket: &Path) {
     let until = Instant::now() + Duration::from_secs(30);
@@ -70,6 +84,7 @@ impl Services {
             .unwrap();
         let person = sockets.join("person.sock");
         let group = sockets.join("group.sock");
+        seed_me(&dir.join("person-data")).await;
         let person_thread = spawn_person(person.clone(), dir.join("person-data"));
         wait_up(&person).await;
         let child = Command::new(GROUP_BIN)

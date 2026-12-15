@@ -33,6 +33,12 @@ fn held(root: &Path) -> std::collections::BTreeMap<String, Hold> {
     makers.register(fs_person_service::maker()).unwrap();
     makers.register(fs_group_service::maker()).unwrap();
     let root = root.to_owned();
+    // Since person 0.7.0 a start never births "me": the anchor is made before the first start.
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(wire::seed_me(&root.join("person")));
     let composition = Composition::new("person", move |key| root.join(key))
         .as_os_user(own_user_id().unwrap())
         .with_link_actor("person", FixedActor(Actor::Person))
