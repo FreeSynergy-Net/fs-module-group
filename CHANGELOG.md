@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.4.1
+
+Working version, only lightly tested, may change.
+
+- Only the release tooling changes: the release workflow is pinned to a newer fs-tool-release, and the packages are now signed with their purpose (`package`). No change of code or behaviour. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.4.0
 
 Working version, only lightly tested, may change.
