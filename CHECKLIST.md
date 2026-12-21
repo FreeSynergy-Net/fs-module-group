@@ -150,3 +150,10 @@ These are the open items for this repo, moved here from the central checklist on
 - [ ] 21.12. Wire Kanidm adapter into the group mirror planner and delete the adapter's own planning · one planner only, after the group mirror crate exists
 - [ ] 21.12. Module group: windows-targets x86_64 with its next tag, after WIN-FINALIZE and the MSI proof
 - [ ] 21.12. OM-11 group module: apply match to handler objects · fs-module-group (not the old program fs-groups): apply match to handler objects, rules as F-6; security
+- [ ] 21.12. Card role.define: each group gets its own roles · entry in the group module's role book; rights only from the rights catalog; needs a security review
+- [ ] 21.12. Member add with a "sees" rule (G-2) and member as a reference (G-3) · plus cards G-C2 to G-C6
+- [ ] 21.12. Group module work packages G0a to G6 · trait split of the group contract, the fs-group crate, the service, commands and the package; the module exists with tagged versions 0.3.x (started)
+- [ ] 21.12. Group owner reference shows the raw urn · the owner shows ref-no-owner; the reference name of "me" is a card for the person module
+- [ ] 21.12. Group uses the shared Fact and Facts value · once the shared value is in the 0.7.0 contract, delete the group copy (Facts::from_str in crates/fs-group-service/src/person_facts.rs)
+- [ ] 21.12. Has-people state and narrow AI-status socket · the module should report "has people" when names and the AI mark work; a narrow socket answer is needed before V1
+- [ ] 21.12. Group apply: 11 branches become handler objects (RF-1) · built and approved; the match chain becomes one handler object per branch (started)
