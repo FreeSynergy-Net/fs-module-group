@@ -76,3 +76,77 @@ These are the open items for this repo, moved here from the central checklist on
 - [ ] 14.12. TAG GATE K2 / V1 card (names route): the socket read kind is re-gated by the per-module OS user (L5 seat) at V1 like `person.facts`; until then the release note AND an install-time line say: "any local program of this OS user may look up person references, display names and the human/AI mark, read only"; the install text has no text object yet (README, CHANGELOG and the metainfo description carry it): make it a named text object
 - [ ] 14.12. Card (names route): member.add is offered whenever a person socket place is known, even if the person service is not up yet (each add then fails closed with the clear text); a probe at start would be more honest: decide with the first installed run
 - [ ] 15.12. After the common connection base (cooperation-platforms plan, revision 9; connection contract, revision 3): platform groups as PROFILES of a group: `group.platform.link` / `group.platform.unlink` / `group.platform.list`; members and roles pushed through GroupMirror; the door `group.admit` policy; the "not linked" members list; own small package with its own row
+- [ ] 21.12. A human cannot be added through the linked group in the starter · the linked group maker is built without the people port, so the group refuses to show names or add members; the owner must add a port from the sibling person module, or ship the group binary for the starter test
+- [ ] 21.12. Admin-role rule would make every group with an owner an admin group · the planned rule changes AI hiding and mirror hold-back; the fixture registers owner and manager as non-admin (decision needed)
+- [ ] 21.12. Admission decision only in our door · Group admission is a decision in the door; platform mechanics (join requests, admit, decline, mode) sit in the mirror functions; a platform without join control reports unsupported and the UI says the group is not gated there
+- [ ] 21.12. AI account kind with limits and only-AI membership · Kind extends group; members only AI actors; never a member itself; one human holder
+- [ ] 21.12. Enum match candidates to objects · 5 kind-A, 1 kind-B; member filter, visibility words, nesting words, member level
+- [ ] 21.12. Flip the module's own catalog test that asserts the group keys are unknown · the module's test expects them to be pending and must assert none are unknown once the interface keys exist; not evidenced as done
+- [ ] 21.12. German lines in module CHANGELOG 0.2.x · older entries keep German; clean when touched
+- [ ] 21.12. Group 0.4.0 patches the person crate at an old revision · the group's patch points at an old person revision while the person module is 0.7.0; a mismatch is suspected, not proven
+- [ ] 21.12. Group blocks for V1: update, delete, restore and create human checks; G06-1 sender check; G06-5 NoRoles (admin-group half of the AI rule is not enforced in production); stricter listing
+- [ ] 21.12. Group branch classification: 45 branches, 43 outdated, 1 card for the PR trigger · the other repos' stale branches are not yet classified (started)
+- [ ] 21.12. Group cards N1 and N2 · N1 closes refused accept or approve as revoked; N2 reads facts before the transaction; plus per-asker member add offer once the role book is live
+- [ ] 21.12. Group checklist fold lines outdated · Data-package lines of groups and people are outdated and the module-group fold lines need a round
+- [ ] 21.12. Group close refused accept and approve as revoked · A refused accept or approve should close the request as revoked
+- [ ] 21.12. Group command dispatch and visibility and nesting kinds as growing sets · command keys, visibility and nesting modes grow; they should become objects behind one trait
+- [ ] 21.12. Group command-set-unreadable check in the next channel run · The next channel run must show no command-set-unreadable error; the by-hand `unknown argument command-help` is unexplained
+- [ ] 21.12. Group count leaks rows the asker may not see (security) · the group list and search commands count the rows the provider gives, below the screen, not the rows the window shows
+- [ ] 21.12. Group end-to-end test with the person service · The ignored end-to-end test needs the pinned person release; un-ignore it
+- [ ] 21.12. Group German help texts are drafts · The German texts of the group help are drafts; the placeholders are English and must be reviewed
+- [ ] 21.12. Group help text says profile instead of person account · The help text saying profile must say person account
+- [ ] 21.12. Group kind of a group as choice or free text · Should the kind of a group (team, family and so on) be a choice or free text? Recommendation: free text (decision needed)
+- [ ] 21.12. Group member lists show the group-join profiles · rights stay on the anchor inside the door; member and owner lists show group-join profiles; full review
+- [ ] 21.12. Group mirror and invitation state, role text checks, facts copy · later parts from the old fs-groups code; mirror (fs-group-mirror) still open; invitations landed
+- [ ] 21.12. Group module deletes its facts carrier · the group module deletes its own facts carrier file and uses the shared text carrier functions in the person-directory crate
+- [ ] 21.12. Group module handler split and host toolbar · the group program draft needs the host to draw split and toolbar; blocked until settings land
+- [ ] 21.12. Group module must implement the nesting rule from 0.5.4 · the group module stage one has no nesting interface and no root logic; it must implement the arc-only cycle and depth rule and run the single-cycle rule check
+- [ ] 21.12. Group module nesting and group-n0b test branch · test-only branch group-n0b-r2 lands after the 0.2.1 tag, without a tag of its own
+- [ ] 21.12. Group module versions and release decisions · group 0.2.1 tagged and indexed; version 0.3.x as asked; decision open on a Windows asset for the module (decision needed)
+- [ ] 21.12. Group module: 21 hand-written handlers of 27 declared commands · 16 special commands (nesting, invitation, ancestors, descendants, effective membership); the read command file still exists and is to be deleted by a later step
+- [ ] 21.12. Group nesting cut (N-0b, N-1', N-2, N-4) and invitations · cut v2 YES; N-1' 46a8696 needs review and release, N-2 after release; N-0b 2eca8b8d fmt only, -r2 01b91c9 CI read (started)
+- [ ] 21.12. Group per-asker member add offer · The offer of member add should be per asker once the role book is live
+- [ ] 21.12. Group port (commit b3400d64 then a389e1e1): review YES with G-K1/G-K2; G-1 turns a 500 into 503 people-unavailable · open
+- [ ] 21.12. Group purpose-signed release · the group needs a purpose-signed pin-only release before packages 0.3.0
+- [ ] 21.12. Group read shows the founder to everyone, also for sensitive groups · the get method returns the creator's identity regardless of visibility; a contract question (decision needed)
+- [ ] 21.12. Group reason code as its own kind · Dev pins of group point to person 7b6bdeac; the reason code becomes its own kind
+- [ ] 21.12. Group service fails to start properly · the group service's branch line (connected people or not) is not in its log, so the start path cannot be confirmed
+- [ ] 21.12. Group stricter listing · Stricter listing of groups still open
+- [ ] 21.12. Group switch to person lookup with ambiguous refused · Group switches to PersonLookup where an ambiguous match is refused
+- [ ] 21.12. Group switch to PersonFactsAnswer (typed answer) · the group deletes its own person facts parser after the 0.7.0 interfaces land
+- [ ] 21.12. Group test dependencies on person names and the real-socket test · Group name lookup test needs a real-socket test of people.names.find and a git dev dependency on fs-texts-pack
+- [ ] 21.12. Group version 0.4.0 and 0.3.6 release decision · Group version 0.4.0 is unreleased (no tag until the names gate); version for the next run is decided as 0.3.6 after the person names release (decision needed)
+- [ ] 21.12. group.create refused for the installed "me" with form-source-forbidden · the refusal names no right, and the group log has only start lines
+- [ ] 21.12. Groups module uses the expectation · Group write commands need the required expectation, the revision is served from the record view and the separate revision row value is dropped in the same change; a second end-to-end proof against the real group module
+- [ ] 21.12. Groups module: multiple attributes per group and self-administration · Kanidm did not want to add several attributes per group or self-administration, so this lives in our groups module
+- [ ] 21.12. Groups must cover every sensitive right with the AI lock before Right::Moderate or SendAs (card SICHERHEIT first); membership of a sensitive group must not be readable per group; four-eyes for grant.many; joining states its full scope · open
+- [ ] 21.12. Hand-written read handlers in the group module · group and event keep their own get, list and search handlers until the generic read words land; the group's read handlers will be removed then
+- [ ] 21.12. Install cargo-nextest and add .config/nextest.toml to fs-module-group · recommended yes; the test profile for the test run (decision needed)
+- [ ] 21.12. Kanidm roles not mirrored · role groups in Kanidm come only with a later contract change
+- [ ] 21.12. Kind change and state commands on groups · Group module gets the commands to change kind and to enter or leave a state
+- [ ] 21.12. Leftover group branch with six dirty files · group-interim work stopped by user order; classified and left as is
+- [ ] 21.12. Local groups cards (person facts, grants) · open cards for the local groups
+- [ ] 21.12. Member list filter reveals memberships without any visibility check · a list with a member filter has no check; any asker learns which groups a person is in, including sensitive ones; library only
+- [ ] 21.12. Membership loaded before the right check · a stranger who knows a membership id gets a forbidden answer that names the group id
+- [ ] 21.12. Mirror-plan crate ordering · the crate that holds the mirror plan must be ordered after the plan is built
+- [ ] 21.12. Missing workflow to extend an existing module by a cut (modul-erweitern); modul-neu only for new modules (started)
+- [ ] 21.12. Mode change by one side alone · open question whether one side may switch to a kind alone (single allowed today) (decision needed)
+- [ ] 21.12. Names route must not tag yet · the group names route waits for an end-to-end test against the real person service and for the shared parser before tagging
+- [ ] 21.12. Nesting cards C-a (closed role list vs open roles) and C-b (one RoleWord object)
+- [ ] 21.12. Nesting wire words differ from the cut · stored and command words are bottom_up and top_down; the cut uses bottom-up and top-down; changing needs data and command changes (decision needed)
+- [ ] 21.12. No-directory setting and Null Object for mirror status · setting groups.directory with profile none as default; mirror page says "no directory configured"; feature directory-kanidm
+- [ ] 21.12. Old unreviewed group-n0b 80abc18 has wrong identity · card to delete
+- [ ] 21.12. Order conflict: nesting work versus command dispatch · the queue puts RF-1 with the nesting work, the cut says RF-1 comes first (decision needed)
+- [ ] 21.12. Release notes and visibility race · release notes must say the AI admin-group rule is not enforced in production; a full review found the visibility read happens before the write transaction (small race)
+- [ ] 21.12. Rights plan must be rewritten from levels to rights · the earlier plan contradicts removing levels
+- [ ] 21.12. Rights stay on the anchor, display on the profile · Rights, members and the human check stay keyed on the person reference; the door maps profile to anchor privately; a full-review package of its own for groups
+- [ ] 21.12. SECURITY Caller rule for person.facts · Only the group service's module seat may call person.facts; check the caller rule
+- [ ] 21.12. SECURITY Group facts read outside the transaction · Facts are read before the transaction; accepted gap for the tag, must be fixed before the first stable version
+- [ ] 21.12. SECURITY Human check for update, delete, restore and create · Group update, delete, restore and create need a human check before the first stable version
+- [ ] 21.12. SECURITY Identity behind one pluggable port · Identity of the caller sits behind one pluggable port; operating system user at the first stable version
+- [ ] 21.12. SECURITY Names over the socket: real-service end-to-end test · The names route must be proven end to end against the real person service, and the wire file must equal the shared parser of the person module; then the install-time honest line
+- [ ] 21.12. SECURITY No-roles admin half of the AI rule not enforced · With no roles, the admin-group half of the AI rule is not enforced in production; a blocker for the first stable version, to be said in the release notes
+- [ ] 21.12. Shared check for the starter help rule · The starter help rule is copied into the group test; one shared check belongs in the release tool or the module kit
+- [ ] 21.12. Wire Kanidm adapter into the group mirror planner and delete the adapter's own planning · one planner only, after the group mirror crate exists
+- [ ] 21.12. Module group: windows-targets x86_64 with its next tag, after WIN-FINALIZE and the MSI proof
+- [ ] 21.12. OM-11 group module: apply match to handler objects · fs-module-group (not the old program fs-groups): apply match to handler objects, rules as F-6; security
