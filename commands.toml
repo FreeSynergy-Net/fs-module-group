@@ -8,7 +8,7 @@ provides = ["groups"]
 requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
 
 # Object layer step 2 (c10): the group as a hosted kind. The host serves create / update / delete / restore from this sheet; the old hand
-# commands stay until the host replaces them (old_keys = their names). Members, nesting and invitations stay NATIVE (rules, consent, cycles).
+# commands stay until the host replaces them (a command declared below replaces the generic word of its key). Members, nesting and invitations stay NATIVE (rules, consent, cycles).
 # No legal-form fields here (legal forms are kinds under LegalPerson, cut CUT-legal-persons).
 # FACETS (CUT-object-facets, note NOTE-facets-group.md): today the sheet keeps exactly the sets below (an allow-list). At F3 it switches to
 # extends = ["Object", "Standard", "HumanOnly"] with `clone` and `merge` declared absent WITH reasons (a clone would copy members and audience;
@@ -20,11 +20,7 @@ object = "Group"
 names = "name"
 label = "group.group"
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
-old_keys = [
-  { word = "create", key = "group.create" },
-  { word = "update", key = "group.update" },
-]
-# `group.delete` and `group.restore` are the module's NATIVE commands (Advisor1+2, G-a of CUT-group-hybrid): today's hand handlers keep rules a
+# `group.create`, `group.update`, `group.delete` and `group.restore` are the module's NATIVE commands (Advisor1+2, G-a of CUT-group-hybrid): today's hand handlers keep rules a
 # generic word cannot (the OWNER deletes, the open nesting requests are withdrawn, a history entry is written; a restore re-checks the edges and
 # never brings back an edge removed since). Declared as commands of the sheet, they replace the generic words of the same name.
 # the hard delete is not offered yet (the trash empties by time); the host serves it when the sheet joins it

@@ -87,7 +87,7 @@ futures = "0.3"
 fs-person = { version = "0.8.0", registry = "freesynergy" }
 fs-objects = { version = "0.5", registry = "freesynergy" }
 # tests/hosted_group.rs: the host reads the sheet of this module (S1 of CUT-group-hybrid).
-fs-object-host = { version = "0.3", registry = "freesynergy" }
+fs-object-host = { version = "0.4.3", registry = "freesynergy" }
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }
 
