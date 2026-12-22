@@ -58,7 +58,6 @@ fn snapshot(revision: u64, held: Vec<Held>, grants: Vec<GrantFact>, w: &World) -
         held,
         grants,
         admin_roles: words(&["admin"]),
-        managing_roles: words(&["owner", "manager"]),
         tree,
     }
 }
@@ -77,6 +76,7 @@ fn member(group: ObjectId, n: u8, role: Option<&str>) -> Held {
         group,
         who: who(n),
         role: role.map(str::to_owned),
+        manages: matches!(role, Some("owner" | "manager")),
     }
 }
 
@@ -233,4 +233,50 @@ fn a_removal_is_in_force_in_the_next_index_and_a_newer_head_makes_the_index_cold
     second.verify(3);
     assert!(!second.is_ready());
     assert_eq!(second.hidden(true, w.open), Answer::Unavailable);
+}
+
+/// Parity with the old per-request rule: the snapshot of a real store gives the same yes and no as `holding::decide`.
+#[tokio::test]
+async fn the_snapshot_of_a_real_store_answers_like_the_rights_rule() {
+    use fs_kernel_group_directory::groups::{GroupMemberships, GroupRecords, GroupRights};
+
+    use crate::index_load::{snapshot, stamp};
+    use crate::test_fx::{Fx, draft};
+
+    let fx = Fx::new().await;
+    let g = fx.groups.create(draft("Chor")).await.unwrap();
+    let keeper = fx.people.human("Kim Keeper");
+    let plain = fx.people.human("Pat Plain");
+    fx.groups
+        .grant(g.id, &keeper, Right::AddMembers)
+        .await
+        .unwrap();
+    fx.groups.add_member(g.id, &plain, None).await.unwrap();
+    let c = fx.groups.store().read().await;
+    let index = GroupIndex::built(
+        snapshot(
+            &c,
+            stamp(&c).await.unwrap(),
+            fx.groups.depth,
+            fx.groups.roles.as_ref(),
+        )
+        .await
+        .unwrap(),
+    );
+    for person in [&fx.me, &keeper, &plain] {
+        for right in [
+            Right::Read,
+            Right::AddMembers,
+            Right::RemoveMembers,
+            Right::Manage,
+        ] {
+            let old = crate::holding::decide(&c, g.id, person, right)
+                .await
+                .unwrap()
+                .allowed;
+            let new = index.holds(&WhoKey::of(person), Some(false), g.id, right);
+            assert_eq!(new, Answer::Ready(old), "{person:?} {right:?}");
+        }
+    }
+    assert_eq!(index.hidden(false, g.id), Answer::Ready(false));
 }

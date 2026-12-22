@@ -24,6 +24,7 @@ pub(crate) mod history_codec;
 pub(crate) mod history_words;
 pub(crate) mod holding;
 pub(crate) mod index;
+pub(crate) mod index_load;
 #[cfg(test)]
 mod index_tests;
 pub(crate) mod invitation_status;

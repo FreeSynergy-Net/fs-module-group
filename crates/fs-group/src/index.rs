@@ -43,8 +43,10 @@ pub struct Held {
     pub group: ObjectId,
     /// The person.
     pub who: WhoKey,
-    /// The stored role word, if any.
+    /// The stored role word, if any (the admin check asks the role book's words).
     pub role: Option<String>,
+    /// Whether the role holds `Manage` (decided by `roles::manages`, the one place; the index never repeats the list of roles).
+    pub manages: bool,
 }
 
 /// A grant in force: a right at a group held by a person or by a group (`via` = the holder group).
@@ -72,8 +74,6 @@ pub struct Snapshot {
     pub grants: Vec<GrantFact>,
     /// The role words the role book calls admin roles (empty while the person module serves no roles: the admin half stays off).
     pub admin_roles: BTreeSet<String>,
-    /// The role words that hold `Manage` (`owner`, `manager`): data of the module, not a literal here.
-    pub managing_roles: BTreeSet<String>,
     /// The nesting tree (effective members of holder groups).
     pub tree: Tree<ObjectId, WhoKey>,
 }
@@ -145,13 +145,10 @@ impl GroupIndex {
         if !may_hold(agent, fact.sensitive, right) {
             return Answer::Ready(false);
         }
-        let managing = s.held.iter().any(|h| {
-            h.group == group
-                && h.who == *who
-                && h.role
-                    .as_ref()
-                    .is_some_and(|r| s.managing_roles.contains(r))
-        });
+        let managing = s
+            .held
+            .iter()
+            .any(|h| h.group == group && h.who == *who && h.manages);
         let granted = s
             .grants
             .iter()
