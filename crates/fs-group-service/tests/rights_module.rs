@@ -49,7 +49,7 @@ fn seat(actor: Actor, who: &PersonRef) -> (Context, Connection) {
 }
 
 fn reason(rules: &GroupRules, who: &Context, command: &str) -> Option<String> {
-    let ask = Ask::new(who, command, None, fs_types::Utc::from_millis(0));
+    let ask = Ask::new(who, command, None, fs_kernel_types::Utc::from_millis(0));
     match rules.decide(&ask) {
         Ruling::Yes(_) => None,
         Ruling::No(denied) => Some(denied.code().as_str().to_owned()),

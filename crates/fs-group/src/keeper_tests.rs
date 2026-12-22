@@ -7,7 +7,7 @@ use fs_kernel_group_directory::groups::shared::ObjectId;
 use fs_kernel_group_directory::groups::{GroupPatch, GroupRecords};
 use fs_kernel_group_directory::reference_of;
 use fs_kernel_interfaces::module::{Actor, Caller, Context, RightsRules, Seen};
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 
 use crate::test_fx::{Fx, draft};
 

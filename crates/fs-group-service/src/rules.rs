@@ -17,7 +17,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::CheckedName as _;
 use fs_kernel_module::{CommandKind, read_commands};
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 /// The reason when the caller is not proven a person.
 pub const NOT_A_PERSON: &str = "not-a-person";

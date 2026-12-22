@@ -10,7 +10,7 @@
 
 use async_trait::async_trait;
 use fs_kernel_person_directory::PersonFactsAnswer;
-use fs_types::{BasicValue as _, Reference};
+use fs_kernel_types::{BasicValue as _, Reference};
 
 use crate::person_place::{PersonPlace, ask_blocking};
 use crate::person_route::{PersonRoute, RouteDown};

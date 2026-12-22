@@ -11,8 +11,8 @@ use fs_kernel_group_directory::reference_of;
 use fs_kernel_interfaces::decision::{Decide, Ruling};
 use fs_kernel_interfaces::module::{Actor, Ask, Caller, Context, RightsRules, Seen};
 use fs_kernel_interfaces::object::ProfileRef;
+use fs_kernel_types::{BasicValue as _, Utc};
 use fs_lib_group_nesting::{Group, Mode, Tree};
-use fs_types::{BasicValue as _, Utc};
 
 use crate::index::{GroupFact, GroupIndex, Held, Snapshot};
 use crate::nest_load::WhoKey;

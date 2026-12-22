@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use fs_kernel_interfaces::decision::{Decide, Ruling};
 use fs_kernel_interfaces::module::{Actor, Ask, RightsRules, Seen};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::index::{GroupFact, GroupIndex};
 use crate::rights_tests::{

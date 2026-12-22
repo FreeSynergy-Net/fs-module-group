@@ -18,7 +18,7 @@ use fs_kernel_interfaces::module::{
     Page, PageQuery, Refusal, RevisionToken, RightsRules, Value, Verdict,
 };
 use fs_kernel_interfaces::object::{CheckedName as _, Command, CommandKey, KindName};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 /// The command `key` on the kind Group, as the wrapper would build it.
 pub fn group_command(activity: &str, key: &str) -> Command {

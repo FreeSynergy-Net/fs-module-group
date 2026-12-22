@@ -7,8 +7,8 @@
 
 use capnp::message::{Builder, HeapAllocator, ReaderOptions};
 use capnp::serialize;
-use fs_types::TypeRegistry;
-use fs_types::types_capnp::type_catalog::describe_results;
+use fs_kernel_types::TypeRegistry;
+use fs_kernel_types::types_capnp::type_catalog::describe_results;
 
 use crate::describe::{GroupType, MembershipType};
 use crate::describe_effective::EffectiveMemberType;

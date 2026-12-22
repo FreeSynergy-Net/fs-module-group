@@ -23,7 +23,7 @@ use fs_group_service::{
 use fs_kernel_interfaces::capabilities::{is_known, is_well_formed};
 use fs_kernel_interfaces::forms::{Art, find_key};
 use fs_kernel_module::{CommandKind, read_commands};
-use fs_types::DescribesType as _;
+use fs_kernel_types::DescribesType as _;
 use serde_json::Value;
 
 const COMMANDS: &str = include_str!("../../../catalog/commands.json");

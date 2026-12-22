@@ -7,8 +7,8 @@
 use std::path::Path;
 
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
+use fs_kernel_types::PersonRef;
 use fs_person_service::PersonServiceOwner;
-use fs_types::PersonRef;
 
 /// The owner source of the program that runs as `running` (an absolute path): the service of the module person on its usual
 /// socket, started from the program file next to `running` or in `/usr/bin` (never found on `PATH`).

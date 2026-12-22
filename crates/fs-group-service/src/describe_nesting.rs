@@ -5,7 +5,7 @@
 //! (`group.choice.mode.<word>`), because a choice key of the catalog cannot hold the underscore of `bottom_up`.
 
 use crate::describe::{GROUP, PERSON, PROGRAM, field_label};
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type of an edge in the catalog.
 pub const NESTING: &str = "Nesting";

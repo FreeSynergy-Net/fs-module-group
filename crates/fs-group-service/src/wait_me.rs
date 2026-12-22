@@ -6,7 +6,7 @@
 use std::time::{Duration, Instant};
 
 use fs_kernel_interfaces::owner::{LocalOwner, OwnerProblem};
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 /// How long to wait between two questions to the module person.
 pub const OWNER_RETRY_EVERY: Duration = Duration::from_secs(1);

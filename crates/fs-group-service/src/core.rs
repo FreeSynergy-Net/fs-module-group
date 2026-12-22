@@ -26,7 +26,7 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::Stamped;
 use fs_kernel_module::{CommandKind, declaration, read_commands};
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use crate::contract::GroupContract;
 use crate::forms::{LEVEL, PROVIDER, Served, refuse, served};

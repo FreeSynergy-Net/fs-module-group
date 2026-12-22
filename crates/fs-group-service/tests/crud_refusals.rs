@@ -111,7 +111,8 @@ async fn a_bad_word_is_named_with_its_field_and_changes_nothing() {
     let mut expecting = common::group_command("Create", "group.create");
     expecting.what.args = vec![fs_kernel_interfaces::module::Value::new("name", "A")];
     expecting.what.expect = fs_kernel_interfaces::module::RevisionToken::from_wire_text("1");
-    let sent = expecting.stamped_by_connection(common::ctx(&fx.me), fs_types::Utc::from_millis(0));
+    let sent =
+        expecting.stamped_by_connection(common::ctx(&fx.me), fs_kernel_types::Utc::from_millis(0));
     let said = fx.core.apply(&sent).await.unwrap_err();
     assert_eq!(said.kind().key(), "unsupported");
     assert!(names(&fx).await.is_empty(), "no refused call made a group");

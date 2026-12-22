@@ -162,6 +162,6 @@ pub fn people() -> Arc<FakePeople> {
 
 pub fn person(id: &str) -> PersonRef {
     let mut p = people().human("x");
-    p.id = fs_types::Reference::parse(id).unwrap();
+    p.id = fs_kernel_types::Reference::parse(id).unwrap();
     p
 }

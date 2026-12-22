@@ -10,7 +10,7 @@ use async_trait::async_trait;
 use fs_kernel_interfaces::common_capnp::cursor;
 use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_kernel_interfaces::module::{Page, RecordView, Value};
-use fs_types::{BasicValue as _, Reference};
+use fs_kernel_types::{BasicValue as _, Reference};
 
 use crate::facts_client::COMMAND_FACTS;
 use crate::person_place::{PersonPlace, ask_blocking};

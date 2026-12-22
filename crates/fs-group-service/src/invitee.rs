@@ -73,7 +73,7 @@ mod tests {
     use async_trait::async_trait;
     use fs_kernel_group_directory::groups::shared::{BasicValue as _, PersonArt};
     use fs_kernel_person_directory::{DisplayExcerpt, Result as LookupResult};
-    use fs_types::Reference;
+    use fs_kernel_types::Reference;
 
     /// Pattern: Test double (Stub) – a directory whose answer for every address is fixed.
     struct Stub(fn() -> AddressMatch);

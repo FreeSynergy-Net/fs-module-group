@@ -18,7 +18,7 @@ use fs_kernel_interfaces::decision::{Decide, Needed, Pending, Ruling};
 use fs_kernel_interfaces::module::{
     Actor, Allowed, Ask, Context, Denied, HiddenReason, RightsRules, Seen, Verdict,
 };
-use fs_types::{BasicValue as _, Reference};
+use fs_kernel_types::{BasicValue as _, Reference};
 
 use crate::ai_rule::Agent;
 use crate::index::{Answer, GroupIndex};

@@ -15,7 +15,7 @@ use fs_kernel_group_directory::groups::{
     Visibility,
 };
 use fs_kernel_interfaces::decision::Answer;
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use wire::fake_person::{adapter, answer, facts as facts_text, people};
 
 fn draft(name: &str) -> GroupDraft {

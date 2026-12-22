@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use fs_group_service::{
     EffectiveMemberType, GroupType, InvitationType, MembershipType, NestingRequestType, NestingType,
 };
-use fs_types::DescribesType as _;
+use fs_kernel_types::DescribesType as _;
 use serde_json::Value;
 
 const EN: &str = include_str!("../../../texts/en.mf2");
@@ -40,7 +40,7 @@ fn ids(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn type_labels(d: fs_types::TypeDescription, labels: &mut BTreeSet<String>) {
+fn type_labels(d: fs_kernel_types::TypeDescription, labels: &mut BTreeSet<String>) {
     labels.insert(d.label.clone());
     for f in d.fields {
         labels.extend(f.choices.iter().map(|c| format!("{}.{c}", f.label)));

@@ -5,7 +5,7 @@
 
 use crate::describe::{GROUP, PERSON, PROGRAM, field_label};
 use crate::nest_rows::{REQUEST_KINDS, REQUEST_STATES, SIDE_WORDS};
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type of a request in the catalog.
 pub const NESTING_REQUEST: &str = "NestingRequest";

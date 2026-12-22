@@ -5,7 +5,7 @@
 //! the single record (what this version of the module shows); labels are `group.<field>` and `membership.<field>`.
 
 use crate::rows::STATE_TRASH;
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type of a group in the catalog (the AS2 type of what is stored).
 pub const GROUP: &str = "Group";

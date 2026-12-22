@@ -10,7 +10,7 @@ use fs_kernel_module::{
     CommandKind, UnsaidField, check_kind_names, check_param_fields, check_sets, read_commands,
     read_kinds,
 };
-use fs_types::BasicType;
+use fs_kernel_types::BasicType;
 
 const COMMANDS: &str = include_str!("../../../catalog/commands.json");
 const EN: &str = include_str!("../../../texts/en.mf2");
@@ -64,7 +64,7 @@ fn the_kinds_keep_the_kit_rows() {
     );
 }
 
-fn field_of(object: &str, name: &str) -> fs_types::FieldDescription {
+fn field_of(object: &str, name: &str) -> fs_kernel_types::FieldDescription {
     type_registry()
         .get(object)
         .and_then(|t| t.fields.iter().find(|f| f.name == name).cloned())

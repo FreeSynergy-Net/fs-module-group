@@ -16,8 +16,8 @@ use std::sync::{Arc, OnceLock};
 
 use fs_group::LocalGroups;
 use fs_kernel_registry::Keyed;
+use fs_kernel_types::{CheckedName as _, KindName};
 use fs_rpc::{CatalogFile, KindSet, Made, Maker, Start};
-use fs_types::{CheckedName as _, KindName};
 
 use crate::build::build;
 use crate::facts_client::PersonFactsClient;

@@ -5,7 +5,7 @@
 
 use crate::describe::{GROUP, PERSON, PROGRAM, ROLE_WORDS, field_label};
 use crate::nest_rows::INVITATION_STATES;
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type of an invitation in the catalog.
 pub const INVITATION: &str = "Invitation";

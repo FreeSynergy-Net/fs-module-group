@@ -12,7 +12,7 @@ use std::panic::{RefUnwindSafe, UnwindSafe};
 
 use async_trait::async_trait;
 use fs_kernel_interfaces::module::{Page, RecordView};
-use fs_types::{BasicValue as _, Reference};
+use fs_kernel_types::{BasicValue as _, Reference};
 
 use fs_kernel_person_directory::{PersonFactsAnswer, facts_wire};
 

@@ -64,7 +64,7 @@ fs-kernel-module = { version = "0.8.0", registry = "freesynergy" }
 # The registry of the command handlers (the contract's `Keyed` and `Registry`, a leaf crate without dependencies).
 fs-kernel-registry = { version = "0.8.1", registry = "freesynergy" }
 fs-rpc = { version = "0.14.4", registry = "freesynergy" }
-fs-types = { version = "0.2.5", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as the module event does).
 fs-person-service = { version = "0.8.0", registry = "freesynergy", features = ["client"], optional = true }
 form_urlencoded = "1"

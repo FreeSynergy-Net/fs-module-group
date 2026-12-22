@@ -4,7 +4,7 @@
 
 use crate::describe::{GROUP, MEMBERSHIP, PERSON, PROGRAM, field_label};
 use crate::nest_rows::ORIGIN_WORDS;
-use fs_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
+use fs_kernel_types::{BasicType, DescribesType, FieldDescription, TypeDescription};
 
 /// The name of the type of an effective member in the catalog.
 pub const EFFECTIVE_MEMBER: &str = "EffectiveMember";
