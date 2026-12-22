@@ -58,13 +58,13 @@ fs-group = { path = "../fs-group", version = "0.4.1", registry = "freesynergy" }
 fs-kernel-group-directory = { version = "0.8.0", registry = "freesynergy" }
 # The consumer role `PersonLookup` (find an address - several holders are `Ambiguous` -, propose, show a person) the module asks people through.
 fs-kernel-person-directory = { version = "0.8.0", registry = "freesynergy" }
-fs-kernel-interfaces = { version = "0.8.1", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 # The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks.
 fs-kernel-module = { version = "0.8.0", registry = "freesynergy" }
 # The registry of the command handlers (the contract's `Keyed` and `Registry`, a leaf crate without dependencies).
 fs-kernel-registry = { version = "0.8.1", registry = "freesynergy" }
-fs-rpc = { version = "0.14.0", registry = "freesynergy" }
-fs-types = { version = "0.2.0", registry = "freesynergy" }
+fs-rpc = { version = "0.14.4", registry = "freesynergy" }
+fs-types = { version = "0.2.5", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as the module event does).
 fs-person-service = { version = "0.8.0", registry = "freesynergy", features = ["client"], optional = true }
 form_urlencoded = "1"
@@ -80,12 +80,12 @@ fs-kernel-module = { version = "0.8.0", registry = "freesynergy", features = ["c
 fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
 fs-components-mf2 = { version = "0.4", registry = "freesynergy", default-features = false }
 fs-components-words = { version = "0.4", registry = "freesynergy" }
-fs-kernel-interfaces = { version = "0.8.1", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 futures = "0.3"
 # tests/end_to_end.rs: a person the owner did not make over the socket (the command takes only `describes=me`) is put in the person store before it starts.
 fs-person = { version = "0.8.0", registry = "freesynergy" }
-fs-objects = { version = "0.5", registry = "freesynergy" }
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
 # tests/hosted_group.rs: the host reads the sheet of this module (S1 of CUT-group-hybrid).
 fs-object-host = { version = "0.4.3", registry = "freesynergy" }
 tempfile = "3"
