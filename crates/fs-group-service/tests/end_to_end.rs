@@ -53,11 +53,7 @@ fn a_group_lives_over_the_socket_with_the_real_names_of_the_person_service() {
         let people = Wire::open(&services.person).await;
         // "me" is the anchor; the profile that describes her carries her name.
         let me = people
-            .invoke(
-                "person.profile.create",
-                "",
-                &[("name", "Mia Owner"), ("describes", "me")],
-            )
+            .invoke("me.create", "", &[("name", "Mia Owner")])
             .await;
         assert!(!me.failed, "{me:?}");
         let groups = Wire::open(&services.group).await;

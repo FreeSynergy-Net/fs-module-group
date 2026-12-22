@@ -31,11 +31,7 @@ fn create_is_refused_while_me_has_no_name_and_passes_once_she_has_one() {
         assert!(before.failed, "{before:?}");
         assert_eq!(before.kind, "form-source-forbidden", "{before:?}");
         let named = people
-            .invoke(
-                "person.profile.create",
-                "",
-                &[("name", "Mia Owner"), ("describes", "me")],
-            )
+            .invoke("me.create", "", &[("name", "Mia Owner")])
             .await;
         assert!(!named.failed, "{named:?}");
         let after = groups

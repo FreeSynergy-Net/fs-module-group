@@ -101,8 +101,8 @@ fn the_group_reads_names_and_the_human_mark_over_the_link_and_passes_the_name_on
     let (person, group) = (&holds["person"], &holds["group"]);
 
     let made = call(person, |people| async move {
-        let args = [("name", NAME), ("describes", "me")];
-        people.invoke("person.profile.create", "", &args).await
+        let args = [("name", NAME)];
+        people.invoke("me.create", "", &args).await
     });
     assert!(!made.failed, "{made:?}");
 
