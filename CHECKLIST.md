@@ -157,3 +157,4 @@ These are the open items for this repo, moved here from the central checklist on
 - [ ] 21.12. Group uses the shared Fact and Facts value · once the shared value is in the 0.7.0 contract, delete the group copy (Facts::from_str in crates/fs-group-service/src/person_facts.rs)
 - [ ] 21.12. Has-people state and narrow AI-status socket · the module should report "has people" when names and the AI mark work; a narrow socket answer is needed before V1
 - [ ] 21.12. Group apply: 11 branches become handler objects (RF-1) · built and approved; the match chain becomes one handler object per branch (started)
+- [ ] 22.12. Legal-form kinds under LegalPerson, Holding relation, dated status, trust = kind extending Group: waits for the cut CUT-legal-persons (Advisor1); the Group sheet carries no legal-form fields (c10)

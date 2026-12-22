@@ -1,0 +1,923 @@
+# Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-group-service/data/commands.json is the embedded copy. Converted once from the hand-written json (the json was the source of truth by mistake, 22.12.2026).
+module = "group"
+contract = "group"
+contract_version = "0.1.1"
+scope = "own-contract"
+form_source_level = 2
+provides = ["groups"]
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
+
+[[kinds]]
+kind = "group"
+object = "Group"
+names = "name"
+sets = [{ "set" = "records.read", "version" = 1 }]
+
+[[kinds]]
+kind = "membership"
+object = "Membership"
+sets = []
+
+[[kinds]]
+kind = "nesting"
+object = "Nesting"
+sets = []
+
+[[kinds]]
+kind = "nesting-request"
+object = "NestingRequest"
+sets = []
+
+[[kinds]]
+kind = "invitation"
+object = "Invitation"
+sets = []
+
+[[commands]]
+capability = "group.create"
+object = "Group"
+activity = "Create"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.create"
+help = { "topic" = "group-create", "text" = { "en" = "Create a group: a name (required), optionally a kind (Team, Family ...), a description, whether it is sensitive, who may see it (everyone, members, managers) and how nested groups pass members on (bottom_up, top_down, single). You become its owner. It also works when you have no group yet. The answer is the id of the new group (urn:uuid:...) and the word group-created.", "de" = "Legt eine Gruppe an: ein Name (Pflicht), wahlweise eine Art (Team, Familie ...), eine Beschreibung, ob sie sensibel ist, wer sie sehen darf (everyone, members, managers) und wie verschachtelte Gruppen Mitglieder weitergeben (bottom_up, top_down, single). Du wirst ihre Eigentümerin bzw. ihr Eigentümer. Das geht auch, wenn du noch keine Gruppe hast. Die Antwort ist die Id der neuen Gruppe (urn:uuid:...) und das Wort group-created." } }
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+order = 1
+group = "group.group.basic"
+label = "group.name"
+hint = "group.hint.name"
+
+[[commands.params]]
+path = "kind"
+type = "text"
+order = 2
+group = "group.group.basic"
+label = "group.kind"
+hint = "group.hint.kind"
+
+[[commands.params]]
+path = "description"
+type = "multiline"
+order = 3
+group = "group.group.basic"
+label = "group.description"
+hint = "group.hint.description"
+
+[[commands.params]]
+path = "sensitive"
+type = "flag"
+order = 4
+group = "group.group.rules"
+label = "group.param.sensitive"
+hint = "group.hint.sensitive"
+
+[[commands.params]]
+path = "visibility"
+type = "text"
+order = 5
+choices = [{ "value" = "everyone", "label" = "group.choice.visibility.everyone" }, { "value" = "members", "label" = "group.choice.visibility.members" }, { "value" = "managers", "label" = "group.choice.visibility.managers" }]
+group = "group.group.rules"
+label = "group.param.visibility"
+hint = "group.hint.visibility"
+default = "members"
+
+[[commands.params]]
+path = "mode"
+type = "text"
+order = 6
+choices = [{ "value" = "bottom_up", "label" = "group.choice.mode.bottom_up" }, { "value" = "top_down", "label" = "group.choice.mode.top_down" }, { "value" = "single", "label" = "group.choice.mode.single" }]
+group = "group.group.rules"
+label = "group.param.mode"
+hint = "group.hint.mode"
+default = "bottom_up"
+
+[[commands]]
+capability = "group.update"
+object = "Group"
+activity = "Update"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.update"
+one_of = [["id", "record"]]
+help = { "topic" = "group-update", "text" = { "en" = "Change a group, named by its id or its exact name: the fields that are given are set, the others stay (send only what changed), so this also renames it. An empty kind or description removes it; a name cannot be empty. At least one field is needed.", "de" = "Ändert eine Gruppe, genannt über ihre Id oder ihren genauen Namen: die genannten Felder werden gesetzt, die anderen bleiben (sende nur, was sich geändert hat); so wird sie auch umbenannt. Eine leere Art oder Beschreibung entfernt sie; ein Name darf nicht leer sein. Mindestens ein Feld ist nötig." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+order = 1
+label = "group.param.id"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "name"
+type = "text"
+order = 2
+group = "group.group.basic"
+label = "group.name"
+hint = "group.hint.update-name"
+
+[[commands.params]]
+path = "kind"
+type = "text"
+order = 3
+group = "group.group.basic"
+label = "group.kind"
+hint = "group.hint.update-kind"
+
+[[commands.params]]
+path = "description"
+type = "multiline"
+order = 4
+group = "group.group.basic"
+label = "group.description"
+hint = "group.hint.update-description"
+
+[[commands.params]]
+path = "sensitive"
+type = "flag"
+order = 5
+group = "group.group.rules"
+label = "group.param.sensitive"
+hint = "group.hint.sensitive"
+
+[[commands.params]]
+path = "visibility"
+type = "text"
+order = 6
+choices = [{ "value" = "everyone", "label" = "group.choice.visibility.everyone" }, { "value" = "members", "label" = "group.choice.visibility.members" }, { "value" = "managers", "label" = "group.choice.visibility.managers" }]
+group = "group.group.rules"
+label = "group.param.visibility"
+hint = "group.hint.visibility"
+
+[[commands.params]]
+path = "mode"
+type = "text"
+order = 7
+choices = [{ "value" = "bottom_up", "label" = "group.choice.mode.bottom_up" }, { "value" = "top_down", "label" = "group.choice.mode.top_down" }, { "value" = "single", "label" = "group.choice.mode.single" }]
+group = "group.group.rules"
+label = "group.param.mode"
+hint = "group.hint.mode"
+
+[[commands]]
+capability = "group.delete"
+object = "Group"
+activity = "Delete"
+human_only = true
+access = "delete"
+call = "FormSource.invoke"
+label = "group.cmd.delete"
+question = "group.ask.delete"
+one_of = [["id", "record"]]
+help = { "topic" = "group-delete", "text" = { "en" = "Delete a group (it goes into the trash for 30 days, its members stay with it). Bring it back with group.restore. You are asked every time.", "de" = "Löscht eine Gruppe (sie kommt für 30 Tage in den Papierkorb, ihre Mitglieder bleiben bei ihr). Mit group.restore holst du sie zurück. Du wirst jedes Mal gefragt." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+order = 1
+label = "group.param.id"
+hint = "group.hint.named"
+
+[[commands]]
+capability = "group.restore"
+object = "Group"
+activity = "Update"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.restore"
+one_of = [["id", "record"]]
+help = { "topic" = "group-restore", "text" = { "en" = "Bring a group back from the trash, named by its id or its exact name. It is refused when the time in the trash is over.", "de" = "Holt eine Gruppe aus dem Papierkorb zurück, genannt über ihre Id oder ihren genauen Namen. Ist die Zeit im Papierkorb vorbei, wird es abgelehnt." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+order = 1
+label = "group.param.id"
+hint = "group.hint.trashed"
+
+[[commands]]
+capability = "group.member.add"
+object = "Membership"
+activity = "Add"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.member-add"
+one_of = [["group", "record"]]
+help = { "topic" = "group-member-add", "text" = { "en" = "Add a person to a group (named by id or exact name): person is me or the reference of her profile (urn:uuid:...), role is member (the default) or manager; the owner is never given by a call. The person must be known to the person module. The answer is the id of the new membership.", "de" = "Nimmt eine Person in eine Gruppe auf (genannt über Id oder genauen Namen): person ist me oder die Referenz ihres Profils (urn:uuid:...), role ist member (Standard) oder manager; die Eigentümerschaft wird nie durch einen Aufruf vergeben. Die Person muss dem Modul person bekannt sein. Die Antwort ist die Id der neuen Mitgliedschaft." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "person"
+type = "reference"
+required = true
+order = 2
+label = "group.param.person"
+hint = "group.hint.person"
+field = "who"
+
+[[commands.params]]
+path = "role"
+type = "text"
+order = 3
+choices = [{ "value" = "member", "label" = "membership.role.member" }, { "value" = "manager", "label" = "membership.role.manager" }]
+label = "group.param.role"
+hint = "group.hint.role"
+default = "member"
+
+[[commands]]
+capability = "group.member.role"
+object = "Membership"
+activity = "Update"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.member-role"
+one_of = [["membership", "record"]]
+help = { "topic" = "group-member-role", "text" = { "en" = "Change the role of a current member to member or manager. The membership is the record of a row of the members; naming its group as well makes the search faster. The role of the owner cannot be changed this way, and a group keeps at least one manager.", "de" = "Ändert die Rolle eines aktuellen Mitglieds auf member oder manager. Die Mitgliedschaft ist der Datensatz einer Zeile der Mitglieder; nennst du auch ihre Gruppe, geht die Suche schneller. Die Rolle der Eigentümerin bzw. des Eigentümers lässt sich so nicht ändern, und eine Gruppe behält mindestens eine Verwalterin oder einen Verwalter." } }
+
+[[commands.params]]
+path = "membership"
+type = "text"
+order = 1
+label = "group.param.membership"
+hint = "group.hint.membership"
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 2
+label = "group.param.group"
+hint = "group.hint.group-optional"
+
+[[commands.params]]
+path = "role"
+type = "text"
+required = true
+order = 3
+choices = [{ "value" = "member", "label" = "membership.role.member" }, { "value" = "manager", "label" = "membership.role.manager" }]
+label = "group.param.role"
+hint = "group.hint.role"
+
+[[commands]]
+capability = "group.member.remove"
+object = "Membership"
+activity = "Remove"
+human_only = true
+access = "delete"
+call = "FormSource.invoke"
+label = "group.cmd.member-remove"
+question = "group.ask.member.remove"
+one_of = [["membership", "record"]]
+help = { "topic" = "group-member-remove", "text" = { "en" = "A member leaves the group: the row stays as a former member with the day she left (group.member.list with filter former shows it). You may remove yourself; removing others needs the right to. The last manager cannot leave.", "de" = "Ein Mitglied tritt aus der Gruppe aus: die Zeile bleibt als ehemaliges Mitglied mit dem Tag des Austritts stehen (group.member.list mit filter former zeigt sie). Du darfst dich selbst entfernen; andere zu entfernen braucht das Recht dazu. Die letzte Verwalterin bzw. der letzte Verwalter kann nicht austreten." } }
+
+[[commands.params]]
+path = "membership"
+type = "text"
+order = 1
+label = "group.param.membership"
+hint = "group.hint.membership"
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 2
+label = "group.param.group"
+hint = "group.hint.group-optional"
+
+[[commands]]
+capability = "group.get"
+object = "Group"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.get"
+one_of = [["id", "record"]]
+help = { "topic" = "group-get", "text" = { "en" = "Look up one group by its id. The answer is its record (urn:uuid:...) and the word group-found; the whole group is the form single-record with the id as scope. An unknown id (or a group in the trash) is refused with unknown-record.", "de" = "Sucht eine Gruppe über ihre Id. Die Antwort ist ihr Datensatz (urn:uuid:...) und das Wort group-found; die ganze Gruppe ist die Form single-record mit der Id als Bereich. Eine unbekannte Id (oder eine Gruppe im Papierkorb) wird mit unknown-record abgelehnt." } }
+
+[[commands.params]]
+path = "id"
+type = "text"
+order = 1
+label = "group.param.id"
+hint = "group.hint.get-id"
+
+[[commands]]
+capability = "group.list"
+object = "Group"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.list"
+help = { "topic" = "group-list", "text" = { "en" = "List your groups, one page at a time, sorted by name. Optional: trash = exclude (the default), include or only, cursor (the next page) and limit (1 to 500). The answer is the scope to open in the form rows (groups?trash=...) and group-list:<n> for the groups on the page, with :more when another page follows.", "de" = "Listet deine Gruppen seitenweise auf, nach Name sortiert. Wahlweise: trash = exclude (Standard), include oder only, cursor (nächste Seite) und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form rows öffnet (groups?trash=...), und group-list:<n> für die Gruppen der Seite, mit :more, wenn eine weitere Seite folgt." } }
+
+[[commands.params]]
+path = "trash"
+type = "text"
+order = 1
+label = "group.param.trash"
+hint = "group.hint.trash"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 2
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 3
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "group.search"
+object = "Group"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.search"
+help = { "topic" = "group-search", "text" = { "en" = "Search groups by text (name or kind; capital letters do not matter), with the trash filter, paged like group.list. The answer is the scope to open in the form rows (groups?text=...) and group-search:<n>.", "de" = "Sucht Gruppen nach Text (Name oder Art; Groß- und Kleinschreibung egal), mit dem Papierkorb-Filter, seitenweise wie group.list. Die Antwort ist der Bereich, den man in der Form rows öffnet (groups?text=...), und group-search:<n>." } }
+
+[[commands.params]]
+path = "text"
+type = "text"
+required = true
+order = 1
+label = "group.param.text"
+hint = "group.hint.text"
+
+[[commands.params]]
+path = "trash"
+type = "text"
+order = 2
+label = "group.param.trash"
+hint = "group.hint.trash"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 3
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 4
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "group.member.list"
+object = "Membership"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.member-list"
+one_of = [["group", "record"]]
+help = { "topic" = "group-member-list", "text" = { "en" = "List the members of a group, one page at a time. Optional: filter = current (the default), former (left) or all, cursor and limit (1 to 500). The answer is the scope to open in the form rows (members?group=...) and member-list:<n> for the members on the page, with :more when another page follows. Who may see the members is the setting of the group; otherwise the call is refused with forbidden.", "de" = "Listet die Mitglieder einer Gruppe seitenweise auf. Wahlweise: filter = current (Standard), former (ausgetreten) oder all, cursor und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form rows öffnet (members?group=...), und member-list:<n> für die Mitglieder der Seite, mit :more, wenn eine weitere Seite folgt. Wer die Mitglieder sehen darf, bestimmt die Gruppe; sonst wird der Aufruf mit forbidden abgelehnt." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "filter"
+type = "text"
+order = 2
+label = "group.param.filter"
+hint = "group.hint.filter"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 3
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 4
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "nesting.request"
+object = "Nesting"
+activity = "Add"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-request"
+help = { "topic" = "nesting-request", "text" = { "en" = "Nest the group child under the group parent in a mode (bottom_up, top_down, single); both are named by id or exact name. With the right to manage both groups the edge is made at once (answer nesting-linked), with one side only a request waits for the other side (nesting-requested). A cycle, a chain that is too deep or an edge between a sensitive and a non-sensitive group is refused. The answer is the id of the edge or of the request.", "de" = "Ordnet die Gruppe child in einem Modus (bottom_up, top_down, single) unter die Gruppe parent ein; beide werden mit Id oder genauem Namen benannt. Mit dem Recht, beide Gruppen zu verwalten, entsteht die Kante sofort (Antwort nesting-linked), mit nur einer Seite wartet eine Anfrage auf die andere Seite (nesting-requested). Ein Zyklus, eine zu tiefe Kette oder eine Kante zwischen einer sensiblen und einer nicht sensiblen Gruppe wird abgelehnt. Die Antwort ist die Id der Kante oder der Anfrage." } }
+
+[[commands.params]]
+path = "child"
+type = "text"
+required = true
+order = 1
+label = "group.param.child"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "parent"
+type = "text"
+required = true
+order = 2
+label = "group.param.parent"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "mode"
+type = "text"
+order = 3
+choices = [{ "value" = "bottom_up", "label" = "group.choice.mode.bottom_up" }, { "value" = "top_down", "label" = "group.choice.mode.top_down" }, { "value" = "single", "label" = "group.choice.mode.single" }]
+label = "group.param.mode"
+hint = "group.hint.mode"
+default = "bottom_up"
+
+[[commands]]
+capability = "nesting.effect"
+object = "Nesting"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-effect"
+help = { "topic" = "nesting-effect", "text" = { "en" = "What an edge would change, without writing anything: nesting-effect:<groups>:<gained>:<lost> are the numbers of groups affected, of persons who would become effective members and of persons who would lose it. It needs the right to manage one side.", "de" = "Was eine Kante ändern würde, ohne etwas zu schreiben: nesting-effect:<groups>:<gained>:<lost> sind die Anzahl der betroffenen Gruppen, der Personen, die wirksame Mitglieder würden, und der Personen, die es verlören. Dafür braucht es das Recht, eine Seite zu verwalten." } }
+
+[[commands.params]]
+path = "child"
+type = "text"
+required = true
+order = 1
+label = "group.param.child"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "parent"
+type = "text"
+required = true
+order = 2
+label = "group.param.parent"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "mode"
+type = "text"
+order = 3
+choices = [{ "value" = "bottom_up", "label" = "group.choice.mode.bottom_up" }, { "value" = "top_down", "label" = "group.choice.mode.top_down" }, { "value" = "single", "label" = "group.choice.mode.single" }]
+label = "group.param.mode"
+hint = "group.hint.mode"
+default = "bottom_up"
+
+[[commands]]
+capability = "nesting.list"
+object = "Nesting"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-list"
+one_of = [["group", "record"]]
+help = { "topic" = "nesting-list", "text" = { "en" = "List the confirmed edges of a group: side child gives the edges to its parents, side parent the edges to its children, each with its mode. The answer is the scope to open in the form rows (nestings?group=...&side=...) and nesting-list:<n>.", "de" = "Listet die bestätigten Kanten einer Gruppe: Seite child liefert die Kanten zu ihren Eltern, Seite parent die Kanten zu ihren Kindern, jeweils mit ihrem Modus. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (nestings?group=...&side=...), und nesting-list:<n>." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "side"
+type = "text"
+required = true
+order = 2
+choices = [{ "value" = "child", "label" = "group.choice.side.child" }, { "value" = "parent", "label" = "group.choice.side.parent" }]
+label = "group.param.side"
+hint = "group.hint.side"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 3
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 4
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "nesting.requests"
+object = "NestingRequest"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-requests"
+one_of = [["group", "record"]]
+help = { "topic" = "nesting-requests", "text" = { "en" = "List the requests a group is part of, the oldest first: incoming are those this group has to answer, outgoing those it made. It needs the right to manage the group. The answer is the scope to open in the form rows (nesting-requests?group=...&direction=...) and nesting-requests:<n>.", "de" = "Listet die Anfragen, an denen eine Gruppe beteiligt ist, die älteste zuerst: eingehende muss diese Gruppe beantworten, ausgehende hat sie selbst gestellt. Dafür braucht es das Recht, die Gruppe zu verwalten. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (nesting-requests?group=...&direction=...), und nesting-requests:<n>." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "direction"
+type = "text"
+required = true
+order = 2
+choices = [{ "value" = "incoming", "label" = "group.choice.direction.incoming" }, { "value" = "outgoing", "label" = "group.choice.direction.outgoing" }]
+label = "group.param.direction"
+hint = "group.hint.direction"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 3
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 4
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "nesting.answer"
+object = "NestingRequest"
+activity = "Update"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-answer"
+one_of = [["request", "record"]]
+help = { "topic" = "nesting-answer", "text" = { "en" = "Approve or decline a request; only the side that is asked and may manage its group, and never an AI. Approving makes the edge (or the new mode) and checks everything again. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict.", "de" = "Genehmigt oder lehnt eine Anfrage ab; nur die angefragte Seite, die ihre Gruppe verwalten darf, und nie eine KI. Das Genehmigen legt die Kante (oder den neuen Modus) an und prüft alles erneut. Braucht `expect`: die Revision der Zeile, die du gesehen hast (ihr `revision`); eine Zeile, die sich seitdem geändert hat, wird mit conflict abgelehnt." } }
+
+[[commands.params]]
+path = "request"
+type = "text"
+order = 1
+label = "group.param.request"
+hint = "group.hint.request"
+
+[[commands.params]]
+path = "answer"
+type = "text"
+required = true
+order = 2
+choices = [{ "value" = "approve", "label" = "group.choice.answer.approve" }, { "value" = "decline", "label" = "group.choice.answer.decline" }]
+label = "group.param.answer"
+hint = "group.hint.answer"
+
+[[commands]]
+capability = "nesting.withdraw"
+object = "NestingRequest"
+activity = "Undo"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-withdraw"
+one_of = [["request", "record"]]
+help = { "topic" = "nesting-withdraw", "text" = { "en" = "Take a request back: who made it, or who manages the asking side. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict.", "de" = "Nimmt eine Anfrage zurück: wer sie gestellt hat oder wer die anfragende Seite verwaltet. Braucht `expect`: die Revision der Zeile, die du gesehen hast (ihr `revision`); eine Zeile, die sich seitdem geändert hat, wird mit conflict abgelehnt." } }
+
+[[commands.params]]
+path = "request"
+type = "text"
+order = 1
+label = "group.param.request"
+hint = "group.hint.request"
+
+[[commands]]
+capability = "nesting.mode"
+object = "Nesting"
+activity = "Update"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-mode"
+one_of = [["nesting", "record"]]
+help = { "topic" = "nesting-mode", "text" = { "en" = "Change the mode of an edge. Weakening to single needs the right on one side and is at once; strengthening or turning the direction needs both sides like nesting.request (answer nesting-linked or nesting-requested). The same mode is refused as already there. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict.", "de" = "Ändert den Modus einer Kante. Das Abschwächen auf single braucht das Recht auf einer Seite und gilt sofort; das Verstärken oder Umdrehen der Richtung braucht beide Seiten wie nesting.request (Antwort nesting-linked oder nesting-requested). Derselbe Modus wird als schon vorhanden abgelehnt. Braucht `expect`: die Revision der Zeile, die du gesehen hast (ihr `revision`); eine Zeile, die sich seitdem geändert hat, wird mit conflict abgelehnt." } }
+
+[[commands.params]]
+path = "nesting"
+type = "text"
+order = 1
+label = "group.param.nesting"
+hint = "group.hint.nesting"
+
+[[commands.params]]
+path = "mode"
+type = "text"
+required = true
+order = 2
+choices = [{ "value" = "bottom_up", "label" = "group.choice.mode.bottom_up" }, { "value" = "top_down", "label" = "group.choice.mode.top_down" }, { "value" = "single", "label" = "group.choice.mode.single" }]
+label = "group.param.mode"
+hint = "group.hint.mode"
+
+[[commands]]
+capability = "nesting.remove"
+object = "Nesting"
+activity = "Remove"
+human_only = true
+access = "delete"
+call = "FormSource.invoke"
+label = "group.cmd.nesting-remove"
+question = "group.ask.nesting.remove"
+one_of = [["nesting", "record"]]
+help = { "topic" = "nesting-remove", "text" = { "en" = "Dissolve an edge: the right to manage one side is enough (leaving always works). Open requests of this edge are withdrawn. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict.", "de" = "Löst eine Kante auf: Das Recht, eine Seite zu verwalten, genügt (Austreten geht immer). Offene Anfragen dieser Kante werden zurückgenommen. Braucht `expect`: die Revision der Zeile, die du gesehen hast (ihr `revision`); eine Zeile, die sich seitdem geändert hat, wird mit conflict abgelehnt." } }
+
+[[commands.params]]
+path = "nesting"
+type = "text"
+order = 1
+label = "group.param.nesting"
+hint = "group.hint.nesting"
+
+[[commands]]
+capability = "group.ancestors"
+object = "Group"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.ancestors"
+one_of = [["group", "record"]]
+help = { "topic" = "group-ancestors", "text" = { "en" = "Every group above a group, all modes, each once, never the group itself; only groups the asker may read. The answer is the scope to open in the form rows (ancestors?group=...) and group-ancestors:<n>.", "de" = "Jede Gruppe oberhalb einer Gruppe, alle Modi, jede nur einmal, nie die Gruppe selbst; nur Gruppen, die der Fragende lesen darf. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (ancestors?group=...), und group-ancestors:<n>." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 2
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 3
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "group.descendants"
+object = "Group"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.descendants"
+one_of = [["group", "record"]]
+help = { "topic" = "group-descendants", "text" = { "en" = "Every group below a group, all modes, each once, never the group itself; only groups the asker may read. The answer is the scope to open in the form rows (descendants?group=...) and group-descendants:<n>.", "de" = "Jede Gruppe unterhalb einer Gruppe, alle Modi, jede nur einmal, nie die Gruppe selbst; nur Gruppen, die der Fragende lesen darf. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (descendants?group=...), und group-descendants:<n>." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 2
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 3
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "member.effective"
+object = "Membership"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.member-effective"
+one_of = [["group", "record"]]
+help = { "topic" = "member-effective", "text" = { "en" = "List the effective members of a group, each person once: the direct members and those of the groups nested in it, with where they come from. It is separate from group.member.list, which lists only the direct members. The answer is the scope to open in the form rows (effective?group=...) and member-effective:<n>.", "de" = "Listet die wirksamen Mitglieder einer Gruppe, jede Person einmal: die direkten Mitglieder und die der darin verschachtelten Gruppen, mit Angabe, woher sie kommen. Das ist getrennt von group.member.list, das nur die direkten Mitglieder listet. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (effective?group=...), und member-effective:<n>." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 2
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 3
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "invitation.send"
+object = "Invitation"
+activity = "Invite"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.invitation-send"
+one_of = [["group", "record"]]
+help = { "topic" = "invitation-send", "text" = { "en" = "Invite a person to a group (named by id or exact name). Name the person (me or the reference of her profile) or an address (mailto:...): an address that nobody has yet becomes a proposed entry of the person module first, so an invitation is always for a person and never for a free address. The answer is the id of the invitation (urn:uuid:...), which she sees with invitation.mine.", "de" = "Lädt eine Person in eine Gruppe ein (benannt mit Id oder genauem Namen). Nenne die Person (me oder die Referenz ihres Profils) oder eine Adresse (mailto:...): Eine Adresse, die noch niemand hat, wird zuerst ein vorgeschlagener Eintrag des Personenmoduls, so gilt eine Einladung immer einer Person und nie einer freien Adresse. Die Antwort ist die Id der Einladung (urn:uuid:...), die die Person mit invitation.mine sieht." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.named"
+
+[[commands.params]]
+path = "person"
+type = "reference"
+order = 2
+label = "group.param.person"
+hint = "group.hint.person"
+field = "who"
+
+[[commands.params]]
+path = "address"
+type = "text"
+order = 3
+label = "group.param.address"
+hint = "group.hint.address"
+
+[[commands.params]]
+path = "role"
+type = "text"
+order = 4
+choices = [{ "value" = "member", "label" = "membership.role.member" }, { "value" = "manager", "label" = "membership.role.manager" }]
+label = "group.param.role"
+hint = "group.hint.role"
+default = "member"
+
+[[commands.params]]
+path = "expires"
+type = "text"
+order = 5
+label = "group.param.expires"
+hint = "group.hint.expires"
+
+[[commands]]
+capability = "invitation.list"
+object = "Invitation"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.invitation-list"
+one_of = [["group", "record"]]
+help = { "topic" = "invitation-list", "text" = { "en" = "List the invitations of a group, the newest first, with the states Pending, Accepted, Declined, Revoked and Expired. It needs the right to read the group. The answer is the scope to open in the form rows (invitations?group=...) and invitation-list:<n>.", "de" = "Listet die Einladungen einer Gruppe, die neueste zuerst, mit den Zuständen Pending, Accepted, Declined, Revoked und Expired. Dafür braucht es das Recht, die Gruppe zu lesen. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (invitations?group=...), und invitation-list:<n>." } }
+
+[[commands.params]]
+path = "group"
+type = "text"
+order = 1
+label = "group.param.group"
+hint = "group.hint.group"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 2
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 3
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "invitation.mine"
+object = "Invitation"
+activity = "Read"
+access = "read"
+call = "FormSource.invoke"
+label = "group.cmd.invitation-mine"
+help = { "topic" = "invitation-mine", "text" = { "en" = "List the open invitations for you, the newest first; you never see the invitations of another person. The answer is the scope to open in the form rows (invitations-mine) and invitation-mine:<n>.", "de" = "Listet die offenen Einladungen für dich, die neueste zuerst; die Einladungen einer anderen Person siehst du nie. Die Antwort ist der Bereich, der in den Formularzeilen zu öffnen ist (invitations-mine), und invitation-mine:<n>." } }
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 1
+label = "group.param.cursor"
+hint = "group.hint.cursor"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+max = 500
+order = 2
+label = "group.param.limit"
+hint = "group.hint.limit"
+
+[[commands]]
+capability = "invitation.answer"
+object = "Invitation"
+activity = "Accept"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.invitation-answer"
+one_of = [["invitation", "record"]]
+help = { "topic" = "invitation-answer", "text" = { "en" = "Accept or decline an invitation; only the invited person, which is you. Accepting makes the membership in the same step (answer invitation-accepted and the id of the membership). An invitation that has run out is refused. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict.", "de" = "Nimmt eine Einladung an oder lehnt sie ab; nur die eingeladene Person, also du. Das Annehmen legt die Mitgliedschaft im selben Schritt an (Antwort invitation-accepted und die Id der Mitgliedschaft). Eine abgelaufene Einladung wird abgelehnt. Braucht `expect`: die Revision der Zeile, die du gesehen hast (ihr `revision`); eine Zeile, die sich seitdem geändert hat, wird mit conflict abgelehnt." } }
+
+[[commands.params]]
+path = "invitation"
+type = "text"
+order = 1
+label = "group.param.invitation"
+hint = "group.hint.invitation"
+
+[[commands.params]]
+path = "answer"
+type = "text"
+required = true
+order = 2
+choices = [{ "value" = "accept", "label" = "group.choice.invite-answer.accept" }, { "value" = "decline", "label" = "group.choice.invite-answer.decline" }]
+label = "group.param.answer"
+hint = "group.hint.answer"
+
+[[commands]]
+capability = "invitation.revoke"
+object = "Invitation"
+activity = "Undo"
+human_only = true
+access = "write"
+call = "FormSource.invoke"
+label = "group.cmd.invitation-revoke"
+one_of = [["invitation", "record"]]
+help = { "topic" = "invitation-revoke", "text" = { "en" = "Take an invitation back: who sent it, or who may remove members. Needs `expect`: the revision of the row you saw (its `revision`); a row that has moved on since is refused with conflict.", "de" = "Nimmt eine Einladung zurück: wer sie gesendet hat oder wer Mitglieder entfernen darf. Braucht `expect`: die Revision der Zeile, die du gesehen hast (ihr `revision`); eine Zeile, die sich seitdem geändert hat, wird mit conflict abgelehnt." } }
+
+[[commands.params]]
+path = "invitation"
+type = "text"
+order = 1
+label = "group.param.invitation"
+hint = "group.hint.invitation"
+
