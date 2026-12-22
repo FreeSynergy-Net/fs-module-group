@@ -86,6 +86,8 @@ futures = "0.3"
 # tests/end_to_end.rs: a person the owner did not make over the socket (the command takes only `describes=me`) is put in the person store before it starts.
 fs-person = { version = "0.8.0", registry = "freesynergy" }
 fs-objects = { version = "0.5", registry = "freesynergy" }
+# tests/hosted_group.rs: the host reads the sheet of this module (S1 of CUT-group-hybrid).
+fs-object-host = { version = "0.3", registry = "freesynergy" }
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }
 

@@ -23,13 +23,10 @@ sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "versio
 old_keys = [
   { word = "create", key = "group.create" },
   { word = "update", key = "group.update" },
-  { word = "delete", key = "group.delete" },
-  { word = "restore", key = "group.restore" },
 ]
-# delete and purge are the person's own act and need the revision the person saw (tighten-only)
-words = [
-  { word = "delete", human_only = true, expect = "required", ask = "group.ask.delete" },
-]
+# `group.delete` and `group.restore` are the module's NATIVE commands (Advisor1+2, G-a of CUT-group-hybrid): today's hand handlers keep rules a
+# generic word cannot (the OWNER deletes, the open nesting requests are withdrawn, a history entry is written; a restore re-checks the edges and
+# never brings back an edge removed since). Declared as commands of the sheet, they replace the generic words of the same name.
 # the hard delete is not offered yet (the trash empties by time); the host serves it when the sheet joins it
 absent = [{ function = "purge", reason = "group.absent.purge" }]
 

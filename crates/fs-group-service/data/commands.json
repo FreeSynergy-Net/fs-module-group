@@ -1409,14 +1409,6 @@
         {
           "key": "group.update",
           "word": "update"
-        },
-        {
-          "key": "group.delete",
-          "word": "delete"
-        },
-        {
-          "key": "group.restore",
-          "word": "restore"
         }
       ],
       "sets": [
@@ -1429,15 +1421,7 @@
           "version": 1
         }
       ],
-      "standard": "group",
-      "words": [
-        {
-          "ask": "group.ask.delete",
-          "expect": "required",
-          "human_only": true,
-          "word": "delete"
-        }
-      ]
+      "standard": "group"
     },
     {
       "kind": "membership",
