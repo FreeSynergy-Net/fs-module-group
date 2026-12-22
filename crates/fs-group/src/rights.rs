@@ -152,16 +152,17 @@ impl Decide<Ask<'_>> for GroupRights {
         let Some(group) = Self::group_of(record) else {
             return Ruling::No(UNKNOWN_RECORD);
         };
-        match self.hidden(human, group) {
+        // ONE read guard for the whole question: a snapshot swap cannot mix two states.
+        let Some(index) = self.read() else {
+            return cold();
+        };
+        match index.hidden(human, group) {
             Answer::Unavailable => return cold(),
             Answer::Ready(true) => return Ruling::No(UNKNOWN_RECORD),
             Answer::Ready(false) => {}
         }
         let Need::Right(right) = need else {
             return Ruling::Yes(Allowed::new());
-        };
-        let Some(index) = self.read() else {
-            return cold();
         };
         match index.holds(&WhoKey::of(ask.who.person()), agent, group, right) {
             Answer::Unavailable => cold(),
@@ -182,7 +183,12 @@ impl RightsRules for GroupRights {
         let Some(group) = Self::group_of(record) else {
             // Not a group id (a member or invitation record). The index cannot yet resolve the group of such a record, so
             // only a human (who sees every known group) sees it; anyone else gets Hidden until that path exists.
-            return if human { Seen::Visible } else { Seen::Hidden };
+            let ready = self.read().is_some_and(|i| i.is_ready());
+            return if human && ready {
+                Seen::Visible
+            } else {
+                Seen::Hidden
+            };
         };
         match self.hidden(human, group) {
             Answer::Ready(false) => Seen::Visible,

@@ -305,3 +305,15 @@ fn a_right_word_without_a_record_is_refused_and_a_sight_word_goes_on() {
     }
     assert!(decide(&r, &owner, "group.list", None));
 }
+
+#[test]
+fn a_record_that_is_no_group_is_hidden_from_a_human_while_the_index_is_cold() {
+    let (r, _) = rules(GroupIndex::cold());
+    assert_eq!(
+        r.sees(
+            &context(PLAIN, Actor::Person),
+            "https://example.org/member/1"
+        ),
+        Seen::Hidden
+    );
+}
