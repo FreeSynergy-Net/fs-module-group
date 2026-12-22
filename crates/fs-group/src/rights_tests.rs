@@ -250,7 +250,7 @@ fn a_group_that_turns_sensitive_is_hidden_from_an_ai_in_the_next_snapshot() {
 }
 
 #[test]
-fn a_poisoned_lock_is_never_trusted_more_than_the_data_left_inside() {
+fn a_poisoned_lock_answers_cold_for_everyone() {
     let (r, shared) = ready();
     let s2 = Arc::clone(&shared);
     let _ = std::thread::spawn(move || {
@@ -258,9 +258,50 @@ fn a_poisoned_lock_is_never_trusted_more_than_the_data_left_inside() {
         panic!("writer died");
     })
     .join();
-    // The data left inside is the last whole snapshot; the writer replaces it whole, so it is never half-written.
+    let human = context(OWNER, Actor::Person);
+    assert_eq!(r.sees(&human, &record(gid(OPEN))), Seen::Hidden);
+    assert!(matches!(
+        r.decide(&Ask::new(
+            &human,
+            "group.get",
+            Some(&record(gid(OPEN))),
+            Utc::from_millis(0)
+        )),
+        Ruling::NotYet(_)
+    ));
+    assert!(matches!(
+        r.decide(&Ask::new(&human, "group.list", None, Utc::from_millis(0))),
+        Ruling::NotYet(_)
+    ));
+}
+
+#[test]
+fn a_record_that_is_no_group_is_hidden_from_an_ai_until_its_group_can_be_resolved() {
+    let (r, _) = ready();
     assert_eq!(
-        r.sees(&context(PLAIN, Actor::Person), &record(gid(OPEN))),
+        r.sees(&context(PLAIN, Actor::Bot), "https://example.org/member/1"),
+        Seen::Hidden
+    );
+    assert_eq!(
+        r.sees(
+            &context(PLAIN, Actor::Person),
+            "https://example.org/member/1"
+        ),
         Seen::Visible
     );
+}
+
+#[test]
+fn a_right_word_without_a_record_is_refused_and_a_sight_word_goes_on() {
+    let (r, _) = ready();
+    let owner = context(OWNER, Actor::Person);
+    for word in [
+        "group.update",
+        "group.member.add",
+        "nesting.remove",
+        "invitation.send",
+    ] {
+        assert!(!decide(&r, &owner, word, None), "{word}");
+    }
+    assert!(decide(&r, &owner, "group.list", None));
 }

@@ -12,6 +12,7 @@
 use std::sync::{Arc, RwLock};
 
 use fs_kernel_group_directory::groups::Right;
+use fs_kernel_group_directory::groups::shared::ObjectId;
 use fs_kernel_group_directory::id_of_reference;
 use fs_kernel_interfaces::decision::{Decide, Needed, Pending, Ruling};
 use fs_kernel_interfaces::module::{
@@ -99,18 +100,20 @@ impl GroupRights {
     }
 
     /// The group a record names, if it names one.
-    fn group_of(record: &str) -> Option<fs_kernel_group_directory::groups::shared::ObjectId> {
+    fn group_of(record: &str) -> Option<ObjectId> {
         Reference::parse(record)
             .ok()
             .and_then(|r| id_of_reference(&r))
     }
 
-    fn read(&self) -> std::sync::RwLockReadGuard<'_, GroupIndex> {
-        // A poisoned lock means a writer died inside the critical section: nothing is trusted, the index answers cold.
-        match self.index.read() {
-            Ok(g) => g,
-            Err(p) => p.into_inner(),
-        }
+    /// The index, or `None` when a writer died inside the lock: nothing is trusted then, every answer is cold.
+    fn read(&self) -> Option<std::sync::RwLockReadGuard<'_, GroupIndex>> {
+        self.index.read().ok()
+    }
+
+    fn hidden(&self, human: bool, group: ObjectId) -> Answer<bool> {
+        self.read()
+            .map_or(Answer::Unavailable, |i| i.hidden(human, group))
     }
 }
 
@@ -131,12 +134,16 @@ impl Decide<Ask<'_>> for GroupRights {
                 Ruling::No(NO_RIGHT)
             };
         }
-        let Some((_, need)) = WORDS.iter().find(|(w, _)| *w == ask.command) else {
+        let Some(&(_, need)) = WORDS.iter().find(|(w, _)| *w == ask.command) else {
             return Ruling::No(NO_RIGHT);
         };
         let Some(record) = ask.record else {
-            // A word without a record (a list, a search, my invitations): the records it returns are cut by `sees`.
-            return if self.read().is_ready() {
+            // A Sight word without a record (a list, a search, my invitations) goes on: `sees` cuts the records it returns.
+            // A word that needs a right AT a group never passes without the record that names the group.
+            if matches!(need, Need::Right(_)) {
+                return Ruling::No(NO_RIGHT);
+            }
+            return if self.read().is_some_and(|i| i.is_ready()) {
                 Ruling::Yes(Allowed::new())
             } else {
                 cold()
@@ -145,14 +152,16 @@ impl Decide<Ask<'_>> for GroupRights {
         let Some(group) = Self::group_of(record) else {
             return Ruling::No(UNKNOWN_RECORD);
         };
-        let index = self.read();
-        match index.hidden(human, group) {
+        match self.hidden(human, group) {
             Answer::Unavailable => return cold(),
             Answer::Ready(true) => return Ruling::No(UNKNOWN_RECORD),
             Answer::Ready(false) => {}
         }
-        let Need::Right(right) = *need else {
+        let Need::Right(right) = need else {
             return Ruling::Yes(Allowed::new());
+        };
+        let Some(index) = self.read() else {
+            return cold();
         };
         match index.holds(&WhoKey::of(ask.who.person()), agent, group, right) {
             Answer::Unavailable => cold(),
@@ -171,10 +180,11 @@ impl RightsRules for GroupRights {
     fn sees(&self, who: &Context, record: &str) -> Seen {
         let (human, _) = Self::standing(who);
         let Some(group) = Self::group_of(record) else {
-            // Not a group id (a member or invitation record): the group of it is asked by the path that resolves it.
-            return Seen::Visible;
+            // Not a group id (a member or invitation record). The index cannot yet resolve the group of such a record, so
+            // only a human (who sees every known group) sees it; anyone else gets Hidden until that path exists.
+            return if human { Seen::Visible } else { Seen::Hidden };
         };
-        match self.read().hidden(human, group) {
+        match self.hidden(human, group) {
             Answer::Ready(false) => Seen::Visible,
             Answer::Ready(true) | Answer::Unavailable => Seen::Hidden,
         }
