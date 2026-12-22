@@ -130,3 +130,25 @@ async fn a_request_dropped_between_commit_and_refresh_leaves_the_index_cold_neve
     let other = fx.groups.create(draft("Rat")).await.unwrap();
     assert_eq!(rights.sees(&human, &record(other.id)), Seen::Visible);
 }
+
+#[tokio::test]
+async fn an_older_refresh_cannot_undo_a_later_go_cold() {
+    use crate::index_load::{snapshot, stamp};
+    use fs_lib_group_nesting::DepthLimit;
+    let fx = Fx::new().await;
+    let rights = fx.groups.rights();
+    let human = context(&fx, Actor::Person);
+    let g = fx.groups.create(draft("Chor")).await.unwrap();
+    let keeper = fx.groups.store().keeper().expect("a keeper").clone();
+    // Refresh A starts and reads state A ...
+    let ticket_a = keeper.ticket();
+    let c = fx.groups.store().read().await;
+    let revision = stamp(&c).await.unwrap();
+    let state_a = snapshot(&c, revision, DepthLimit::default(), fx.people.as_ref()).await;
+    drop(c);
+    // ... commit B calls go_cold before A replaces ...
+    keeper.go_cold();
+    // ... and A's replace must now leave the index cold, never put the stale warm state A back.
+    keeper.finish_refresh(ticket_a, state_a);
+    assert_eq!(rights.sees(&human, &record(g.id)), Seen::Hidden);
+}
