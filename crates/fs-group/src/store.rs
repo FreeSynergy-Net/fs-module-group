@@ -51,7 +51,8 @@ impl Store {
 
     /// Hands the store its keeper (once): from now on every committed unit of work ends with a refresh of the index.
     pub(crate) fn keep(&self, keeper: Arc<IndexKeeper>) {
-        let _ = self.1.set(keeper);
+        // One keeper per store; a second one would be a second owner of the index, so it is refused loudly.
+        assert!(self.1.set(keeper).is_ok(), "the store already has a keeper");
     }
 
     /// The keeper, if the store has one.

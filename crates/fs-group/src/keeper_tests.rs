@@ -98,3 +98,35 @@ async fn two_handles_of_one_store_share_one_index() {
         Seen::Visible
     );
 }
+
+#[tokio::test]
+async fn a_request_dropped_between_commit_and_refresh_leaves_the_index_cold_never_stale() {
+    use std::time::Duration;
+    let fx = Fx::new().await;
+    let rights = fx.groups.rights();
+    let human = context(&fx, Actor::Person);
+    let g = fx.groups.create(draft("Chor")).await.unwrap();
+    assert_eq!(rights.sees(&human, &record(g.id)), Seen::Visible);
+    // A refresh can never finish while the test holds the gate: the request that commits is dropped by the timeout during the refresh.
+    let keeper = fx.groups.store().keeper().expect("a keeper").clone();
+    let held = keeper.hold().await;
+    let patch = GroupPatch {
+        sensitive: Some(true),
+        ..GroupPatch::default()
+    };
+    let dropped = tokio::time::timeout(
+        Duration::from_millis(300),
+        fx.groups.update(g.id, g.revision, patch),
+    )
+    .await;
+    assert!(
+        dropped.is_err(),
+        "the request was dropped while it waited for the refresh"
+    );
+    // The commit stands, the refresh never ran: the answer is cold (hidden for everyone), never the old warm Visible.
+    assert_eq!(rights.sees(&human, &record(g.id)), Seen::Hidden);
+    drop(held);
+    // The next write refreshes the index again.
+    let other = fx.groups.create(draft("Rat")).await.unwrap();
+    assert_eq!(rights.sees(&human, &record(other.id)), Seen::Visible);
+}

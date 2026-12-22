@@ -61,12 +61,15 @@ impl Tx<'_> {
         match r {
             Ok(v) => {
                 let store = self.1;
+                let keeper = store.and_then(Store::keeper);
+                // CANCELLATION SAFE: the index goes cold SYNCHRONOUSLY before the commit is awaited. If this future is dropped anywhere after
+                // that (the commit stands, the refresh never runs), the index stays cold - never the old, warm, stale state.
+                if let Some(keeper) = keeper {
+                    keeper.go_cold();
+                }
                 let done = self.0.finish(Ok(v)).await.map_err(adapt);
-                // The index follows the store in the SAME step, before the caller can answer (a failed commit changed nothing).
-                if done.is_ok()
-                    && let Some(store) = store
-                    && let Some(keeper) = store.keeper()
-                {
+                // After EITHER outcome the index is rebuilt from the store (a failed commit changed nothing, so it comes back as it was).
+                if let (Some(keeper), Some(store)) = (keeper, store) {
                     keeper.refresh(store).await;
                 }
                 done

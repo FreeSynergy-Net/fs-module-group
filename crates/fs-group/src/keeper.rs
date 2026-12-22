@@ -48,6 +48,17 @@ impl IndexKeeper {
         *self.depth.write().unwrap_or_else(PoisonError::into_inner) = depth;
     }
 
+    /// Makes the index cold, at once and without waiting (called before a commit is awaited, so a dropped request never leaves a stale warm index).
+    pub(crate) fn go_cold(&self) {
+        self.replace(GroupIndex::cold());
+    }
+
+    /// Holds the refreshes (a test keeps a refresh from ever finishing).
+    #[cfg(test)]
+    pub(crate) async fn hold(&self) -> tokio::sync::MutexGuard<'_, ()> {
+        self.gate.lock().await
+    }
+
     fn replace(&self, next: GroupIndex) {
         *self.index.write().unwrap_or_else(PoisonError::into_inner) = next;
     }
