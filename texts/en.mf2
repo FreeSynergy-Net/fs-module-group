@@ -3,6 +3,7 @@
 group = Group
 group.name = Name
 group.kind = Kind
+group.group = Group
 group.description = Description
 group.created = Created
 group.members = Members
@@ -177,3 +178,4 @@ group.choice.invite-answer.accept = Accept
 group.choice.invite-answer.decline = Decline
 group.choice.side.child = Child (its parents)
 group.choice.side.parent = Parent (its children)
+group.absent.purge = Groups are not purged by hand; the trash empties by time.

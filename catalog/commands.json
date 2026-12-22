@@ -234,7 +234,8 @@
           "type": "text"
         }
       ],
-      "question": "group.ask.delete"
+      "question": "group.ask.delete",
+      "revert": "group.restore"
     },
     {
       "access": "write",
@@ -265,7 +266,8 @@
           "path": "id",
           "type": "text"
         }
-      ]
+      ],
+      "revert": "group.delete"
     },
     {
       "access": "write",
@@ -1370,13 +1372,70 @@
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
     {
+      "absent": [
+        {
+          "function": "purge",
+          "reason": "group.absent.purge"
+        }
+      ],
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "group.name",
+          "name": "name",
+          "required": true
+        },
+        {
+          "basic": "text",
+          "label": "group.kind",
+          "name": "kind"
+        },
+        {
+          "basic": "text",
+          "label": "group.description",
+          "name": "description"
+        }
+      ],
       "kind": "group",
+      "label": "group.group",
       "names": "name",
       "object": "Group",
+      "old_keys": [
+        {
+          "key": "group.create",
+          "word": "create"
+        },
+        {
+          "key": "group.update",
+          "word": "update"
+        },
+        {
+          "key": "group.delete",
+          "word": "delete"
+        },
+        {
+          "key": "group.restore",
+          "word": "restore"
+        }
+      ],
       "sets": [
         {
-          "set": "records.read",
+          "set": "records",
           "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        }
+      ],
+      "standard": "group",
+      "words": [
+        {
+          "ask": "group.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
         }
       ]
     },

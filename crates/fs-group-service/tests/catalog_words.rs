@@ -22,6 +22,17 @@ fn commands() -> Vec<Value> {
         .clone()
 }
 
+/// The words the kind sheet says: the label of a hosted kind and the reason of a function it declares absent.
+fn sheet_labels(into: &mut BTreeSet<String>) {
+    let sheet = serde_json::from_str::<Value>(COMMANDS).unwrap();
+    for kind in sheet["kinds"].as_array().unwrap() {
+        into.extend(kind["label"].as_str().map(str::to_owned));
+        for absent in kind["absent"].as_array().into_iter().flatten() {
+            into.extend(absent["reason"].as_str().map(str::to_owned));
+        }
+    }
+}
+
 fn ids(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter(|l| !l.starts_with(['#', ' ', '\t']) && !l.trim().is_empty())
@@ -68,6 +79,7 @@ fn the_words_pair_up_and_cover_exactly_the_labels() {
     for c in commands() {
         command_labels(&c, &mut labels);
     }
+    sheet_labels(&mut labels);
     for (language, text) in [("en", EN), ("de", DE)] {
         let words = ids(text);
         assert_eq!(

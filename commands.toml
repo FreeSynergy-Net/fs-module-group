@@ -7,11 +7,43 @@ form_source_level = 2
 provides = ["groups"]
 requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
 
+# Object layer step 2 (c10): the group as a hosted kind. The host serves create / update / delete / restore from this sheet; the old hand
+# commands stay until the host replaces them (old_keys = their names). Members, nesting and invitations stay NATIVE (rules, consent, cycles).
+# No legal-form fields here (legal forms are kinds under LegalPerson, cut CUT-legal-persons).
 [[kinds]]
 kind = "group"
 object = "Group"
 names = "name"
-sets = [{ "set" = "records.read", "version" = 1 }]
+label = "group.group"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
+old_keys = [
+  { word = "create", key = "group.create" },
+  { word = "update", key = "group.update" },
+  { word = "delete", key = "group.delete" },
+  { word = "restore", key = "group.restore" },
+]
+# delete and purge are the person's own act and need the revision the person saw (tighten-only)
+words = [
+  { word = "delete", human_only = true, expect = "required", ask = "group.ask.delete" },
+]
+# the hard delete is not offered yet (the trash empties by time); the host serves it when the sheet joins it
+absent = [{ function = "purge", reason = "group.absent.purge" }]
+
+[[kinds.field]]
+name = "name"
+basic = "text"
+required = true
+label = "group.name"
+
+[[kinds.field]]
+name = "kind"
+basic = "text"
+label = "group.kind"
+
+[[kinds.field]]
+name = "description"
+basic = "text"
+label = "group.description"
 
 [[kinds]]
 kind = "membership"
@@ -173,6 +205,7 @@ access = "delete"
 call = "FormSource.invoke"
 label = "group.cmd.delete"
 question = "group.ask.delete"
+revert = "group.restore"
 one_of = [["id", "record"]]
 help = { "topic" = "group-delete", "text" = { "en" = "Delete a group (it goes into the trash for 30 days, its members stay with it). Bring it back with group.restore. You are asked every time.", "de" = "Löscht eine Gruppe (sie kommt für 30 Tage in den Papierkorb, ihre Mitglieder bleiben bei ihr). Mit group.restore holst du sie zurück. Du wirst jedes Mal gefragt." } }
 
@@ -191,6 +224,7 @@ human_only = true
 access = "write"
 call = "FormSource.invoke"
 label = "group.cmd.restore"
+revert = "group.delete"
 one_of = [["id", "record"]]
 help = { "topic" = "group-restore", "text" = { "en" = "Bring a group back from the trash, named by its id or its exact name. It is refused when the time in the trash is over.", "de" = "Holt eine Gruppe aus dem Papierkorb zurück, genannt über ihre Id oder ihren genauen Namen. Ist die Zeit im Papierkorb vorbei, wird es abgelehnt." } }
 

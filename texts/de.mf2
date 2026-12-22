@@ -3,6 +3,7 @@
 group = Gruppe
 group.name = Name
 group.kind = Art
+group.group = Gruppe
 group.description = Beschreibung
 group.created = Angelegt
 group.members = Mitglieder
@@ -177,3 +178,4 @@ group.choice.invite-answer.accept = Accept
 group.choice.invite-answer.decline = Decline
 group.choice.side.child = Child (its parents)
 group.choice.side.parent = Parent (its children)
+group.absent.purge = Gruppen werden nicht von Hand endgültig gelöscht; der Papierkorb leert sich mit der Zeit.
