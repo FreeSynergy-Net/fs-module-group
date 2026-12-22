@@ -17,6 +17,7 @@ use fs_kernel_person_directory::PersonLookup;
 use fs_lib_group_nesting::DepthLimit;
 pub use fs_objects::v5::Clock;
 
+use crate::keeper::IndexKeeper;
 use crate::store::Store;
 
 /// The local provider: the typed v5 tables of one store file; `actor` is the asking person.
@@ -48,6 +49,9 @@ impl LocalGroups {
         roles: Arc<dyn RoleBook>,
     ) -> Result<Self> {
         let store = Arc::new(Store::open(path, clock.now()).await?);
+        let keeper = Arc::new(IndexKeeper::new(roles.clone(), DepthLimit::default()));
+        store.keep(Arc::clone(&keeper));
+        keeper.refresh(&store).await;
         Ok(Self {
             store,
             actor: RwLock::new(actor),
@@ -72,6 +76,9 @@ impl LocalGroups {
     #[must_use]
     pub fn with_depth_limit(mut self, arcs: u32) -> Self {
         self.depth = DepthLimit::new(arcs);
+        if let Some(keeper) = self.store.keeper() {
+            keeper.set_depth(self.depth);
+        }
         self
     }
 
@@ -114,6 +121,15 @@ impl LocalGroups {
             depth: self.depth,
             invitation_lifetime: self.invitation_lifetime,
         }
+    }
+
+    /// The rights rule of the group kinds over the index this provider keeps current (one per store).
+    #[must_use]
+    pub fn rights(&self) -> crate::rights::GroupRights {
+        crate::rights::GroupRights::new(self.store.keeper().map_or_else(
+            || Arc::new(RwLock::new(crate::index::GroupIndex::cold())),
+            |k| k.index(),
+        ))
     }
 
     /// The store (only `Store::open` is public: every read and write of rows is `pub(crate)`, see `tests/public_surface.rs`).

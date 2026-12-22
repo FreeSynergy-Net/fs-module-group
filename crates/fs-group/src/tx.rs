@@ -9,9 +9,10 @@ use fs_objects::v5::spec::Table;
 use turso::Value;
 
 use crate::codec::{Row, adapt};
+use crate::store::Store;
 
 /// The connection for one unit of work (a transaction for `Store::begin`, plain reading for `Store::read`).
-pub struct Tx<'a>(pub(crate) v5::Conn<'a>);
+pub struct Tx<'a>(pub(crate) v5::Conn<'a>, pub(crate) Option<&'a Store>);
 
 impl Tx<'_> {
     /// The layer's connection (for the layer's own functions: envelope, hold).
@@ -58,7 +59,18 @@ impl Tx<'_> {
     /// The error of `r`, or of the commit.
     pub(crate) async fn finish<T>(self, r: Result<T>) -> Result<T> {
         match r {
-            Ok(v) => self.0.finish(Ok(v)).await.map_err(adapt),
+            Ok(v) => {
+                let store = self.1;
+                let done = self.0.finish(Ok(v)).await.map_err(adapt);
+                // The index follows the store in the SAME step, before the caller can answer (a failed commit changed nothing).
+                if done.is_ok()
+                    && let Some(store) = store
+                    && let Some(keeper) = store.keeper()
+                {
+                    keeper.refresh(store).await;
+                }
+                done
+            }
             Err(e) => {
                 let _ = self
                     .0

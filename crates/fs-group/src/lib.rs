@@ -29,6 +29,9 @@ pub(crate) mod index_load;
 mod index_tests;
 pub(crate) mod invitation_status;
 pub(crate) mod invite_write;
+pub(crate) mod keeper;
+#[cfg(test)]
+mod keeper_tests;
 pub(crate) mod nest_error;
 pub(crate) mod nest_load;
 pub(crate) mod nest_write;

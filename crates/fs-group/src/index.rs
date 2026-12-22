@@ -6,8 +6,7 @@
 //! VERIFIES the revision the snapshot was built at; a newer head means the index is cold again (never stale-but-used). A cold or broken
 //! index fails closed for EVERYONE with the same `Unavailable`, which tells nothing per record. Pure code: no clock, no store, no thread.
 
-// Not wired yet: the rule object `GroupRights` (the next step, checklist card "Rights check cost") is its only caller; the rows in
-// `index_tests.rs` hold the behaviour until then.
+// Wired by `GroupRights` (rights.rs) and kept by `IndexKeeper` (keeper.rs); a few helpers are still used by the rows only.
 #![allow(dead_code)]
 
 use std::collections::{BTreeMap, BTreeSet};
