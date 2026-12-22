@@ -10,6 +10,10 @@ requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
 # Object layer step 2 (c10): the group as a hosted kind. The host serves create / update / delete / restore from this sheet; the old hand
 # commands stay until the host replaces them (old_keys = their names). Members, nesting and invitations stay NATIVE (rules, consent, cycles).
 # No legal-form fields here (legal forms are kinds under LegalPerson, cut CUT-legal-persons).
+# FACETS (CUT-object-facets, note NOTE-facets-group.md): today the sheet keeps exactly the sets below (an allow-list). At F3 it switches to
+# extends = ["Object", "Standard", "HumanOnly"] with `clone` and `merge` declared absent WITH reasons (a clone would copy members and audience;
+# a merge needs a named group rule); the kit proves the same word set before and after. `sensitive` is a per-record field, so every read
+# facet (search, feed, notify, export) asks `sees` per record (GroupRights, note NOTE-group-rights-object.md).
 [[kinds]]
 kind = "group"
 object = "Group"
