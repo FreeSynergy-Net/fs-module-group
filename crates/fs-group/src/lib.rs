@@ -59,6 +59,9 @@ pub(crate) mod query_nest;
 pub(crate) mod query_right;
 pub mod registry;
 pub(crate) mod restore_edges;
+pub mod rights;
+#[cfg(test)]
+mod rights_tests;
 pub mod roles;
 #[cfg(test)]
 mod row_shape_tests;

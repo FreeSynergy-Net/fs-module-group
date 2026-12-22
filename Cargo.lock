@@ -825,6 +825,7 @@ version = "0.4.1"
 dependencies = [
  "async-trait",
  "fs-kernel-group-directory 0.8.0",
+ "fs-kernel-interfaces 0.8.1",
  "fs-kernel-person-directory 0.8.0",
  "fs-lib-group-nesting",
  "fs-objects 0.5.1",
@@ -896,8 +897,8 @@ version = "0.8.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "48b46445eed02c1539c4bd6f54a4ef95e63d7c4da4a9647d321c22d3c06721a0"
 dependencies = [
- "fs-kernel-decision 0.8.0",
- "fs-kernel-registry 0.8.0",
+ "fs-kernel-decision 0.8.1",
+ "fs-kernel-registry 0.8.1",
  "fs-types 0.2.1",
  "semver",
 ]
@@ -924,11 +925,11 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.8.0"
+version = "0.8.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c256e6011774950b34289ddba4ee0f65bc9c9c0c00b23722c951adcb89e339c0"
+checksum = "30112866d9e9151df73520a2ad382b100ce1326b7f09cfb4373618f6ff3df2e2"
 dependencies = [
- "fs-kernel-registry 0.8.0",
+ "fs-kernel-registry 0.8.1",
  "fs-types 0.2.1",
 ]
 
@@ -962,11 +963,11 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.8.0"
+version = "0.8.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "05bb5f239683b2da945f9f17bbf69bca0c48312fff821dd7673db7e8ccd7a5a9"
+checksum = "bf9a4430619197d9bf4b1dfb688109bdfdddec711ddede15ee82e7633a3a11ec"
 dependencies = [
- "fs-kernel-registry 0.8.0",
+ "fs-kernel-registry 0.8.1",
  "fs-types 0.2.1",
 ]
 
@@ -1012,15 +1013,15 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.8.0"
+version = "0.8.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "0c4b1f42d884964808184436e3ad28b03bc839ca3959f5ff55799971c530120b"
+checksum = "604ce72dd42917ba73cf8a5dae86b00419a1a9311959a6a848b9a20d71824634"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-kernel-decision 0.8.0",
- "fs-kernel-formats 0.8.0",
- "fs-kernel-registry 0.8.0",
+ "fs-kernel-decision 0.8.1",
+ "fs-kernel-formats 0.8.1",
+ "fs-kernel-registry 0.8.1",
  "fs-types 0.2.1",
  "semver",
  "serde_json",
@@ -1068,9 +1069,9 @@ dependencies = [
  "async-trait",
  "capnp",
  "fs-kernel-actor-kinds 0.8.0",
- "fs-kernel-decision 0.8.0",
+ "fs-kernel-decision 0.8.1",
  "fs-kernel-fixture-kit 0.8.0",
- "fs-kernel-interfaces 0.8.0",
+ "fs-kernel-interfaces 0.8.1",
  "fs-types 0.2.1",
 ]
 
@@ -1088,9 +1089,9 @@ checksum = "06b59e23ee7853a55864cc5e0604ee07199bcd4d73dc89a2266eec9a35094b76"
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.8.0"
+version = "0.8.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "56058fea00a51c1cbc9a36a027dcd6b5c4e7d3fb957e0d7141264453702ce0aa"
+checksum = "8f40b596cc5e18f381545c763f31687d3da2cb0f54012cbe62ed28c141f0c53d"
 
 [[package]]
 name = "fs-kernel-rights"

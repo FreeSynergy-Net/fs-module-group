@@ -14,6 +14,7 @@ publish = ["freesynergy"]
 fs-kernel-group-directory = { version = "0.8.0", registry = "freesynergy" }
 # The consumer role `PersonLookup` (0.7.0: the stand-in port of the groups contract is gone).
 fs-kernel-person-directory = { version = "0.8.0", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.1", registry = "freesynergy" }
 # The raised v5 layer (store, ids, envelope, log, purge), the same tagged fs-objects as the module event.
 fs-objects = { version = "0.5", registry = "freesynergy", features = ["v5"] }
 # The ONE rule crate of group nesting (cycle, depth, sensitive, effective members); the module adapts it, there is no local tree.
