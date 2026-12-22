@@ -143,7 +143,10 @@ pub async fn stamped(c: &crate::tx::Tx<'_>, id: ObjectId) -> Result<Option<Revis
 pub async fn stamp(c: &crate::tx::Tx<'_>, id: ObjectId, edge: Revision) -> Result<()> {
     c.exec(
         "UPDATE group_nesting_request SET edge_revision = ? WHERE id = ?",
-        vec![int(i64::try_from(edge.0).unwrap_or(i64::MAX)), id_value(id)],
+        vec![
+            int(i64::try_from(edge.number()).unwrap_or(i64::MAX)),
+            id_value(id),
+        ],
     )
     .await?;
     Ok(())

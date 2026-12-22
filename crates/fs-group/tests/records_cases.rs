@@ -100,7 +100,7 @@ async fn delete_and_restore_edges() {
         matches!(fx.groups.restore(g.id).await, Err(Error::NotRestorable(_))),
         "a living group is not restorable"
     );
-    let stale = Revision(g.revision.0 + 5);
+    let stale = Revision::read(g.revision.number() + 5);
     assert!(matches!(
         fx.groups.delete(g.id, stale).await,
         Err(Error::Changed { .. })

@@ -64,7 +64,9 @@ pub mod registry;
 pub(crate) mod restore_edges;
 pub mod rights;
 #[cfg(test)]
-mod rights_tests;
+mod rights_cold_tests;
+#[cfg(test)]
+pub(crate) mod rights_tests;
 pub mod roles;
 #[cfg(test)]
 mod row_shape_tests;

@@ -95,7 +95,7 @@ pub fn nesting_row(n: &Nesting) -> RecordView {
     view.values.push(value("parent", record_id(n.parent)));
     view.values.push(value("mode", mode_word(n.mode)));
     view.values
-        .push(value("revision", n.revision.0.to_string()));
+        .push(value("revision", n.revision.number().to_string()));
     view.values.push(value("linked", rfc(n.linked)));
     person(&mut view, "linkedBy", &n.linked_by);
     if let Some(by) = &n.approved_by {
@@ -126,7 +126,7 @@ pub fn request_row(r: &NestingRequest) -> RecordView {
     view.values.push(value("asked", side_word(r.asked)));
     view.values.push(value("state", request_state(r.state)));
     view.values
-        .push(value("revision", r.revision.0.to_string()));
+        .push(value("revision", r.revision.number().to_string()));
     person(&mut view, "requestedBy", &r.requested_by);
     view.values.push(value("requested", rfc(r.requested)));
     if let Some(by) = &r.answered_by {
@@ -149,7 +149,7 @@ pub fn invitation_row(i: &Invitation) -> RecordView {
     view.values.push(value("role", role_word(i.role.as_ref())));
     view.values.push(value("state", invitation_state(i.state)));
     view.values
-        .push(value("revision", i.revision.0.to_string()));
+        .push(value("revision", i.revision.number().to_string()));
     if let Some(at) = i.expires {
         view.values.push(value("expires", rfc(at)));
     }

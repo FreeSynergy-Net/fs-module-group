@@ -79,7 +79,7 @@ pub fn refusal_of(e: &Error) -> Refusal {
         Error::Changed { current } => refuse(
             "conflict",
             409,
-            format!("changed by someone else (revision {})", current.0),
+            format!("changed by someone else (revision {})", current.number()),
         ),
         Error::Forbidden { right, .. } => refuse(
             "forbidden",
