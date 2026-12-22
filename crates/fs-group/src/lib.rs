@@ -23,6 +23,9 @@ pub(crate) mod history;
 pub(crate) mod history_codec;
 pub(crate) mod history_words;
 pub(crate) mod holding;
+pub(crate) mod index;
+#[cfg(test)]
+mod index_tests;
 pub(crate) mod invitation_status;
 pub(crate) mod invite_write;
 pub(crate) mod nest_error;
