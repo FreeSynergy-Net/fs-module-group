@@ -56,7 +56,12 @@ fn create_and_update_are_natives_too() {
 #[test]
 fn the_four_natives_are_declared_human_only() {
     let sheet: serde_json::Value = serde_json::from_str(COMMANDS).expect("the sheet is json");
-    for word in ["group.create", "group.update", "group.delete", "group.restore"] {
+    for word in [
+        "group.create",
+        "group.update",
+        "group.delete",
+        "group.restore",
+    ] {
         let command = sheet["commands"]
             .as_array()
             .expect("commands")
