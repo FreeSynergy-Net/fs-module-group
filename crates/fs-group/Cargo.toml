@@ -18,7 +18,7 @@ fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 # The raised v5 layer (store, ids, envelope, log, purge), the same tagged fs-objects as the module event.
 fs-objects = { version = "0.5.1", registry = "freesynergy", features = ["v5"] }
 # The ONE rule crate of group nesting (cycle, depth, sensitive, effective members); the module adapts it, there is no local tree.
-fs-lib-group-nesting = { version = "0.0.2", registry = "freesynergy" }
+fs-lib-group-nesting = { version = "0.0.3", registry = "freesynergy" }
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # The engine of the layer (rows are `turso::Value`), the same exact pin as fs-objects and the module event.
 turso = { version = "=0.8.3", default-features = false }

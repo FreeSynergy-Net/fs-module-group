@@ -833,7 +833,7 @@ dependencies = [
  "fs-kernel-group-directory",
  "fs-kernel-interfaces",
  "fs-kernel-person-directory",
- "fs-kernel-types 0.2.5",
+ "fs-kernel-types",
  "fs-lib-group-nesting",
  "fs-objects",
  "tokio",
@@ -855,8 +855,8 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-module",
  "fs-kernel-person-directory",
- "fs-kernel-registry 0.8.6",
- "fs-kernel-types 0.2.5",
+ "fs-kernel-registry",
+ "fs-kernel-types",
  "fs-object-host",
  "fs-objects",
  "fs-person",
@@ -877,7 +877,7 @@ checksum = "cd6002dd4286e2e1a22793dee93374052e71f6cfb0dac9a9bc7acf187347cef3"
 dependencies = [
  "calcard-next",
  "chrono",
- "fs-types 0.2.5",
+ "fs-types",
  "jiff",
  "jiff-tzdb",
  "serde",
@@ -892,9 +892,9 @@ version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "f84d9123b1c4cea171aa2c997ac10d8058922f5b734f5339bedc9cb30586ff46"
 dependencies = [
- "fs-kernel-decision 0.8.6",
- "fs-kernel-registry 0.8.6",
- "fs-types 0.2.5",
+ "fs-kernel-decision",
+ "fs-kernel-registry",
+ "fs-types",
  "semver",
 ]
 
@@ -904,21 +904,11 @@ version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "09e75a15ffe89afd39a367a2cb80e2fc826efd3ba21454268d1d360943ad86e2"
 dependencies = [
- "fs-kernel-decision 0.8.6",
+ "fs-kernel-decision",
  "fs-kernel-formats",
- "fs-kernel-registry 0.8.6",
+ "fs-kernel-registry",
  "fs-kernel-signing",
- "fs-types 0.2.5",
-]
-
-[[package]]
-name = "fs-kernel-decision"
-version = "0.6.19"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "f9320c2eee2d1460fd9a641a28cdb8d9275a537f7d55082168759d7ed2663842"
-dependencies = [
- "fs-kernel-registry 0.6.19",
- "fs-types 0.1.21",
+ "fs-types",
 ]
 
 [[package]]
@@ -927,8 +917,8 @@ version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "060838641f09bf7fdc4574ff534070c49db5f87b48ab6cccc2782203fdb01069"
 dependencies = [
- "fs-kernel-registry 0.8.6",
- "fs-types 0.2.5",
+ "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]
@@ -946,8 +936,8 @@ version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "26245a50a13a46de3884b9287814bbe7cbeb40134c10c52c02198446e72d1fef"
 dependencies = [
- "fs-kernel-registry 0.8.6",
- "fs-types 0.2.5",
+ "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]
@@ -960,7 +950,7 @@ dependencies = [
  "fs-kernel-actor-kinds",
  "fs-kernel-fixture-kit",
  "fs-kernel-person-directory",
- "fs-types 0.2.5",
+ "fs-types",
 ]
 
 [[package]]
@@ -971,11 +961,11 @@ checksum = "332fed19f4a3a28276d4374b47397acaf9afee1b27ccbfe76fce76bea2bc5407"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-kernel-decision 0.8.6",
+ "fs-kernel-decision",
  "fs-kernel-formats",
- "fs-kernel-registry 0.8.6",
+ "fs-kernel-registry",
  "fs-kernel-storage",
- "fs-types 0.2.5",
+ "fs-types",
  "semver",
  "serde_json",
  "toml 0.8.23",
@@ -995,7 +985,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-signing",
  "fs-kernel-storage",
- "fs-types 0.2.5",
+ "fs-types",
  "serde_json",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
@@ -1011,17 +1001,11 @@ dependencies = [
  "async-trait",
  "capnp",
  "fs-kernel-actor-kinds",
- "fs-kernel-decision 0.8.6",
+ "fs-kernel-decision",
  "fs-kernel-fixture-kit",
  "fs-kernel-interfaces",
- "fs-types 0.2.5",
+ "fs-types",
 ]
-
-[[package]]
-name = "fs-kernel-registry"
-version = "0.6.19"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "dfa5847d6231f8cd2bf38e8812c4b16bd88c5560222499325ab2d9d3ee089edd"
 
 [[package]]
 name = "fs-kernel-registry"
@@ -1036,7 +1020,7 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "a57f96fb645e472685316e919de5a929863b8ca85133cfdc1247f397d9f8064c"
 dependencies = [
  "fs-kernel-interfaces",
- "fs-types 0.2.5",
+ "fs-types",
 ]
 
 [[package]]
@@ -1049,7 +1033,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-objects",
  "fs-rpc",
- "fs-types 0.2.5",
+ "fs-types",
  "tokio",
  "uuid",
 ]
@@ -1062,7 +1046,7 @@ checksum = "8692ac517d656bcb2c399d0a11ac572ff928fddd327753335d1e2c3962e5872b"
 dependencies = [
  "fs-kernel-interfaces",
  "fs-rpc",
- "fs-types 0.2.5",
+ "fs-types",
  "serde_json",
  "tokio",
  "toml 0.8.23",
@@ -1074,8 +1058,8 @@ version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "0f558ead277d657485c9e9dc5e362fec3bd9436e2f09d4739f4e06b0c13df343"
 dependencies = [
- "fs-kernel-registry 0.8.6",
- "fs-types 0.2.5",
+ "fs-kernel-registry",
+ "fs-types",
 ]
 
 [[package]]
@@ -1085,38 +1069,7 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "da49f05897856cdf8b553296b7771f9df45651d8f53eb4d7af38574ce73d95c3"
 dependencies = [
  "async-trait",
- "fs-types 0.2.5",
-]
-
-[[package]]
-name = "fs-kernel-types"
-version = "0.1.21"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "bd2a720c5014090ce6d4a120d760a058ccf664cf6102358181eb18ce7d6b5550"
-dependencies = [
- "capnp",
- "caseless",
- "chrono",
- "geo-uri",
- "gtin-validate",
- "idna",
- "iri-string",
- "jiff-tzdb",
- "mediatype",
- "num-bigint",
- "num-rational",
- "num-traits",
- "oxilangtag",
- "percent-encoding",
- "phonenumber",
- "rust_decimal",
- "semver",
- "strsim",
- "strum 0.28.0",
- "toml 1.2.3+spec-1.1.0",
- "unicode-normalization",
- "uuid",
- "zeroize",
+ "fs-types",
 ]
 
 [[package]]
@@ -1153,12 +1106,12 @@ dependencies = [
 
 [[package]]
 name = "fs-lib-group-nesting"
-version = "0.0.2"
+version = "0.0.3"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "d30d55eac08e8587bcc4357b13da841ec61ff1949adabc8a60b01a918b4a3a36"
+checksum = "16ed2cbf0abbb5fca314736ff27f432929dbf61da4288f828c80be190252c741"
 dependencies = [
- "fs-kernel-decision 0.6.19",
- "fs-kernel-registry 0.6.19",
+ "fs-kernel-decision",
+ "fs-kernel-registry",
 ]
 
 [[package]]
@@ -1189,7 +1142,7 @@ dependencies = [
  "fs-record-words",
  "fs-rpc",
  "fs-trusted-path",
- "fs-types 0.2.5",
+ "fs-types",
  "futures-executor",
  "rustix 1.1.7",
  "serde_json",
@@ -1218,7 +1171,7 @@ dependencies = [
  "base64",
  "chrono",
  "fs-object-model",
- "fs-types 0.2.5",
+ "fs-types",
  "getrandom 0.3.4",
  "rustix 1.1.7",
  "serde",
@@ -1245,7 +1198,7 @@ dependencies = [
  "fs-lib-jscontact",
  "fs-objects",
  "fs-person-ai",
- "fs-types 0.2.5",
+ "fs-types",
  "serde_json",
  "tokio",
 ]
@@ -1258,7 +1211,7 @@ checksum = "0a0039b7ca807be96fb70a9c1525de6439d0491f32d8372ac29d1b8bc6b2f80f"
 dependencies = [
  "async-trait",
  "fs-objects",
- "fs-types 0.2.5",
+ "fs-types",
  "serde_json",
  "toml 1.2.3+spec-1.1.0",
 ]
@@ -1281,7 +1234,7 @@ dependencies = [
  "fs-person-ai",
  "fs-rpc",
  "fs-trusted-path",
- "fs-types 0.2.5",
+ "fs-types",
  "tokio",
  "toml 1.2.3+spec-1.1.0",
  "uuid",
@@ -1294,7 +1247,7 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "58645b6693cba5c2c00a7ca6bb07b43071166e6b142084c1b3cbd6f9fe5696e1"
 dependencies = [
  "fs-kernel-interfaces",
- "fs-types 0.2.5",
+ "fs-types",
 ]
 
 [[package]]
@@ -1310,7 +1263,7 @@ dependencies = [
  "fs-kernel-rights",
  "fs-objects",
  "fs-trusted-path",
- "fs-types 0.2.5",
+ "fs-types",
  "futures",
  "getrandom 0.4.4",
  "hex",
@@ -1358,20 +1311,11 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.21"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "18667ed505fa9c5763543640dea81b9cc6a8ce48bb4d945664fa715bc6f489be"
-dependencies = [
- "fs-kernel-types 0.1.21",
-]
-
-[[package]]
-name = "fs-types"
 version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "e86f56e5dbb3405e4d840d39194bee32908b2c96ed7c20f5274a3f1c4de319ef"
 dependencies = [
- "fs-kernel-types 0.2.5",
+ "fs-kernel-types",
 ]
 
 [[package]]
